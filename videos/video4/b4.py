@@ -88,10 +88,15 @@ def onset(t, floor=0.0):
     return t
 
 MAX_PX = 860
-_CAPF = ImageFont.truetype(f'{FONTS}/Tinos.ttf', 96)
+CAP_FS, CAP_SP = 84, -3          # Inter Tight Black (client's reference font for video 4), tight tracking
+_CAPF = ImageFont.truetype(f'{FONTS}/InterTight.ttf', CAP_FS)
+_asc, _desc = _CAPF.getmetrics()
+CAP_ASS = 113    # measured: libass renders Inter Tight Black at ASS size 113 with the same ink width as PIL at 84 px (calibrated)
+def wlen(t): return _CAPF.getlength(t) + CAP_SP * len(t)
+CAP_GAP = 24                     # word gap (px) between individually placed caption words
 def width(g):
-    t = ' '.join(clean(w['raw']) for w in g)
-    return _CAPF.getlength(t) - 1.6 * (len(t) - 1)
+    ws = [clean(w['raw']) for w in g]
+    return sum(wlen(x) for x in ws) + CAP_GAP * (len(ws) - 1)
 
 def best_split(ph):
     n = len(ph); INF = 1e9

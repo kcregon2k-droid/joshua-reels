@@ -10,7 +10,7 @@ import b4 as B
 W, H, FPS, SR = 1080, 1920, 30, 48000
 FONTS, SFX = B.FONTS, B.SFX
 AUDIO = 'cut4.wav'
-OUT = '../Joshua_Video4_v3_HD.mp4'
+OUT = '../Joshua_Video4_v4_HD.mp4'
 MUSIC = 'music_329.mp3'
 CX, CY = 540, 620                  # push-in centre
 random.seed(44)
@@ -348,6 +348,22 @@ class LazyTag:
             draw(f, *self.pin, self.px + 6, self.py - 14, 1.0, clamp(1 - k / 0.4))
     def sounds(self): return [(self.t0, 'swing'), (self.ts, 'snap'), (self.ts + 0.05, 'fall'), (self.t1 - 0.2, 'out')]
 
+
+def dark_tone(img):
+    """Recolour a yellow Noto smiley (e.g. 🤔, which has no skin-tone variant) to the same dark tone as 💪🏿 (base 112,83,74; shade 70,46,36)."""
+    a = np.array(img).astype(np.float32); rgb = a[..., :3]
+    mx, mn = rgb.max(2), rgb.min(2); sat = (mx - mn) / (mx + 1e-6)
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    hue_ok = (r >= g) & (g >= b * 0.9) & (r > 150)                # yellow / orange skin incl. shading and highlights
+    Y = 0.3 * r + 0.59 * g + 0.11 * b
+    t = np.clip((Y - 125) / 110, 0, 1)[..., None]
+    shade, base, hi = np.array([70, 46, 36.]), np.array([112, 83, 74.]), np.array([150, 116, 104.])
+    skin = np.where(t < 0.75, shade + (base - shade) * (t / 0.75), base + (hi - base) * ((t - 0.75) / 0.25))
+    feat = (mx < 110) & (sat > 0.4)                               # brown eyes / brows / mouth -> near black
+    out = rgb.copy(); out[hue_ok] = skin[hue_ok]; out[feat] = np.array([28, 18, 14.])
+    a[..., :3] = out
+    return Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA')
+
 # ------------------------------------------------------------------ "Am I motivated?" thought bubble that pops
 class Bubble:
     def __init__(self, t0, t_pop, cx, cy):
@@ -355,7 +371,7 @@ class Bubble:
         w, h = 300, 150; c = Image.new('RGBA', (w, h + 60)); d = ImageDraw.Draw(c)
         d.rounded_rectangle((0, 0, w - 1, h - 1), radius=70, fill=WHITE)
         d.ellipse((40, h + 4, 70, h + 34), fill=WHITE); d.ellipse((16, h + 40, 34, h + 58), fill=WHITE)
-        e = emoji('\U0001F914', 64); c.alpha_composite(e, (28, (h - e.height) // 2))
+        e = dark_tone(emoji('\U0001F914', 68)); c.alpha_composite(e, (26, (h - e.height) // 2))   # client: dark-skin thinking face
         d.text((108, h / 2 - 20), 'Am I', font=NUN(32), fill=GREY, anchor='lm'); d.text((108, h / 2 + 20), 'motivated?', font=NUN(32), fill=INK, anchor='lm')
         self.b = np_sprite(shadow(c, blur=12, off=(0, 8), alpha=90))
         self.parts = [np_sprite(emoji('✨', 46))]
@@ -637,12 +653,12 @@ class TopBrand:
     the double x lands gold, a light sweep runs across, then a small ✊🏿 pops at the end of the word."""
     Y0, Y1 = 220, 315
     def __init__(self, t0, t1, text='BlackHealthMaxxing', fs=70):
-        self.t0, self.t1 = t0, t1; f = NUN(fs); sw = 5
+        self.t0, self.t1 = t0, t1; f = ImageFont.truetype(f'{FONTS}/Anton.ttf', fs); sw = 5   # Anton (client: different font)
         self.fist = np_sprite(shadow(emoji('✊\U0001F3FF', 62), blur=4, off=(1, 3), alpha=110, pad=10))
         fw = self.fist[0].shape[1]
         total = f.getlength(text) + 14 + fw
         x = 540 - total / 2; self.letters = []
-        self.cy = (self.Y0 + self.Y1) / 2 - 6
+        self.cy = (self.Y0 + self.Y1) / 2 - 4
         asc, desc = f.getmetrics()
         for k, ch in enumerate(text):
             gold = text[k:k + 1] == 'x' and 'xx' in text[max(k - 1, 0):k + 2]
@@ -782,15 +798,23 @@ def ass(total, cs, busy):
         y = CAP_LOW if any(a < end_c and start < b for a, b in busy) else CAP_CHEST
         moved = bool(timing) and timing[-1][3] != y
         timing.append((start, end_c, ' '.join(texts), y))
+        # word-pop captions (video 4): each word is placed at its own x (so nothing shifts) and pops in as he says it
+        xs = []; tot = B.width(c); x = 540 - tot / 2; sp = B.CAP_GAP
+        for tx in texts:
+            wl = B.wlen(tx); xs.append(x + wl / 2); x += wl + sp
+        dy = (34 if (moved and y < timing[-2][3]) else -34) if moved else 0
         for i in range(len(c)):
             a = start if i == 0 else c[i]['s'] - 0.03
-            b = end_c if i == len(c) - 1 else c[i + 1]['s'] - 0.03
-            if b <= a: continue
-            vis_t, hid = ' '.join(texts[:i + 1]), ' '.join(texts[i + 1:])
-            for layer, style, al, off in ((3, 'CapSh', '&H78&', 3), (4, 'Cap', '&H00&', 0)):
-                dy = 34 if (moved and y < timing[-2][3]) else -34
-                pos = (f"\\move({540 + off},{y + off + dy},{540 + off},{y + off},0,260)\\fad(260,0)" if moved and i == 0 else f"\\pos({540 + off},{y + off})")
-                ev.append(f"Dialogue: {layer},{ts(a)},{ts(b)},{style},,0,0,0,,{{\\an5{pos}\\alpha{al}{'\\blur6' if layer == 3 else ''}}}{vis_t}{{\\alpha&HFF&}}{' ' + hid if hid else ''}")
+            if end_c <= a: continue
+            for layer, style, al, off in ((3, 'CapSh', '&H78&', 4), (4, 'Cap', '&H00&', 0)):
+                px, py = xs[i] + off, y + off
+                el_ = a - start                                   # words joining a group that is still rising follow the same path
+                if moved and el_ < 0.26:
+                    rem = 1 - el_ / 0.26; pos = f"\\move({px},{py + dy * rem:.1f},{px},{py},0,{int(260 * rem)})"
+                else: pos = f"\\pos({px},{py})"
+                pop = "\\fscx72\\fscy72\\t(0,90,\\fscx110\\fscy110)\\t(90,170,\\fscx100\\fscy100)"
+                fade = "\\fad(90,0)"
+                ev.append(f"Dialogue: {layer},{ts(a)},{ts(end_c)},{style},,0,0,0,,{{\\an5{pos}{pop}{fade}\\alpha{al}{'\\blur6' if layer == 3 else ''}}}{texts[i]}")
     head = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {W}
@@ -802,8 +826,8 @@ ScaledBorderAndShadow: yes
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Box,Tinos,20,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
 Style: Title,Tinos,{T_FS},&H00111111,&H00111111,&H00000000,&H00000000,0,0,0,0,100,100,{T_TRACK},0,1,0,0,8,0,0,0,1
-Style: Cap,Tinos,96,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,-1.6,0,1,0,0,5,0,0,0,1
-Style: CapSh,Tinos,96,&H00000000,&H00000000,&H00000000,&H00000000,0,0,0,0,100,100,-1.6,0,1,0,0,5,0,0,0,1
+Style: Cap,Inter Tight Black,{B.CAP_ASS},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,{B.CAP_SP},0,1,0,0,5,0,0,0,1
+Style: CapSh,Inter Tight Black,{B.CAP_ASS},&H00000000,&H00000000,&H00000000,&H00000000,0,0,0,0,100,100,{B.CAP_SP},0,1,0,0,5,0,0,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -899,6 +923,42 @@ def frames():
         for old in [x for x in cache if x < k - 6]: del cache[old]
         yield k, f.clip(0, 255).astype(np.uint8)
 
+# ------------------------------------------------------------------ camera: slow push-in + emphasis zooms (+7%, 0.55 s ease, median face per window)
+ZOOM_AMT, ZOOM_RAMP = 0.07, 0.55
+def zoom_windows(cs, total):
+    """Five punchy lines of this script (~10% of the runtime)."""
+    return [(find(cs, 'lazy', 8) - 0.3, find_end(cs, 'overweight') + 0.3),
+            (find(cs, "i'm", 32.5) - 0.3, find_end(cs, 'true', 33) + 0.35),
+            (find(cs, 'you', 50.6) - 0.3, find_end(cs, 'it', 51.3) + 0.35),
+            (find(cs, 'work', 64.3) - 0.3, find_end(cs, 'you', 65.5) + 0.3),
+            (find(cs, 'same', 90) - 0.35, find_end(cs, 'career', 91.5) + 0.35)]
+
+def face_track():
+    F = {int(k): v for k, v in json.load(open('faces_src.json')).items()}
+    ks = np.array(sorted(k for k, v in F.items() if v[2] >= 230 and v[0] + v[2] / 2 < 620))
+    cxy = np.array([(F[k][0] + F[k][2] / 2, F[k][1] + F[k][3] / 2) for k in ks])
+    sf = B.src_frames()
+    def at(k):
+        j = np.searchsorted(ks, sf[k]); j = min(max(j, 1), len(ks) - 1)
+        return cxy[j - 1] if abs(ks[j - 1] - sf[k]) < abs(ks[j] - sf[k]) else cxy[j]
+    return at
+
+def camera(cs, total):
+    wins = zoom_windows(cs, total); at = face_track(); nf = len(B.src_frames())
+    centres = [np.median([at(k) for k in range(int(a * FPS), min(int(b * FPS), nf - 1))], axis=0) for a, b in wins]
+    def M(i):
+        u = ease_io(i / max(nf - 1, 1)); s = 1.0 + 0.06 * u
+        M1 = np.array([[s, 0, CX - s * CX], [0, s, CY - s * CY], [0, 0, 1]], np.float64)
+        t = i / FPS; z = 0.0; c = None
+        for (a, b), cc in zip(wins, centres):
+            e = ease_io(clamp((t - a) / ZOOM_RAMP)) * ease_io(clamp((b - t) / ZOOM_RAMP))
+            if e > z: z, c = e, cc
+        if z > 0:
+            p = M1 @ np.array([c[0], c[1], 1.0]); k = 1 + ZOOM_AMT * z
+            M1 = np.array([[k, 0, p[0] - k * p[0]], [0, k, p[1] - k * p[1]], [0, 0, 1]]) @ M1
+        return np.float32(M1[:2])
+    return M, wins
+
 PLAIN_CUTS = True   # client (v2): joins are plain cuts in pauses, no dissolves; B-roll cuts in and out
 
 class Broll:
@@ -934,6 +994,7 @@ def plan():
 
 def render(out=OUT, frames_only=None):
     total, cs, els, line_times, t_hl, timing = plan()
+    cam, wins = camera(cs, total); print('zoom windows', [(round(a, 2), round(b, 2)) for a, b in wins])
     voice = voice_track()
     bed = sfx_bed(total, line_times, t_hl, els)[:len(voice)]
     music = music_bed(total, voice)
@@ -950,9 +1011,7 @@ def render(out=OUT, frames_only=None):
                             '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', out], stdin=subprocess.PIPE)
     nf = len(B.src_frames()); br = Broll(cs)
     for i, f in frames():
-        u = ease_io(i / max(nf - 1, 1)); s = 1.0 + 0.06 * u
-        M = np.float32([[s, 0, CX - s * CX], [0, s, CY - s * CY]])
-        f = cv2.warpAffine(f, M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+        f = cv2.warpAffine(f, cam(i), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
         t = i / FPS
         f = br.blend(f, i)
         for e in els: e.render(f, t)
@@ -966,8 +1025,7 @@ def stills(times, out='still'):
     sf = B.src_frames(); cap = cv2.VideoCapture(B.SRC)
     for t in times:
         k = int(round(t * FPS)); cap.set(cv2.CAP_PROP_POS_FRAMES, sf[k]); ok, f = cap.read()
-        u = ease_io(k / (len(sf) - 1)); s = 1 + 0.06 * u
-        f = cv2.warpAffine(f, np.float32([[s, 0, CX - s * CX], [0, s, CY - s * CY]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+        f = cv2.warpAffine(f, camera(cs, total)[0](k), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
         f = Broll(cs).blend(f, k)
         for e in els: e.render(f, t)
         cv2.imwrite('_s.png', f)

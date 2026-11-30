@@ -1,7 +1,7 @@
 """House-rule checks on the finished video 4 file."""
 import json, re, subprocess, sys, numpy as np, cv2
 import b4 as B
-OUT = sys.argv[1] if len(sys.argv) > 1 else '../Joshua_Video4_v3_HD.mp4'
+OUT = sys.argv[1] if len(sys.argv) > 1 else '../Joshua_Video4_v4_HD.mp4'
 SR = 16000
 pcm = lambda p: np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'],
                                              capture_output=True).stdout, dtype=np.float32)
@@ -64,13 +64,15 @@ print(f'        frozen-audio scan: longest run of near-identical pitch periods {
 import build_v4 as V
 fc = cv2.CascadeClassifier('haarcascade_frontalface_default.xml')
 tb = json.load(open('title_v4.json'))['title']
-TOT = V.total_len(); CS = B.timeline(); ELS = V.elements(TOT, CS); near = []; BR = V.Broll(CS); skipped = 0
+TOT = V.total_len(); CS = B.timeline(); ELS = V.elements(TOT, CS); near = []; per_t = {}; BR = V.Broll(CS); skipped = 0
 cap = cv2.VideoCapture(OUT); i = 0; worst = {}; miss = n = 0
 def gap(face, box):
     fx0, fy0, fx1, fy1 = face; x0, y0, x1, y1 = box
     dx = max(x0 - fx1, fx0 - x1, 0); dy = max(y0 - fy1, fy0 - y1, 0)
     return max(dx, dy) if (dx or dy) else -1
-capw = __import__('PIL.ImageFont', fromlist=['x']).truetype(f'{B.FONTS}/Tinos.ttf', 96)
+class _CW:
+    getlength = staticmethod(B.wlen)
+capw = _CW()
 while True:
     ok, f = cap.read()
     if not ok: break
@@ -89,8 +91,9 @@ while True:
             if t < tb[4]: boxes['title box'] = tb[:4]
             for st, en, txt, yy in T:
                 if st <= t < en:
-                    hw = capw.getlength(txt) / 2 + 10; boxes[f'caption y={yy}'] = (540 - hw, yy - 60, 540 + hw, yy + 50)
-            for k, b in boxes.items(): worst[k] = min(worst.get(k, 9999), gap(face, b))
+                    hw = (sum(B.wlen(x) for x in txt.split()) + B.CAP_GAP * (len(txt.split()) - 1)) / 2 * 1.1 + 10; boxes[f'caption y={yy}'] = (540 - hw, yy - 60, 540 + hw, yy + 50)
+            for k, b in boxes.items():
+                gg = gap(face, b); worst[k] = min(worst.get(k, 9999), gg); per_t[t] = min(per_t.get(t, 9999), gg)
             z0 = np.zeros((1920, 1080, 3), np.uint8); z1 = np.full((1920, 1080, 3), 255, np.uint8)
             for el in ELS: el.render(z0, t); el.render(z1, t)
             cov = (255 - (z1.astype(int) - z0.astype(int)).min(2)) / 255.0 > 0.25
@@ -100,12 +103,17 @@ while True:
                 inside = cov[max(fy0, 0):fy1, max(fx0, 0):fx1].sum()
                 dx = np.maximum(np.maximum(fx0 - xs, xs - fx1), 0); dy = np.maximum(np.maximum(fy0 - ys, ys - fy1), 0)
                 g = -int(inside) if inside else int(np.sqrt(dx ** 2 + dy ** 2).min())
-                worst['overlays (visible pixels)'] = min(worst.get('overlays (visible pixels)', 9999), g)
+                worst['overlays (visible pixels)'] = min(worst.get('overlays (visible pixels)', 9999), g); per_t[t] = min(per_t.get(t, 9999), g)
                 if g < 30: near.append((round(t, 1), g))
     i += 1
 print(f'RULE 3  frames checked {n} (every 3rd; {skipped} B-roll cutaway frames exempt), face not found in {miss}. Smallest clearance to the padded face box (px; negative = overlap):')
 for k, g in sorted(worst.items(), key=lambda kv: kv[1])[:6]: print(f'        {k:28s} {g:.0f}')
 print('        closest overlay moments (t, px):', sorted(near, key=lambda x: x[1])[:6])
+allg = [g for g in per_t.values()]
+print(f'        STRICT: min clearance over all {len(per_t)} checked frames with something on screen = {min(allg)} px; frames under 20 px: {sum(g < 20 for g in allg)}')
+for a, b in V.zoom_windows(CS, TOT):
+    ws = [g for tt, g in per_t.items() if a <= tt <= b]
+    print(f'        zoom {a:6.2f}-{b:6.2f}s: min clearance {min(ws) if ws else "n/a"} px over {len(ws)} frames')
 
 # ---- audio
 r = subprocess.run(['ffmpeg', '-nostats', '-i', OUT, '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr

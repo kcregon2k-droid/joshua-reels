@@ -63,3 +63,13 @@ Caption token merged ("Black Health Maxing" → BlackHealthMaxxing, start of Bla
 top banner (`TopBrand`): Nunito 900 70 px cream/olive letters split-flap in left to right, the double x lands gold, a light sweep, then ✊🏿;
 measured visible pixels y 226–310 (allowed 220–315). Captions stay at chest height during it. All other QC unchanged from v2
 (overlays ≥22 px clear of the padded face box, A/V −1 ms, 29 cuts in pauses, −13.9 LUFS / −2.6 dBTP, music 26.7 / 21.4 dB).
+
+## v4 (user notes + main-session notes)
+- Captions: Inter Tight Black (user's reference font), 84 px em (ASS size 113, calibrated against PIL ink width), tracking -3,
+  24 px word gaps; each word placed at its own x and pops in as spoken (72% → 110% → 100%, 90 ms fade). No grey/white highlight.
+- Brand banner font: Anton 70 px (visible y 220–315). Thinking face in the "Am I motivated?" bubble recoloured to the 💪🏿 dark tone
+  (`dark_tone`, 🤔 has no skin-tone variant).
+- Emphasis zooms (+7%, 0.55 s ease, median face per window, on top of the push-in), 10.8 s ≈ 11% of runtime:
+  8.34–11.02 "lazy person just because they're overweight", 32.73–34.64 "I'm not sure that's always true",
+  50.63–52.20 "You just get up and do it", 64.49–66.57 "work actually calmed down for you?", 90.24–92.84 "same structure ... career".
+- QC (strict rule 3, final frames): min clearance 20 px over 830 checked frames, 0 under 20; per zoom window 218 / 167 / 150 / 83 / 26 px.

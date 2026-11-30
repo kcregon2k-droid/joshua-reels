@@ -10,7 +10,7 @@ import b4 as B
 W, H, FPS, SR = 1080, 1920, 30, 48000
 FONTS, SFX = B.FONTS, B.SFX
 AUDIO = 'cut4.wav'
-OUT = '../Joshua_Video4_v3_HD.mp4'
+OUT = '../Joshua_Video4_v4_HD.mp4'
 MUSIC = 'music_329.mp3'
 CX, CY = 540, 620                  # push-in centre
 random.seed(44)

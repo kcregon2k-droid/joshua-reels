@@ -191,6 +191,22 @@ class LazyTag:
             draw(f, *self.pin, self.px + 6, self.py - 14, 1.0, clamp(1 - k / 0.4))
     def sounds(self): return [(self.t0, 'swing'), (self.ts, 'snap'), (self.ts + 0.05, 'fall'), (self.t1 - 0.2, 'out')]
 
+
+def dark_tone(img):
+    """Recolour a yellow Noto smiley (e.g. 🤔, which has no skin-tone variant) to the same dark tone as 💪🏿 (base 112,83,74; shade 70,46,36)."""
+    a = np.array(img).astype(np.float32); rgb = a[..., :3]
+    mx, mn = rgb.max(2), rgb.min(2); sat = (mx - mn) / (mx + 1e-6)
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    hue_ok = (r >= g) & (g >= b * 0.9) & (r > 150)                # yellow / orange skin incl. shading and highlights
+    Y = 0.3 * r + 0.59 * g + 0.11 * b
+    t = np.clip((Y - 125) / 110, 0, 1)[..., None]
+    shade, base, hi = np.array([70, 46, 36.]), np.array([112, 83, 74.]), np.array([150, 116, 104.])
+    skin = np.where(t < 0.75, shade + (base - shade) * (t / 0.75), base + (hi - base) * ((t - 0.75) / 0.25))
+    feat = (mx < 110) & (sat > 0.4)                               # brown eyes / brows / mouth -> near black
+    out = rgb.copy(); out[hue_ok] = skin[hue_ok]; out[feat] = np.array([28, 18, 14.])
+    a[..., :3] = out
+    return Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA')
+
 # ------------------------------------------------------------------ "Am I motivated?" thought bubble that pops
 class Bubble:
     def __init__(self, t0, t_pop, cx, cy):
@@ -198,7 +214,7 @@ class Bubble:
         w, h = 300, 150; c = Image.new('RGBA', (w, h + 60)); d = ImageDraw.Draw(c)
         d.rounded_rectangle((0, 0, w - 1, h - 1), radius=70, fill=WHITE)
         d.ellipse((40, h + 4, 70, h + 34), fill=WHITE); d.ellipse((16, h + 40, 34, h + 58), fill=WHITE)
-        e = emoji('\U0001F914', 64); c.alpha_composite(e, (28, (h - e.height) // 2))
+        e = dark_tone(emoji('\U0001F914', 68)); c.alpha_composite(e, (26, (h - e.height) // 2))   # client: dark-skin thinking face
         d.text((108, h / 2 - 20), 'Am I', font=NUN(32), fill=GREY, anchor='lm'); d.text((108, h / 2 + 20), 'motivated?', font=NUN(32), fill=INK, anchor='lm')
         self.b = np_sprite(shadow(c, blur=12, off=(0, 8), alpha=90))
         self.parts = [np_sprite(emoji('✨', 46))]
@@ -480,12 +496,12 @@ class TopBrand:
     the double x lands gold, a light sweep runs across, then a small ✊🏿 pops at the end of the word."""
     Y0, Y1 = 220, 315
     def __init__(self, t0, t1, text='BlackHealthMaxxing', fs=70):
-        self.t0, self.t1 = t0, t1; f = NUN(fs); sw = 5
+        self.t0, self.t1 = t0, t1; f = ImageFont.truetype(f'{FONTS}/Anton.ttf', fs); sw = 5   # Anton (client: different font)
         self.fist = np_sprite(shadow(emoji('✊\U0001F3FF', 62), blur=4, off=(1, 3), alpha=110, pad=10))
         fw = self.fist[0].shape[1]
         total = f.getlength(text) + 14 + fw
         x = 540 - total / 2; self.letters = []
-        self.cy = (self.Y0 + self.Y1) / 2 - 6
+        self.cy = (self.Y0 + self.Y1) / 2 - 4
         asc, desc = f.getmetrics()
         for k, ch in enumerate(text):
             gold = text[k:k + 1] == 'x' and 'xx' in text[max(k - 1, 0):k + 2]
