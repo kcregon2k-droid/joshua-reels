@@ -108,3 +108,5 @@ measured visible pixels y 226–310 (allowed 220–315). Captions stay at chest 
   B: frame 2775 (1:32.5 source, wider shot, closed mouth), navy card on the right with Inter Tight Black "You're / not as / lazy /
      as you / think." (lazy in gold) + tag; graphics y 330–1611, 33 px clear of the padded face box.
   Waiting for the pick; then `python3 covers4.py hd` writes the HD PNGs.
+- Covers: user chose BOTH. HD PNGs (1080x1920) uploaded to Drive "Edited/Dec video 4. Not Lazy" (folder 1_1YjVYNltquNPyeOTNcqRipQyeA3SiNT):
+  "Video 4 Cover A.png" (1,198,326 B), "Video 4 Cover B.png" (1,272,863 B). HD video not uploaded (103 MB; Drive connector limit ~3 MB per call).
