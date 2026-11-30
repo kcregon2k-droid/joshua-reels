@@ -24,16 +24,23 @@ Footage arrives as rough-cut 1080x1920 30 fps talking-head clips in the client's
 - Overlays on the right side (x≈640–960), never over the face: emoji pops, "emoji + text" white pills,
   cream #F8F8CF text with olive #48432E outline stickers. **Dark skin-tone emojis** (💪🏿 ✊🏿 🏋🏿 🫶🏿 👶🏿).
 - Brand moment on "Welcome to Black Health Maxing".
-- Subtle Mixkit SFX on every element (about 20 dB under the voice), Mixkit music bed ducked about 5 dB under speech.
+- Subtle Mixkit SFX on every element (about 20 dB under the voice).
+- **Music balance (client rule: music must never overwhelm the voice):** loudnorm the track to -14, EQ dips -6 dB @1.8 kHz and
+  -5 dB @3.5 kHz, base gain -16 dB, duck a further 8 dB while he speaks. Measured target: ~27 dB under the voice during speech,
+  ~19 dB under his speaking level in pauses. Offer the client several tracks as listenable 30 s clips (same loudness) to choose from.
+- Title box is measured from the rendered text (libass) so it hugs it evenly; title lines centre-aligned; soft drop shadow.
+- Captions fade/rise into place whenever their position changes (e.g. moving up to the chest).
 - **Every video must feel unique** inside the template: its own music track, title reveal, signature animations.
 
 ## Delivery workflow (every video)
 1. 360p proxy for review, then stop.
 2. HD master after approval.
-3. Cover proxy.
-4. HD cover + Instagram caption (hook, 2–4 short lines, comment-keyword CTA, 3–5 hashtags; UK audience).
+3. Cover proxies (2 options): a sharp **closed-mouth** frame, text kept inside the 4:5 profile-grid crop (y 285–1635),
+   clear of the face and the chest emblem; show each next to its grid crop.
+4. HD cover of the chosen option. The Instagram caption is NOT needed (Joshua writes his own).
+5. Upload the HD video/cover to the client's Drive folder "Edited/Dec video N. <title>" when asked.
 
 ## Template code
-`template/` holds the video-1 pipeline: `build.py` (timing helpers), `build2.py` (2–3 word caption grouping),
+`template/` holds the video-1 pipeline (`build5.py` is the latest approved build; logo PNGs for the AI tiles): `build.py` (timing helpers), `build2.py` (2–3 word caption grouping),
 `build4.py` (full build: cuts, splice repair, title, captions, overlays, SFX, music, render), `qc4.py` (house-rule checks),
 `test4.py` (still previews), `make_keys.py` (keystroke SFX). Times, files and overlays inside are video-1 specific.
