@@ -17,8 +17,12 @@ Footage arrives as rough-cut 1080x1920 30 fps talking-head clips in the client's
    (verify ~0 ms). **No fade at the end**, video or audio; the video ends on its last frame (≤20 ms audio declick OK).
    B-roll cutaways also cut in and out. Still no flash frames or accidental jumps: scan sources for hidden splices
    and frozen audio (unnaturally steady pitch) and cut them out cleanly.
-3. **Captions and overlays never cover the face.** Track the face every 3rd frame and measure the visible pixels of
-   every overlay, title and caption against a padded face box.
+3. **Captions and overlays never cover the face — STRICT, zero tolerance (client re-emphasised).** Track the face on the
+   FINAL rendered frames (after push-in, emphasis zooms and B-roll) every 3rd frame, and measure the visible pixels
+   (alpha > 0.25, including shadows/outlines) of every caption, title, banner, pill, emoji and logo against a padded face
+   box (+8% sides, +10% top for hair, +15% bottom for beard). Required: **≥ 20 px clearance on every checked frame, 0 overlap
+   frames.** Zooms enlarge the face, so re-check every zoom window; if anything comes closer than 20 px, move/shrink the
+   overlay or shorten/re-centre the zoom and re-render. Never deliver a file that fails this; report the minimum in QC.
 4. **Music is reduced in volume, balanced, and never overwhelms the main audio** (client house rule, set in the video 2 session).
    Measure it: ~27 dB under the voice while he speaks, ~19 dB under his speaking level in pauses (see Template → music balance).
 - Loudness: about -14 LUFS integrated, true peak at or below -1 dB (alimiter `level=disabled`).
@@ -37,7 +41,11 @@ the originals). Use B-roll **only where it is a must** (training/gym lines), 1�
 straight in and out (no dissolves), voice continuous, captions kept.
 
 ## Template (approved on video 1)
-- Slow 6% eased push-in. Hook title: white rounded box, black Tinos serif, 3 lines, soft drop shadow.
+- Slow 6% eased push-in. **Emphasis zooms in and out (client liked video 3's — use on video 4 onwards):** +7% scale, 0.55 s
+  ease-in/ease-out ramps, centred on the median tracked face of the window (steady centre, no drift), on ~5 punchy lines
+  (~10% of runtime), stacked on top of the push-in. Reference: `videos/video3/build_v3.py` (`zoom_windows`, `camera`).
+  Pick each video's own lines; overlays during a zoom must still pass rule 3 on the zoomed frames.
+- Hook title: white rounded box, black Tinos serif, 3 lines, soft drop shadow.
 - Captions: Tinos 96 px white with soft shadow, tracking -1.6, **2–3 words per caption**, centred on the chest
   (y≈1150), dropping to y≈1340 while the title or brand reveal holds the chest.
 - Overlays on the right side (x≈640–960), never over the face: emoji pops, "emoji + text" white pills,
