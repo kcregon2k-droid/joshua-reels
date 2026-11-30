@@ -27,6 +27,11 @@ Footage arrives as rough-cut 1080x1920 30 fps talking-head clips in the client's
 - **Animation density:** on video 2 the client asked for ~15% fewer emoji/text pop-ups. Keep overlays purposeful — one idea per
   beat, nothing on every sentence.
 
+## B-roll (Joshua training footage)
+See `broll/README.md`. Clean clips are rebuilt with `broll/make_clean_broll.sh` (burned-in text cropped out; never use
+the originals). Use B-roll **only where it is a must** (training/gym lines), 1–2 short cutaways per video, dissolving
+in and out (no hard cuts), voice continuous, captions kept.
+
 ## Template (approved on video 1)
 - Slow 6% eased push-in. Hook title: white rounded box, black Tinos serif, 3 lines, soft drop shadow.
 - Captions: Tinos 96 px white with soft shadow, tracking -1.6, **2–3 words per caption**, centred on the chest
