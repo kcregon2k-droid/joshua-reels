@@ -6,3 +6,7 @@ sfx/
 *.mov
 *.f32
 *.npy
+work3/
+video3_review/
+*.mp3
+*.wav
