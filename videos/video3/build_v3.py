@@ -10,7 +10,8 @@ import b3 as B
 W, H, FPS, SR = 1080, 1920, 30, 48000
 FONTS, SFX = B.FONTS, B.SFX
 AUDIO = 'cut3.wav'
-OUT = '../Joshua_Video3_v2_HD.mp4'
+OUT = '../Joshua_Video3_v3_HD.mp4'
+DISSOLVE = False   # client (v3): joins are plain cuts in pauses; the 20 ms audio crossfades stay
 MUSIC = 'music_282.mp3'            # option A "Sweet September", chosen by the user
 CX, CY = 540, 620                  # push-in centre
 random.seed(33)
@@ -714,7 +715,7 @@ def voice_track():
 def frames():
     """Yield output frames: source frames minus the cuts, with an eased dissolve centred on every join
     (editor splices: 6 frames, our cuts: 8). Frozen handles keep picture and sound locked."""
-    sf = B.src_frames(); J = B.joins(); n = len(sf)
+    sf = B.src_frames(); J = B.joins() if DISSOLVE else []; n = len(sf)
     cap = cv2.VideoCapture(B.SRC); cache = {}; read_src = -1; keep = set(sf); pos = {s: k for k, s in enumerate(sf)}
     def get(k):
         nonlocal read_src
@@ -786,11 +787,11 @@ def render(out=OUT, frames_only=None):
     n = len(voice); mix = np.zeros((n, 2), np.float32)
     mix += (voice + bed)[:, None]; mix[:min(n, len(music))] += music[:n]
     mix *= db(-1.7)                                   # mono voice in both channels; lands the master at -14 LUFS
-    fo = int(0.35 * SR); mix[n - fo:] *= np.linspace(1, 0, fo)[:, None]
+    dc = int(0.02 * SR); mix[n - dc:] *= np.linspace(1, 0, dc)[:, None]   # client (v3): no fade-out, only a 20 ms declick on the last samples
     mix.astype(np.float32).tofile('mix3.f32'); np.save('sfx3.npy', bed); np.save('music3.npy', music); np.save('voice3.npy', voice)
     enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                             '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', 'mix3.f32',
-                            '-vf', f"eq=contrast=1.03:saturation=1.05,ass=v3.ass:fontsdir={FONTS},fade=t=out:st={total - 0.35}:d=0.35,format=yuv420p",
+                            '-vf', f"eq=contrast=1.03:saturation=1.05,ass=v3.ass:fontsdir={FONTS},format=yuv420p",
                             '-af', 'alimiter=limit=0.82:attack=1:release=50:level=disabled',
                             '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow', '-crf', '17', '-maxrate', '16M', '-bufsize', '32M',
                             '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', out], stdin=subprocess.PIPE)

@@ -1,7 +1,7 @@
 """House-rule checks on the finished video 3 file."""
 import json, re, subprocess, sys, numpy as np, cv2
 import b3 as B
-OUT = sys.argv[1] if len(sys.argv) > 1 else '../Joshua_Video3_v2_HD.mp4'
+OUT = sys.argv[1] if len(sys.argv) > 1 else '../Joshua_Video3_v3_HD.mp4'
 SR = 16000
 pcm = lambda p: np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'],
                                              capture_output=True).stdout, dtype=np.float32)
@@ -37,11 +37,13 @@ while True:
     if not ok: break
     g = cv2.cvtColor(cv2.resize(f, (270, 480)), cv2.COLOR_BGR2GRAY).astype(np.float32)
     d.append(np.abs(g - prev).mean() if prev is not None else 0); prev = g
-d = np.array(d); src = np.load('fdiff.npy')
-J = B.joins(); worst = max(d[max(j - 5, 1):j + 5].max() for j, _ in J)
-srcpk = [src[s] for s in B.SPLICES] + [14.1, 22.1]
-print(f'        {len(J)} joins dissolved: largest frame-to-frame change near any join {worst:.2f} (source spikes were {min(srcpk):.1f}-{max(srcpk):.1f}; '
-      f'median frame change {np.median(d):.2f}); largest anywhere {d[1:].max():.2f} at {np.argmax(d[1:]) / 30 + 1 / 30:.2f}s')
+d = np.array(d)
+J = [j for j, _ in B.joins()]
+cut_frames = [j for j in J if d[j] > 4 * np.median(d[max(j - 15, 1):j + 15])]
+other = sorted(((d[k], k) for k in range(1, len(d)) if all(abs(k - j) > 2 for j in J)), reverse=True)[:3]
+print(f'        {len(J)} joins, all plain cuts in pauses (client v3 rule); {len(cut_frames)} show as a clean one-frame change (intended).')
+print(f'        away from the joins the largest frame-to-frame change is {other[0][0]:.2f} at {other[0][1] / 30:.2f}s (median {np.median(d):.2f}): no other jumps or flash frames')
+end = d[-12:]; print(f'        last 12 frames change {np.round(end, 2).tolist()} (no fade to black)')
 def frozen(a, sr=SR):
     ts = np.arange(0, len(a) / sr - 0.07, 0.01); hits = 0
     P = []

@@ -1,14 +1,16 @@
 RULE 1  142 captions, 2-3 words each; after a pause the voice starts 40 ms after the caption (range 20..40 ms, n=23)
         audio offset of the master vs the cut voice (ms): [-1.0, -1.0, -1.0, -1.0]
-RULE 2  max frame-change score 0.097 at 88.70s (hard cut > 0.3); top 3: [(0.097, 88.7), (0.025, 42.27), (0.025, 72.2)]
-        24 joins dissolved: largest frame-to-frame change near any join 9.14 (source spikes were 6.2-22.1; median frame change 1.58); largest anywhere 12.55 at 88.80s
+RULE 2  max frame-change score 0.166 at 72.50s (hard cut > 0.3); top 3: [(0.166, 72.5), (0.124, 67.87), (0.117, 32.03)]
+        24 joins, all plain cuts in pauses (client v3 rule); 23 show as a clean one-frame change (intended).
+        away from the joins the largest frame-to-frame change is 9.42 at 35.53s (median 1.52): no other jumps or flash frames
+        last 12 frames change [1.79, 1.23, 1.02, 0.7, 0.62, 0.56, 0.64, 0.7, 0.5, 0.5, 0.51, 0.43] (no fade to black)
         frozen-audio scan: longest run of near-identical pitch periods 0 ms (frozen audio shows >=100 ms at ~0.99); max self-similarity 0.930
-RULE 3  frames checked 890 (every 3rd), face not found in 49. Smallest clearance to the padded face box (px; negative = overlap):
-        overlays (visible pixels)    31
+RULE 3  frames checked 890 (every 3rd), face not found in 48. Smallest clearance to the padded face box (px; negative = overlap):
+        overlays (visible pixels)    29
         title box                    100
-        caption y=1150               120
+        caption y=1150               121
         caption y=1340               508
-        closest overlay moments (t, px): []
+        closest overlay moments (t, px): [(60.3, 29)]
 AUDIO   I:         -14.0 LUFS Peak:       -2.5 dBFS
         music under the voice: 26.8 dB during speech (target ~27), 20.7 dB below his speaking level in pauses (target ~19)
         loudest sound-effect peak -21.0 dBFS vs voice peak -1.5 dBFS

@@ -21,7 +21,7 @@ Layout as in video 1 (`raw/ fonts/ sfx/` in the repo root) but this video works 
   matter if you're eating at home ... restaurant." (he redoes it in full). 8-frame dissolve, 20 ms audio crossfade, both edges in silence.
 - Cut 2: frames 2659–2708 (88.63–90.30 s), the false start "I don't want you spending the next year,". Audio cut half a frame earlier
   (88.617/90.283 s) so both crossfade edges sit in silence (−58 / −71 dB).
-- 23 other hard editor splices (frame-diff spikes 6–15 vs median 1.3, all confirmed by eye) get 6-frame eased dissolves with frozen
+- 22 other hard editor splices (frame-diff spikes 6–15 vs median 1.3, all confirmed by eye) get 6-frame eased dissolves with frozen
   handles (no time removed, A/V stay locked). Joins at 32.03, 51.63, 60.33 s started straight out of silence into a word: 6 ms fade-in.
 - Frozen-audio scan: steady-pitch candidates at 17.6, 44.8, 70.8, 71.1 s are held vowels (period self-similarity ~0.87; frozen ~0.99). None cut.
 - Transcript: faster-whisper medium; large-v3 second pass added "you" (28.36 s, "you finish work") and "when" (56.10 s, "people when they're").
@@ -57,3 +57,10 @@ all ticked on "make it work"; 0→20 YEARS counter; "Following a diet" struck �
   Real photo cut-outs were not possible from the cloud environment: stock sites blocked by network policy, Wikimedia/Openverse rate-limited.
 - Map card: contents now fade with the card on exit (they vanished early in v1); 3D car tilts at most ±22°.
 - QC (qc_v3.txt): captions 20–40 ms; max scene 0.097; overlays ≥31 px clear of the face; -14.0 LUFS / -2.5 dBTP; music 26.8 / 20.7 dB under.
+
+## v3 (client feedback relayed by the main session: plain cuts, no end fade)
+- All 24 joins (22 editor splices + 2 cuts) are plain cuts in pauses (`DISSOLVE = False`); 20 ms audio crossfades kept
+  (audio ±10 ms handles, nets to zero), A/V offset re-measured at -1 ms. No video or audio fade at the end, only a 20 ms declick.
+- QC: scene score peaks 0.166 at the 72.50 s cut (intended; 23 of 24 joins read as a one-frame change); no other jumps
+  (largest non-join change 9.4 = the MEAL PLAN card popping back in); captions 20–40 ms; overlays ≥29 px clear;
+  -14.0 LUFS / -2.5 dBTP; music 26.8 / 20.7 dB under.
