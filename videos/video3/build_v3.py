@@ -10,7 +10,7 @@ import b3 as B
 W, H, FPS, SR = 1080, 1920, 30, 48000
 FONTS, SFX = B.FONTS, B.SFX
 AUDIO = 'cut3.wav'
-OUT = '../Joshua_Video3_v1_HD.mp4'
+OUT = '../Joshua_Video3_v2_HD.mp4'
 MUSIC = 'music_282.mp3'            # option A "Sweet September", chosen by the user
 CX, CY = 540, 620                  # push-in centre
 random.seed(33)
@@ -35,11 +35,22 @@ def find_end(cs, word, after=0.0):
 # ------------------------------------------------------------------ sprites
 EMO = ImageFont.truetype('/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf', 109, layout_engine=ImageFont.Layout.RAQM)
 NUN = lambda s: ImageFont.truetype(f'{FONTS}/Nunito.ttf', s, layout_engine=ImageFont.Layout.RAQM)
+LOR = lambda s: ImageFont.truetype(f'{FONTS}/Lora-SemiBold.ttf', s, layout_engine=ImageFont.Layout.RAQM)
+INT = lambda s: ImageFont.truetype(f'{FONTS}/Inter-SemiBold.ttf', s, layout_engine=ImageFont.Layout.RAQM)
 TIN = lambda s: ImageFont.truetype(f'{FONTS}/Tinos.ttf', s, layout_engine=ImageFont.Layout.RAQM)
 CREAM, OLIVE, INK, WHITE = (248, 248, 207, 255), (72, 67, 46, 255), (17, 17, 17, 255), (255, 255, 255, 255)
 GREY, RED, GREEN = (120, 120, 120, 255), (214, 48, 49, 255), (46, 160, 90, 255)
 
+A3D = '/home/user/joshua-reels/assets3d'
+ICON3D = {'\U0001F4CB': 'clipboard', '\U0001F9E0': 'brain', '\U0001F4DD': 'memo', '\U0001F373': 'egg', '\U0001F95A': 'egg',
+          '\U0001F357': 'poultry', '\U0001F41F': 'salmon_fish', '\U0001F525': 'fire', '\U0001F37D\ufe0f': 'plate', '\U0001F969': 'meat',
+          '\U0001F963': 'bowl', '\U0001F355': 'pizza', '\U0001F4BC': 'briefcase', '\U0001F3E0': 'house', '\U0001F469\U0001F3FF': 'woman_dark',
+          '\U0001F465': 'busts', '\U0001F6F5': 'scooter', '\U0001F384': 'xmas', '\U0001F35D': 'spaghetti', '\U0001F354': 'burger',
+          '\U0001F697': 'car', '\U0001F62C': 'grimace', '\u23F3': 'hourglass', '\U0001FAF6\U0001F3FF': 'hearthands_dark', '\U0001F34E': 'apple'}
 def emoji(s, size):
+    if s in ICON3D:                                            # this video's own look: soft 3D renders instead of flat emoji
+        c = Image.open(f'{A3D}/{ICON3D[s]}.png').convert('RGBA'); c = c.crop(c.getbbox()); k = size / c.height
+        return c.resize((max(1, round(c.width * k)), size), Image.LANCZOS)
     c = Image.new('RGBA', (300, 160)); ImageDraw.Draw(c).text((10, 10), s, font=EMO, embedded_color=True)
     c = c.crop(c.getbbox()); k = size / c.height
     return c.resize((max(1, round(c.width * k)), size), Image.LANCZOS)
@@ -50,15 +61,17 @@ def shadow(img, blur=10, off=(0, 8), alpha=110, pad=36):
     sh.paste((0, 0, 0, 255), (pad + off[0], pad + off[1]), a); sh = sh.filter(ImageFilter.GaussianBlur(blur))
     base = Image.alpha_composite(base, sh); base.alpha_composite(img, (pad, pad)); return base
 
-def pill(emo, text, h=84, fs=40, bg=WHITE, fg=INK, outline=None, sh=True):
-    f = NUN(fs); e = emoji(emo, int(h * 0.6)) if emo else None
-    tw = int(f.getlength(text)); pad = int(h * 0.3); gap = 14 if e else 0
-    w = pad + (e.width if e else 0) + gap + tw + pad
+def pill(emo, text, h=84, fs=38, bg=CREAM, fg=OLIVE, outline=OLIVE, sh=True):
+    """Video 3 tag: soft cream (or olive) card with a fine inner rule, Lora SemiBold text, 3D icon."""
+    f = LOR(fs); e = emoji(emo, int(h * 0.66)) if emo else None
+    tw = int(f.getlength(text)); pad = int(h * 0.26); gap = 12 if e else 0
+    w = pad + (e.width if e else 0) + gap + tw + pad + 6
     c = Image.new('RGBA', (w, h)); d = ImageDraw.Draw(c)
-    d.rounded_rectangle((0, 0, w - 1, h - 1), radius=h // 2, fill=bg, outline=outline, width=5 if outline else 0)
+    d.rounded_rectangle((0, 0, w - 1, h - 1), radius=18, fill=bg)
+    d.rounded_rectangle((5, 5, w - 6, h - 6), radius=14, outline=(outline[:3] + (150,)) if outline else None, width=2)
     x = pad
     if e: c.alpha_composite(e, (x, (h - e.height) // 2)); x += e.width + gap
-    d.text((x, h / 2), text, font=f, fill=fg, anchor='lm')
+    d.text((x, h / 2 + 1), text, font=f, fill=fg, anchor='lm')
     return shadow(c, blur=12, off=(0, 8), alpha=90) if sh else c
 
 def sticker(text, fs, tilt=0, emo=None):
@@ -216,31 +229,31 @@ def card_base(w, h, title, emo, band=OLIVE, fg=CREAM, ruled=0, row_h=66, top=74)
     c = Image.new('RGBA', (w, h)); d = ImageDraw.Draw(c)
     d.rounded_rectangle((0, 0, w - 1, h - 1), radius=22, fill=WHITE)
     d.rounded_rectangle((0, 0, w - 1, top), radius=22, fill=band); d.rectangle((0, top - 22, w - 1, top), fill=band)
-    e = emoji(emo, 40); f = NUN(32); tw = f.getlength(title); x = (w - tw - e.width - 12) / 2
+    e = emoji(emo, 42); f = LOR(30); tw = f.getlength(title); x = (w - tw - e.width - 12) / 2
     c.alpha_composite(e, (int(x), int(top / 2 - e.height / 2))); d.text((x + e.width + 12, top / 2), title, font=f, fill=fg, anchor='lm')
     for i in range(ruled):
         y = top + (i + 1) * row_h; d.line((22, y, w - 22, y), fill=(222, 226, 232, 255), width=2)
     return c
 
-def row_sprite(emo, text, w=None, h=66, fs=30):
-    e = emoji(emo, 38); w = e.width + 12 + int(NUN(fs).getlength(text)) + 6
+def row_sprite(emo, text, w=None, h=60, fs=26):
+    e = emoji(emo, 44); w = e.width + 12 + int(LOR(fs).getlength(text)) + 6
     c = Image.new('RGBA', (w, h)); d = ImageDraw.Draw(c); c.alpha_composite(e, (0, (h - e.height) // 2))
-    d.text((e.width + 12, h / 2), text, font=NUN(fs), fill=INK, anchor='lm')
+    d.text((e.width + 12, h / 2 + 1), text, font=LOR(fs), fill=INK, anchor='lm')
     return c
 
 class ListCard:
     """Card with a header band; rows write themselves in left to right (pencil), each gets a green tick.
     Optional: red X stamp and a crumple exit, and a second appearance (callback)."""
     def __init__(self, title, emo, rows, t_card, t_end, cx, cy, w=350, band=OLIVE, fg=CREAM, ticks=True, write='pencil',
-                 stamp=None, crumple=False, reappear=None, tick_sfx='tick'):
-        fw = NUN(28); spr = [row_sprite(e, txt, fs=28) for _, e, txt in rows]
-        w = int(max(max(r.width for r in spr) + 22 + 60 + 14, NUN(32).getlength(title) + 40 + 12 + 60))
-        cx = LANE_L + w / 2                                     # left edge pinned at the lane edge, clear of the face
-        self.rows_def = rows; self.w = w; self.row_h = 66; self.top = 74
+                 stamp=None, crumple=False, reappear=None, tick_sfx='tick', shift=0):
+        spr = [row_sprite(e, txt) for _, e, txt in rows]
+        w = int(max(max(r.width for r in spr) + 22 + 54 + 12, LOR(30).getlength(title) + 42 + 12 + 60))
+        cx = LANE_L + shift + w / 2                             # left edge pinned at the lane edge, clear of the face
+        self.rows_def = rows; self.w = w; self.row_h = 60; self.top = 70
         hh = self.top + self.row_h * len(rows) + 18
         self.base = np_sprite(shadow(card_base(w, hh, title, emo, band, fg, ruled=len(rows) - 1), blur=14, off=(0, 10), alpha=110, pad=30))
         self.rows = [(t, np_sprite(r)) for (t, _, _), r in zip(rows, spr)]
-        self.tick = np_sprite(check_badge(42)); self.x = np_sprite(shadow(red_x(220, 0.13), blur=6, off=(0, 5), alpha=90, pad=20))
+        self.tick = np_sprite(check_badge(38)); self.x = np_sprite(shadow(red_x(220, 0.13), blur=6, off=(0, 5), alpha=90, pad=20))
         self.t0, self.t1, self.cx, self.cy, self.hh = t_card, t_end, cx, cy, hh
         self.ticks, self.write, self.stamp, self.crumple, self.reappear, self.tick_sfx = ticks, write, stamp, crumple, reappear, tick_sfx
     def _state(self, t):
@@ -284,7 +297,7 @@ class ListCard:
         if self.ticks:
             ut = 1.0 if full else (t - tr - 0.45) / 0.25
             if ut > 0:
-                tx = self.cx + (self.w / 2 - 38) * sc
+                tx = self.cx + (self.w / 2 - 34) * sc
                 ty = cy - self.hh / 2 * sc + (self.top + self.row_h * (i + 0.5)) * sc
                 if rot:
                     dx, dy_ = tx - self.cx, ty - cy; tx = self.cx + dx * math.cos(r) + dy_ * math.sin(r); ty = cy - dx * math.sin(r) + dy_ * math.cos(r)
@@ -300,19 +313,19 @@ class ListCard:
         return s
 
 def notification(icon, head, msg, h=112):
-    f = NUN(28); wd = msg.split(' '); tl = wd[-1] if any(ord(ch) > 0x2000 for ch in wd[-1]) else None
-    w = int(max(98 + f.getlength(' '.join(wd[:-1]) + ' ' if tl else msg) + (34 if tl else 0) + 22, 98 + NUN(24).getlength(head) + 80))
+    f = INT(26); wd = msg.split(' '); tl = wd[-1] if any(ord(ch) > 0x2000 for ch in wd[-1]) else None
+    w = int(max(98 + f.getlength(' '.join(wd[:-1]) + ' ' if tl else msg) + (38 if tl else 0) + 22, 98 + INT(22).getlength(head) + 80))
     c = Image.new('RGBA', (w, h)); d = ImageDraw.Draw(c)
     d.rounded_rectangle((0, 0, w - 1, h - 1), radius=28, fill=(250, 250, 250, 250))
     ic = Image.new('RGBA', (64, 64)); ImageDraw.Draw(ic).rounded_rectangle((0, 0, 63, 63), radius=16, fill=(236, 233, 220, 255))
     e = emoji(icon, 42); ic.alpha_composite(e, ((64 - e.width) // 2, (64 - e.height) // 2)); c.alpha_composite(ic, (18, (h - 64) // 2))
-    d.text((98, 36), head, font=NUN(24), fill=GREY, anchor='lm'); d.text((w - 20, 36), 'now', font=NUN(22), fill=GREY, anchor='rm')
-    words = msg.split(' '); f = NUN(28); x = 98
+    d.text((98, 36), head, font=INT(22), fill=GREY, anchor='lm'); d.text((w - 20, 36), 'now', font=INT(20), fill=GREY, anchor='rm')
+    words = msg.split(' '); f = INT(26); x = 98
     tail = words[-1] if any(ord(ch) > 0x2000 for ch in words[-1]) else None
     text = ' '.join(words[:-1]) if tail else msg
     d.text((x, 76), text, font=f, fill=INK, anchor='lm')
     if tail:
-        te = emoji(tail, 30); c.alpha_composite(te, (int(x + f.getlength(text + ' ')), 76 - te.height // 2))
+        te = emoji(tail, 34); c.alpha_composite(te, (int(x + f.getlength(text + ' ')), 76 - te.height // 2))
     return shadow(c, blur=14, off=(0, 8), alpha=95, pad=30)
 
 class Notifications:
@@ -388,9 +401,9 @@ class DriveMap:
         return p, ang
     def render(self, f, t):
         if not (self.t0 <= t < self.t1): return
-        u = clamp((t - self.t0) / 0.3); out = clamp((self.t1 - t) / 0.2); sc = max(ease_back(u), 0.02) * (0.7 + 0.3 * out); al = clamp(u * 3) * out
-        draw(f, *self.card, self.cx, self.cy, sc, al)
-        if sc < 0.97 or al < 0.99: return
+        u = clamp((t - self.t0) / 0.3); out = clamp((self.t1 - t) / 0.2); sc = max(ease_back(u), 0.02); al = clamp(u * 3) * out
+        draw(f, *self.card, self.cx, self.cy, sc, al)           # exit is a fade (no shrink), so the map contents fade with the card
+        if u < 1 or al < 0.02: return
         ox, oy = self.cx - self.w / 2, self.cy - self.h / 2
         road = ease_out(clamp((t - self.t0 - 0.25) / 0.6)); n = int(len(self.path) * road)
         pts = self.path[:n] + (ox, oy)
@@ -413,7 +426,7 @@ class DriveMap:
             if self.l0 <= t < self.l1:
                 ph = ((t - self.l0) / 0.75) % 1.0; fade = clamp(ph / 0.12) * clamp((1 - ph) / 0.12) if ph > 0.5 else clamp(ph / 0.12)
             shake = 5 * math.sin((t - self.tscr) * 40) * clamp(1 - (t - self.tscr) / 0.6) if t > self.tscr else 0
-            draw(f, *self.car, ox + p[0] + shake, oy + p[1] - 6, 1.0, al * fade, ang)
+            draw(f, *self.car, ox + p[0] + shake, oy + p[1] - 8, 1.0, al * fade, max(-22, min(22, ang)))   # 3/4-view car: gentle tilt only
         uc = (t - self.tc) / 0.28
         if uc > 0:
             draw(f, *self.pins['C?'], ox + 92, oy + 92 - 34, max(ease_back(clamp(uc)), 0.02) * (1 + 0.06 * math.sin((t - self.tc) * 9)), clamp(uc * 3) * al)
@@ -431,7 +444,7 @@ class Tiles:
             c = Image.new('RGBA', (156, 168)); d = ImageDraw.Draw(c)
             d.rounded_rectangle((0, 0, 155, 167), radius=30, fill=WHITE)
             e = emoji(emo, 82); c.alpha_composite(e, ((156 - e.width) // 2, 18))
-            d.text((78, 136), lab, font=NUN(28 if len(lab) < 9 else 24), fill=INK, anchor='mm')
+            d.text((78, 138), lab, font=LOR(27 if len(lab) < 9 else 23), fill=INK, anchor='mm')
             self.items.append((t, np_sprite(shadow(c, blur=12, off=(0, 8), alpha=100, pad=28))))
         self.tok, self.t1, self.pos = t_ok, t1, pos; self.tick = np_sprite(check_badge(48))
     def render(self, f, t):
@@ -482,11 +495,11 @@ def elements(total, cs):
     # brand
     tb = find(cs, 'black', 6.5)
     t_where = find(cs, 'where', 7.5)
-    el.append(Brand(tb - 0.08, find(cs, 'help', 7.8) + 0.25, 540, 1040))
+    el.append(Brand(tb - 0.08, find(cs, 'black', 8.2) - 0.3, 540, 1040))     # off the chest before "Black men" so that caption sits on the chest
     t_mass = find(cs, 'massive')       # no pills on 'lose fat, build muscle, live longer' (client: ~15% fewer pop-ups)
     # what to eat vs how to eat
     el.append(Stack([(t_mass - 0.02, pill('\U0001F4CB', 'What to eat')),
-                     (find(cs, 'two', 12) - 0.2, pill('\U0001F9E0', 'How to eat', bg=CREAM, fg=OLIVE, outline=OLIVE))],
+                     (find(cs, 'two', 12) - 0.2, pill('\U0001F9E0', 'How to eat', bg=OLIVE, fg=CREAM, outline=CREAM))],
                     find(cs, 'you', 12.9) + 0.6, LEFT, 470, gap=110, sfx='pop'))
     # meal plan notepad
     t_mp = find(cs, 'meal', 14)
@@ -496,7 +509,7 @@ def elements(total, cs):
                                              (find(cs, 'fewer') - 0.1, '\U0001F525', 'Eat < you burn')],
                   t_mp - 0.1, find(cs, 'but', 23.5) - 0.12, RX, 590, w=356,
                   stamp=find(cs, 'that', 36.5) - 0.05, crumple=True,
-                  reappear=(find(cs, 'meal', 35) - 0.1, find(cs, "it's", 37) + 0.25))
+                  reappear=(find(cs, 'meal', 35) - 0.1, find(cs, "it's", 37) + 0.25), shift=24)   # extra room: a zoom-in runs under its return
     el.append(mp)
     # life happens: notifications
     el.append(Notifications([(find(cs, 'friends') - 0.15, notification('\U0001F465', 'Group chat', 'Dinner Saturday? \U0001F35D')),
@@ -505,30 +518,30 @@ def elements(total, cs):
                             find(cs, 'meal', 35) - 0.2, 816, 420))
     # instructions vs decisions
     el.append(Strike(pill('\U0001F4CB', 'Instructions'), find(cs, 'instructions') - 0.1, find(cs, "hasn't") - 0.05,
-                     pill('\U0001F9E0', 'Decisions', bg=CREAM, fg=OLIVE, outline=OLIVE), find(cs, 'decisions') - 0.1,
+                     pill('\U0001F9E0', 'Decisions', bg=OLIVE, fg=CREAM, outline=CREAM), find(cs, 'decisions') - 0.1,
                      find(cs, "it's", 40.5) + 0.3, LEFT, 470))
     # driving map
     el.append(DriveMap(find(cs, 'learning') - 0.1, find(cs, 'a', 45) - 0.05, find_end(cs, 'b', 45), find(cs, 'same', 46),
                        find_end(cs, 'single', 47) + 0.4, find(cs, 'somewhere') - 0.05, find(cs, 'screwed') - 0.05,
                        find(cs, "that's", 53.8) - 0.1, LANE_L + 172, 560))
     # FOOD 101
-    el.append(Pop(sticker('FOOD 101', 62, tilt=6, emo='\U0001F34E'), find(cs, 'learn', 57) - 0.1, find(cs, 'how', 60) - 0.12, RX + 50, 560, sfx='stamp', wobble=True))
+    el.append(Pop(sticker('FOOD 101', 56, tilt=6, emo='\U0001F34E'), find(cs, 'learn', 57) - 0.1, find(cs, 'how', 60) - 0.12, RX + 66, 560, sfx='stamp', wobble=True))
     # the basics checklist
     el.append(ListCard('THE BASICS', '\U0001F9E0', [(find(cs, 'how', 60) - 0.05, '\U0001F37D️', 'How much food?'),
-                                                   (find(cs, 'protein') - 0.3, '\U0001F357', 'How much protein?'),
+                                                   (find(cs, 'protein') - 0.3, '\U0001F969', 'How much protein?'),
                                                    (find(cs, 'foods', 64) - 0.3, '\U0001F963', 'Staying full'),
                                                    (find(cs, 'enjoy') - 0.2, '\U0001F355', 'Eating off plan')],
                        find(cs, 'how', 60) - 0.25, 72.35, RX, 590, w=372, band=(21, 24, 23, 255), fg=CREAM, write='click'))
     # locations
     t_ok = find(cs, 'make', 81)
     el.append(Tiles([(find(cs, 'work', 76) - 0.1, '\U0001F4BC', 'Work'), (find(cs, 'home', 77) - 0.1, '\U0001F3E0', 'Home'),
-                     (find(cs, "mum's") - 0.1, '\U0001F475\U0001F3FF', "Mum's"), (find(cs, 'restaurant') - 0.1, '\U0001F37D️', 'Restaurant')],
+                     (find(cs, "mum's") - 0.1, '\U0001F469\U0001F3FF', "Mum's"), (find(cs, 'restaurant') - 0.1, '\U0001F37D️', 'Restaurant')],
                     t_ok, find(cs, 'i', 81.8) - 0.1, [(740, 440), (906, 440), (740, 632), (906, 632)]))
     # 20 years
     t20 = find(cs, '20', 82.5); t20b = find(cs, '20', 86)
     el.append(Counter(t20 - 0.1, t20b - 0.05, total - 0.35, RX + 10, 430))
-    el.append(Strike(pill('\U0001F4CB', 'Following a diet', fs=36, h=80), find(cs, 'following', 84) - 0.1, find(cs, 'diet', 84.5) + 0.25,
-                     pill('\U0001FAF6\U0001F3FF', 'Feeding yourself', fs=36, h=80, bg=CREAM, fg=OLIVE, outline=OLIVE), find(cs, 'feeding') - 0.1,
+    el.append(Strike(pill('\U0001F4CB', 'Following a diet', fs=34, h=80), find(cs, 'following', 84) - 0.1, find(cs, 'diet', 84.5) + 0.25,
+                     pill('\U0001FAF6\U0001F3FF', 'Feeding yourself', fs=34, h=80, bg=OLIVE, fg=CREAM, outline=CREAM), find(cs, 'feeding') - 0.1,
                      total - 0.35, LEFT - 4, 640))
     return el
 
@@ -632,8 +645,8 @@ ScaledBorderAndShadow: yes
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Box,Tinos,20,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
 Style: Title,Tinos,{T_FS},&H00111111,&H00111111,&H00000000,&H00000000,0,0,0,0,100,100,{T_TRACK},0,1,0,0,8,0,0,0,1
-Style: Cap,Tinos,96,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,-1.6,0,1,0,0,5,0,0,0,1
-Style: CapSh,Tinos,96,&H00000000,&H00000000,&H00000000,&H00000000,0,0,0,0,100,100,-1.6,0,1,0,0,5,0,0,0,1
+Style: Cap,Lora Medium,90,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,-1.6,0,1,0,0,5,0,0,0,1
+Style: CapSh,Lora Medium,90,&H00000000,&H00000000,&H00000000,&H00000000,0,0,0,0,100,100,-1.6,0,1,0,0,5,0,0,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -720,6 +733,45 @@ def frames():
         for old in [x for x in cache if x < k - 6]: del cache[old]
         yield k, f.clip(0, 255).astype(np.uint8)
 
+# ------------------------------------------------------------------ camera: slow push-in + subtle emphasis zooms (~10% of runtime)
+ZOOM_AMT, ZOOM_RAMP = 0.07, 0.55
+def zoom_windows(cs, total):
+    return [(find(cs, 'massive') - 0.35, find_end(cs, 'two', 12) + 0.3),
+            (find(cs, 'meal', 35) - 0.3, find_end(cs, 'that', 36.5) + 0.3),
+            (find(cs, 'somewhere') - 0.3, find_end(cs, 'screwed') + 0.4),
+            (find(cs, 'learn', 57) - 0.3, find_end(cs, 'works', 58) + 0.3),
+            (find(cs, 'feeding') - 0.35, total + 1.0)]                    # last one holds into the end fade
+
+def face_track():
+    F = {int(k): v for k, v in json.load(open('faces_src.json')).items()}
+    ks = np.array(sorted(k for k, v in F.items() if v[2] >= 230 and v[0] + v[2] / 2 < 620))
+    cxy = np.array([(F[k][0] + F[k][2] / 2, F[k][1] + F[k][3] / 2) for k in ks])
+    sf = B.src_frames()
+    def at(k):                                                    # face centre (source pixels) at output frame k
+        j = np.searchsorted(ks, sf[k]); j = min(max(j, 1), len(ks) - 1)
+        return cxy[j - 1] if abs(ks[j - 1] - sf[k]) < abs(ks[j] - sf[k]) else cxy[j]
+    return at
+
+def camera(cs, total):
+    wins = zoom_windows(cs, total); at = face_track(); nf = len(B.src_frames())
+    centres = []
+    for a, b in wins:                                             # one steady zoom centre per window (median face)
+        ks = range(int(a * FPS), min(int(b * FPS), nf - 1))
+        centres.append(np.median([at(k) for k in ks], axis=0))
+    def M(i):
+        u = ease_io(i / max(nf - 1, 1)); s = 1.0 + 0.06 * u
+        M1 = np.array([[s, 0, CX - s * CX], [0, s, CY - s * CY], [0, 0, 1]], np.float64)
+        t = i / FPS; z = 0.0; c = None
+        for (a, b), cc in zip(wins, centres):
+            e = ease_io(clamp((t - a) / ZOOM_RAMP)) * ease_io(clamp((b - t) / ZOOM_RAMP))
+            if e > z: z, c = e, cc
+        if z > 0:
+            p = M1 @ np.array([c[0], c[1], 1.0]); k = 1 + ZOOM_AMT * z
+            M2 = np.array([[k, 0, p[0] - k * p[0]], [0, k, p[1] - k * p[1]], [0, 0, 1]])
+            M1 = M2 @ M1
+        return np.float32(M1[:2])
+    return M, wins
+
 def plan():
     total = total_len(); cs = B.timeline(); els = elements(total, cs)
     busy = [(0, B.HOOK_END)] + [(e.t0 - 0.2, e.t1) for e in els if isinstance(e, Brand)]
@@ -742,11 +794,10 @@ def render(out=OUT, frames_only=None):
                             '-af', 'alimiter=limit=0.82:attack=1:release=50:level=disabled',
                             '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow', '-crf', '17', '-maxrate', '16M', '-bufsize', '32M',
                             '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', out], stdin=subprocess.PIPE)
-    nf = len(B.src_frames())
+    cam, wins = camera(cs, total)
+    print('zoom windows', [(round(a, 2), round(min(b, total), 2)) for a, b in wins], 'total', round(sum(min(b, total) - a for a, b in wins), 1), 's')
     for i, f in frames():
-        u = ease_io(i / max(nf - 1, 1)); s = 1.0 + 0.06 * u
-        M = np.float32([[s, 0, CX - s * CX], [0, s, CY - s * CY]])
-        f = cv2.warpAffine(f, M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+        f = cv2.warpAffine(f, cam(i), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
         t = i / FPS
         for e in els: e.render(f, t)
         enc.stdin.write(f.tobytes())
@@ -756,11 +807,10 @@ def render(out=OUT, frames_only=None):
 def stills(times, out='still'):
     """Preview frames with overlays + ASS burned in (quick look)."""
     total, cs, els, *_ = plan()
-    sf = B.src_frames(); cap = cv2.VideoCapture(B.SRC)
+    sf = B.src_frames(); cap = cv2.VideoCapture(B.SRC); cam, _ = camera(cs, total)
     for t in times:
         k = int(round(t * FPS)); cap.set(cv2.CAP_PROP_POS_FRAMES, sf[k]); ok, f = cap.read()
-        u = ease_io(k / (len(sf) - 1)); s = 1 + 0.06 * u
-        f = cv2.warpAffine(f, np.float32([[s, 0, CX - s * CX], [0, s, CY - s * CY]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+        f = cv2.warpAffine(f, cam(k), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
         for e in els: e.render(f, t)
         cv2.imwrite('_s.png', f)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', '_s.png', '-vf', f"setpts=PTS+{t}/TB,ass=v3.ass:fontsdir={FONTS}", '-frames:v', '1', f'{out}_{t:05.2f}.jpg'])

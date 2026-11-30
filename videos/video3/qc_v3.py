@@ -1,7 +1,7 @@
 """House-rule checks on the finished video 3 file."""
 import json, re, subprocess, sys, numpy as np, cv2
 import b3 as B
-OUT = sys.argv[1] if len(sys.argv) > 1 else '../Joshua_Video3_v1_HD.mp4'
+OUT = sys.argv[1] if len(sys.argv) > 1 else '../Joshua_Video3_v2_HD.mp4'
 SR = 16000
 pcm = lambda p: np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'],
                                              capture_output=True).stdout, dtype=np.float32)
@@ -66,7 +66,7 @@ def gap(face, box):
     fx0, fy0, fx1, fy1 = face; x0, y0, x1, y1 = box
     dx = max(x0 - fx1, fx0 - x1, 0); dy = max(y0 - fy1, fy0 - y1, 0)
     return max(dx, dy) if (dx or dy) else -1
-capw = __import__('PIL.ImageFont', fromlist=['x']).truetype(f'{B.FONTS}/Tinos.ttf', 96)
+capw = __import__('PIL.ImageFont', fromlist=['x']).truetype(f'{B.FONTS}/Lora-Medium.ttf', 90)
 while True:
     ok, f = cap.read()
     if not ok: break

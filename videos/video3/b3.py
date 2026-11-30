@@ -83,7 +83,7 @@ def onset(t, floor=0.0):
     return t
 
 MAX_PX = 860
-_CAPF = ImageFont.truetype(f'{FONTS}/Tinos.ttf', 96)
+_CAPF = ImageFont.truetype(f'{FONTS}/Lora-Medium.ttf', 90)        # v2: captions in Lora Medium
 def width(g):
     t = ' '.join(clean(w['raw']) for w in g)
     return _CAPF.getlength(t) - 1.6 * (len(t) - 1)

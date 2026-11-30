@@ -42,3 +42,18 @@ What to eat vs How to eat; MEAL PLAN notepad (rows write on + ticks), returns on
 phone notifications (group chat / takeaway / Mum at Christmas); Instructions struck → Decisions ✓; A→B driving map with a car,
 looping "every single time", C? pin and 😬 on "screwed"; FOOD 101 sticker; THE BASICS checklist; Work/Home/Mum's/Restaurant tiles
 all ticked on "make it work"; 0→20 YEARS counter; "Following a diet" struck → "Feeding yourself" ✓.
+
+## v2 (client notes on v1)
+- 0:08: brand reveal now leaves the chest 0.3 s before "Black men", so that caption sits on the chest instead of y 1340.
+- 0:13 and all pills in this video: new video-3 "menu tag" look: rounded card (radius 18) with a fine inner rule, Lora SemiBold;
+  plain = cream on olive text, emphasised = olive with cream text. Phone notifications in Inter SemiBold.
+- Captions: Lora Medium 90 px (was Tinos 96), same shadow and tracking; caption widths re-measured with Lora.
+- Subtle emphasis zooms (+7%, 0.55 s eased in/out, centred on the tracked face) on 5 lines, 9.8 s total (11%): "massive difference",
+  "meal plan doesn't prepare you for that", "somewhere else you're screwed", "learn how food actually works", "feeding yourself".
+- 0:20 MEAL PLAN card smaller (Lora 26, 60 px rows) and fully inside the frame; icons are 3D renders.
+- All icons in this video use Microsoft Fluent Emoji 3D (MIT licence, `assets3d/`, fetched from raw.githubusercontent.com/microsoft/fluentui-emoji):
+  egg, poultry leg, fish recoloured to salmon (`salmon_fish.png`), fire, memo, clipboard, brain, plate, cut of meat, bowl, pizza, briefcase,
+  house, woman (dark skin tone) for Mum's, busts, scooter, Christmas tree, spaghetti, burger, car, grimace, hourglass, heart hands (dark), apple.
+  Real photo cut-outs were not possible from the cloud environment: stock sites blocked by network policy, Wikimedia/Openverse rate-limited.
+- Map card: contents now fade with the card on exit (they vanished early in v1); 3D car tilts at most ±22°.
+- QC (qc_v3.txt): captions 20–40 ms; max scene 0.097; overlays ≥31 px clear of the face; -14.0 LUFS / -2.5 dBTP; music 26.8 / 20.7 dB under.
