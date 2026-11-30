@@ -1,7 +1,7 @@
 # Joshua Da Costa — Black Health Maxing reels
 
 Instagram Reels for Joshua Da Costa (UK health coach and personal trainer, formerly "The Black Body Coach"),
-series "Black Health Maxing": helping Black men and women lose fat, build muscle and live longer.
+series **BlackHealthMaxxing** (client spelling: ONE word, double x; never "Black Health Maxing"): helping Black men and women lose fat, build muscle and live longer.
 Footage arrives as rough-cut 1080x1920 30 fps talking-head clips in the client's Google Drive folder.
 
 ## Session layout
@@ -42,7 +42,9 @@ straight in and out (no dissolves), voice continuous, captions kept.
   (y≈1150), dropping to y≈1340 while the title or brand reveal holds the chest.
 - Overlays on the right side (x≈640–960), never over the face: emoji pops, "emoji + text" white pills,
   cream #F8F8CF text with olive #48432E outline stickers. **Dark skin-tone emojis** (💪🏿 ✊🏿 🏋🏿 🫶🏿 👶🏿).
-- Brand moment on "Welcome to Black Health Maxing".
+- Brand moment on "Welcome to BlackHealthMaxxing": the brand shown as **one word, `BlackHealthMaxxing`, across the TOP of the
+  frame** (inside y≈220–315, above the padded face box; Nunito Black ~86 px, cream with olive outline). Each video animates it
+  its own way. Spoken "Black Health Maxing" is merged into ONE caption token `BlackHealthMaxxing`. Covers/tags use the same spelling.
 - Subtle Mixkit SFX on every element (about 20 dB under the voice).
 - **Music balance (client rule: music must never overwhelm the voice):** loudnorm the track to -14, EQ dips -6 dB @1.8 kHz and
   -5 dB @3.5 kHz, base gain -16 dB, duck a further 8 dB while he speaks. Measured target: ~27 dB under the voice during speech,
