@@ -469,7 +469,7 @@ def elements(total, cs):
     el.append(Stickies([(find(cs, 'gym', 55) - 0.1, sticky('Gym...', "if I've got time", tilt=-4)),
                         (find(cs, 'eat', 57) - 0.05, sticky('Eat better...', "if I'm not busy", tilt=5)),
                         (find(cs, 'losing', 59) - 0.15, sticky('Lose weight...', 'when work calms', tilt=-3))],
-                       find(cs, 'honest', 62) - 0.05, [(848, 440), (904, 640), (850, 840)]))
+                       find(cs, 'honest', 62) - 0.05, [(862, 440), (910, 640), (862, 840)]))
     el.append(FlipCalendar(find(cs, 'when', 63) - 0.05, find(cs, 'so', 66) - 0.12, RX + 20, 560))
     # week planner (after the B-roll cutaway on "Put three workouts in your calendar")
     t_week = find(cs, 'before', 68.5) - 0.1

@@ -85,3 +85,12 @@ measured visible pixels y 226–310 (allowed 220–315). Captions stay at chest 
 - Title holds through "of their life" (ends 7.30 s) and fades out by 7.60 s (`HOOK_END = 7.60`).
 - QC: strict face clearance min 20 px over 827 frames, 0 under 20; zooms 214 / 171 / 150 / 79 / 28 px; title box 27 px;
   captions 20 ms after onsets; 29 plain cuts in pauses, A/V −1 ms; −13.9 LUFS / −2.6 dBTP; music 26.7 / 21.4 dB.
+
+## v7 (user notes on v6)
+- Head trim: source frames 0–5 (0.2 s breath) removed; output opens on "You're" (voice in by ~0.05 s), 10 ms audio fade-in only.
+  Everything after shifts 0.2 s earlier (output 96.37 s). `HEAD_TRIM` in b4.py; cutaudio4.py handles a cut at 0.
+- Title fades 6.80–7.10 s; captions rise to the chest from "and still" (`HOOK_END = 7.10`, busy until HOOK_END − 0.06).
+- Music 10% lower (×0.9 on the -16 dB base): measured 27.7 dB under speech, 22.2 dB under his level in pauses.
+- Sticky notes moved a further 14 px right (one sampled frame at 57.2 s measured 16 px).
+- QC: strict face clearance min 22 px over 829 frames, 0 under 20; zooms 218 / 175 / 148 / 83 / 26 px; title 26 px;
+  captions 20 ms after onsets; 29 plain cuts in pauses, A/V −1 ms; −13.9 LUFS / −2.8 dBTP; banner y 220–315.

@@ -15,12 +15,18 @@ for sp in b3.SPLICES:
         r = int(0.006 * SR); s0 = k - 48
         a[s0:s0 + r] *= np.sin(np.linspace(0, np.pi / 2, r)) ** 2; fixed.append(round(sp / b3.FPS, 2))
 print('de-clicked joins at', fixed)
+# head trim: the output starts at the end of the first removal, with a 10 ms fade-in (no click, no audible fade)
+CUTS = list(b3.CUTS)
+if CUTS[0][0] <= 0:
+    s0 = int(round(CUTS[0][1] * SR)); off = CUTS[0][1]
+    a = a[s0:].copy(); fi = int(0.01 * SR); a[:fi] *= np.linspace(0, 1, fi)
+    CUTS = [(ta - off, tb - off) for ta, tb in CUTS[1:]]
 x = int(0.02 * SR); h = x // 2
 ramp = np.linspace(0, 1, x, dtype=np.float32)
-y = a[:int(round(b3.CUTS[0][0] * SR)) + h].copy()
-for k, (ta, tb) in enumerate(b3.CUTS):
+y = a[:int(round(CUTS[0][0] * SR)) + h].copy()
+for k, (ta, tb) in enumerate(CUTS):
     ib = int(round(tb * SR))
-    nxt = int(round(b3.CUTS[k + 1][0] * SR)) + h if k + 1 < len(b3.CUTS) else len(a)
+    nxt = int(round(CUTS[k + 1][0] * SR)) + h if k + 1 < len(CUTS) else len(a)
     B = a[ib - h:nxt]
     y[-x:] = y[-x:] * (1 - ramp) + B[:x] * ramp
     y = np.concatenate([y, B[x:]])

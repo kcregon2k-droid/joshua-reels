@@ -10,7 +10,7 @@ import b4 as B
 W, H, FPS, SR = 1080, 1920, 30, 48000
 FONTS, SFX = B.FONTS, B.SFX
 AUDIO = 'cut4.wav'
-OUT = '../Joshua_Video4_v6_HD.mp4'
+OUT = '../Joshua_Video4_v7_HD.mp4'
 MUSIC = 'music_329.mp3'
 CX, CY = 540, 620                  # push-in centre
 random.seed(44)
@@ -626,7 +626,7 @@ def elements(total, cs):
     el.append(Stickies([(find(cs, 'gym', 55) - 0.1, sticky('Gym...', "if I've got time", tilt=-4)),
                         (find(cs, 'eat', 57) - 0.05, sticky('Eat better...', "if I'm not busy", tilt=5)),
                         (find(cs, 'losing', 59) - 0.15, sticky('Lose weight...', 'when work calms', tilt=-3))],
-                       find(cs, 'honest', 62) - 0.05, [(848, 440), (904, 640), (850, 840)]))
+                       find(cs, 'honest', 62) - 0.05, [(862, 440), (910, 640), (862, 840)]))
     el.append(FlipCalendar(find(cs, 'when', 63) - 0.05, find(cs, 'so', 66) - 0.12, RX + 20, 560))
     # week planner (after the B-roll cutaway on "Put three workouts in your calendar")
     t_week = find(cs, 'before', 68.5) - 0.1
@@ -886,7 +886,7 @@ def music_bed(total, voice):
     env = np.convolve(np.abs(voice), np.ones(int(0.12 * SR)) / int(0.12 * SR), 'same')
     speaking = np.clip((20 * np.log10(env + 1e-9) + 50) / 15, 0, 1)
     speaking = np.convolve(speaking, np.ones(int(0.3 * SR)) / int(0.3 * SR), 'same')
-    gain = db(-16) * db(-8 * speaking)
+    gain = db(-16) * 0.9 * db(-8 * speaking)          # user (v6 notes): music 10% lower
     n = min(len(m), len(gain)); m = m[:n] * gain[:n, None]
     fi, fo = int(0.8 * SR), int(1.5 * SR)
     m[:fi] *= np.linspace(0, 1, fi)[:, None]          # no fade-out at the end (client): the mix gets a 20 ms declick only
@@ -988,7 +988,7 @@ class Broll:
 
 def plan():
     total = total_len(); cs = B.timeline(); els = elements(total, cs)
-    busy = [(0, B.HOOK_END)]   # captions stay at chest height during the top-banner brand (client)
+    busy = [(0, B.HOOK_END - 0.06)]   # captions stay at chest height during the top-banner brand (client); rise from "and still"
     line_times, t_hl, timing = ass(total, cs, busy)
     return total, cs, els, line_times, t_hl, timing
 

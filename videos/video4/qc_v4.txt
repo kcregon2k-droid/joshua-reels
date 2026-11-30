@@ -1,22 +1,22 @@
 RULE 1  148 captions, 1-3 words each; after a pause the voice starts 20 ms after the caption (range -20..40 ms, n=33)
         audio offset of the master vs the cut voice (ms): [-1.0, -1.0, -1.0, -1.0]
-RULE 2  max frame-change score 0.595 at 68.80s (hard cut > 0.3); top 3: [(0.595, 68.8), (0.566, 67.3), (0.149, 2.07)]
-        29 joins, all plain cuts (client v2: no dissolves). Voice level around each cut: median -68 dB, 29 of 29 in a pause (< -40 dB); loudest -42 dB at 27.07s
-        end: no fade (last-frame luma change 0.40); final audio 20 ms declick only
+RULE 2  max frame-change score 0.595 at 68.60s (hard cut > 0.3); top 3: [(0.595, 68.6), (0.566, 67.1), (0.149, 1.87)]
+        29 joins, all plain cuts (client v2: no dissolves). Voice level around each cut: median -68 dB, 29 of 29 in a pause (< -40 dB); loudest -42 dB at 26.87s
+        end: no fade (last-frame luma change 0.39); final audio 20 ms declick only
         frozen-audio scan: longest run of near-identical pitch periods 0 ms (frozen audio shows >=100 ms at ~0.99); max self-similarity 0.943
-RULE 3  frames checked 951 (every 3rd; 15 B-roll cutaway frames exempt), face not found in 124. Smallest clearance to the padded face box (px; negative = overlap):
-        overlays (visible pixels)    20
-        title box                    27
+RULE 3  frames checked 949 (every 3rd; 15 B-roll cutaway frames exempt), face not found in 120. Smallest clearance to the padded face box (px; negative = overlap):
+        overlays (visible pixels)    22
+        title box                    26
         caption y=1150               147
-        caption y=1340               402
-        closest overlay moments (t, px): [(57.4, 20), (70.7, 22), (72.0, 27), (72.8, 27), (90.5, 28), (90.6, 28)]
-        STRICT: min clearance over all 827 checked frames with something on screen = 20 px; frames under 20 px: 0
-        zoom   8.34- 11.02s: min clearance 214.10000000000002 px over 27 frames
-        zoom  32.73- 34.64s: min clearance 171.0 px over 9 frames
-        zoom  50.63- 52.20s: min clearance 150 px over 12 frames
-        zoom  64.49- 66.57s: min clearance 79 px over 19 frames
-        zoom  90.24- 92.84s: min clearance 28 px over 26 frames
-AUDIO   I:         -13.9 LUFS Peak:       -2.6 dBFS
-        music under the voice: 26.7 dB during speech (target ~27), 21.4 dB below his speaking level in pauses (target ~19)
-        loudest sound-effect peak -21.5 dBFS vs voice peak -1.5 dBFS
-BRAND   BlackHealthMaxxing banner 11.31-13.59s: visible pixels y 220-315 (allowed 220-315)
+        caption y=1340               401
+        closest overlay moments (t, px): [(70.5, 22), (72.6, 25), (90.4, 26), (71.8, 27), (70.4, 29), (70.6, 29)]
+        STRICT: min clearance over all 829 checked frames with something on screen = 22 px; frames under 20 px: 0
+        zoom   8.14- 10.82s: min clearance 218.4000000000001 px over 27 frames
+        zoom  32.53- 34.44s: min clearance 174.70000000000005 px over 10 frames
+        zoom  50.43- 52.00s: min clearance 148 px over 13 frames
+        zoom  64.29- 66.37s: min clearance 83 px over 20 frames
+        zoom  90.04- 92.64s: min clearance 26 px over 26 frames
+AUDIO   I:         -13.9 LUFS Peak:       -2.8 dBFS
+        music under the voice: 27.7 dB during speech (target ~27), 22.2 dB below his speaking level in pauses (target ~19)
+        loudest sound-effect peak -21.4 dBFS vs voice peak -1.5 dBFS
+BRAND   BlackHealthMaxxing banner 11.11-13.39s: visible pixels y 220-315 (allowed 220-315)

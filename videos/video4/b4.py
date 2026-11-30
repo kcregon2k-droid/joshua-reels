@@ -9,13 +9,14 @@ SRC = '../raw/video4.mp4'
 NSRC = 3081
 # removed source frame ranges [a, b): first take of "I find it really interesting ... life." (redone in full),
 # the restart "yet because you struggle," and the doubled "because of"
-CUT_FRAMES = [(62, 200, 4), (904, 932, 4), (1196, 1214, 4)]   # (first removed, first kept, dissolve half-width)
+HEAD_TRIM = 6                                                   # user (v6 notes): drop the breath before "You're" (voice onset 0.24 s)
+CUT_FRAMES = [(0, HEAD_TRIM, 0), (62, 200, 4), (904, 932, 4), (1196, 1214, 4)]   # (first removed, first kept, dissolve half-width)
 AUDIO_SHIFT = {62: -0.5 / FPS, 904: -0.5 / FPS}                # audio cut half a frame earlier: both edges in silence
 CUTS = [(a / FPS + AUDIO_SHIFT.get(a, 0), b / FPS + AUDIO_SHIFT.get(a, 0)) for a, b, _ in CUT_FRAMES]
 # editor's hard splices in the source (frame-diff spikes, all verified by eye): first frame after each join
 SPLICES = [463, 687, 758, 978, 1048, 1152, 1386, 1459, 1512, 1579, 1737, 1845, 1902, 1957, 2066, 2172, 2202, 2280,
            2404, 2456, 2569, 2682, 2776, 2847, 2961, 3020]     # 62/200, 904 and 1196 disappear into the cuts
-HOOK_END = 7.60          # title holds through "of their life" (ends 7.30 s) and fades out by 7.60 s, user note on v5
+HOOK_END = 7.10          # title fades out 6.80-7.10 s; captions rise to the chest from "and still" (7.10 s), user notes on v6
 
 def mapt(t):
     out = t
@@ -34,7 +35,7 @@ def joins():
     """Output-frame indices where a dissolve is centred, with half-width (frames)."""
     sf = src_frames(); pos = {s: k for k, s in enumerate(sf)}
     j = [(pos[s], 3) for s in SPLICES] + [(pos[b], h) for a, b, h in CUT_FRAMES]
-    return sorted(j)
+    return sorted(x for x in j if x[0] > 0)
 
 FIX = {'black': 'Black', "i'm": "I'm", 'yep': 'yet', 'max': 'MAX', 'i': 'I'}
 
@@ -116,6 +117,7 @@ def best_split(ph):
 BREAK_AFTER = [('to', 11.1, 11.5), ('BlackHealthMaxxing', 11.2, 12.2), ('easy', 25.0, 25.6), ('do', 29.0, 29.6), ('true', 33.8, 34.4),
                ('successful', 36.4, 37.6), ('plan', 38.2, 38.9), ('upwards', 39.3, 40.2), ('work', 42.0, 42.6), ('out', 43.8, 44.5),
                ('school', 46.0, 46.6), ('yourself', 48.8, 49.4), ('men', 12.5, 13.1)]
+BREAK_AFTER = [(w_, lo - HEAD_TRIM / FPS, hi - HEAD_TRIM / FPS) for w_, lo, hi in BREAK_AFTER]
 def chunk23(ws):
     phrases, cur = [], []
     for i, w in enumerate(ws):
