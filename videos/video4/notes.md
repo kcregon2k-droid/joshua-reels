@@ -45,3 +45,9 @@ Density: no pills on "lose fat, build muscle, live longer"; nothing on "Don't sp
   ⏱ 10m review, then on "change the plan" Wednesday's session slides to Thursday.
 - Balance scale: Career's pan full and down; on "same structure" three bricks drop into Health's pan and the beam settles level.
 - CTA: DM composer types MAX (keystrokes) and sends it as a purple bubble, "Sent ✓".
+
+## v1 proxy QC (qc_v4.txt)
+Captions 20 ms (−20..40) after voice onsets after pauses; max scene score 0.098 (the end fade); 29 joins dissolved, largest join frame
+change 10.7 (source spikes up to 18.2); no frozen audio; overlays ≥20 px clear of the padded face box, title 28 px, captions 140 px;
+−13.9 LUFS / −2.6 dBTP; music 26.7 dB under speech, 21.4 dB under his speaking level in pauses. Fixed before handover: brand tiles moved
+below the chin, title box lowered, sticky notes moved right (his lean at 57.4 s), B-roll dissolves lengthened to 10 frames.

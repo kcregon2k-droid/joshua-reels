@@ -237,7 +237,7 @@ class Stickies:
         for i, ((t0, spr), (x, y)) in enumerate(zip(self.items, self.pos)):
             if t < t0 or t >= self.t1: continue
             u = clamp((t - t0) / 0.18)
-            sc = 1.35 - 0.35 * ease_out(u)                                                               # slap down
+            sc = 1.15 - 0.15 * ease_out(u)                                                               # slap down
             k = clamp((t - self.tb - i * 0.07) / 0.45)
             dx = 620 * ease_io(k) ** 1.5; dy = -90 * math.sin(k * math.pi) ; rr = 35 * k
             draw(f, *spr, x + dx, y + dy, sc, clamp(u * 3) * (1 - k ** 3), rr)
@@ -453,7 +453,7 @@ def elements(total, cs):
     el.append(Stickies([(find(cs, 'gym', 55) - 0.1, sticky('Gym...', "if I've got time", tilt=-4)),
                         (find(cs, 'eat', 57) - 0.05, sticky('Eat better...', "if I'm not busy", tilt=5)),
                         (find(cs, 'losing', 59) - 0.15, sticky('Lose weight...', 'when work calms', tilt=-3))],
-                       find(cs, 'honest', 62) - 0.05, [(800, 440), (870, 640), (805, 840)]))
+                       find(cs, 'honest', 62) - 0.05, [(848, 440), (904, 640), (850, 840)]))
     el.append(FlipCalendar(find(cs, 'when', 63) - 0.05, find(cs, 'so', 66) - 0.12, RX + 20, 560))
     # week planner (after the B-roll cutaway on "Put three workouts in your calendar")
     t_week = find(cs, 'before', 68.5) - 0.1
