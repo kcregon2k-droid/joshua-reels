@@ -1,0 +1,8 @@
+raw/
+work/
+fonts/
+sfx/
+*.mp4
+*.mov
+*.f32
+*.npy
