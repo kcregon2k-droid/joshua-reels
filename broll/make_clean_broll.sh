@@ -12,4 +12,8 @@ ffmpeg -v error -y -i broll/src/A_deadlift.mp4 -an -vf "crop=546:970:94:310,scal
 # B: caption y≈240–415 all clip, plus "AND HOW TO FIX IT" mid-frame from 4.63 s -> keep 0–4.5 s, crop from y=440
 ffmpeg -v error -y -t 4.5 -i broll/src/B_dumbbell_press.mp4 -an -vf "crop=472:840:234:440,scale=1080:1920:flags=lanczos,unsharp=5:5:0.6,fps=30,format=yuv420p" \
   -c:v libx264 -crf 16 -preset slow -movflags +faststart broll/clean/B_dumbbell_press_clean.mp4
+# C: 4K landscape iPhone footage (IMG_5010, no burned-in text). Two identical copies exist in Drive; use this one.
+dl 1stEX4z0sCoSlTlk3Tpy6Mn3ITMZGD_fH broll/src/C_IMG_5010.mov
+ffmpeg -v error -y -i broll/src/C_IMG_5010.mov -an -vf "crop=1215:2160:1230:0,scale=1080:1920:flags=lanczos,fps=30,format=yuv420p" \
+  -c:v libx264 -crf 18 -preset slow -movflags +faststart broll/clean/C_rack_deadlift_clean.mp4
 echo "clean B-roll in broll/clean/"
