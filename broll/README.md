@@ -22,7 +22,7 @@ for a gym/deadlift cutaway.
 - Only where the line is about **training / the gym / lifting / building muscle** and a cutaway makes the point land,
   e.g. "hit the gym", "train three days a week", "lift", "build muscle", "I'm a personal trainer". Not decoration.
 - At most 1–2 cutaways per video. Never reuse the same moment of a clip in consecutive videos if avoidable.
-- House rule 2: no hard cut in or out. Use a 6–8 frame dissolve, or a soft push/zoom blend; keep audio continuous
-  (Joshua's voice keeps playing over the cutaway, plus a soft whoosh at most).
+- House rule 2 (updated by the client): cut straight in and out of B-roll, with no dissolves. Keep audio continuous
+  (Joshua's voice keeps playing over the cutaway).
 - Captions stay on during the cutaway (same position). Overlays/pop-ups are not shown over B-roll.
-- Re-run the face/overlay QC after adding B-roll; frames in a cutaway are exempt from the face rule but not from rule 2.
+- Re-run the face/overlay QC after adding B-roll; frames in a cutaway are exempt from the face rule.

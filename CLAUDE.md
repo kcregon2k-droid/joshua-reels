@@ -11,8 +11,12 @@ Footage arrives as rough-cut 1080x1920 30 fps talking-head clips in the client's
 ## House rules (non-negotiable, verify on the finished file, report the numbers)
 1. **Audio and captions perfectly synced.** Word timestamps from faster-whisper *medium* (small drops sentences),
    caption starts snapped to measured voice onsets, words revealed as spoken. Target 0–60 ms after a pause.
-2. **No sudden frame changes.** No hard jump cuts or flash frames. Cuts go in pauses with a 20 ms audio crossfade and
-   a 4–8 frame dissolve. Scan sources for hidden splices (frame-diff spikes) and frozen audio (unnaturally steady pitch).
+2. **Cuts, not fades (client: Joshua, 30 Nov).** Joins between his messages (removed stumbles, repeats, source splices)
+   are plain CUTS, with no dissolves, xfades or frame blends. Cut in natural pauses. Keep an inaudible 20 ms audio crossfade at each
+   join (click prevention only), with video segments exact and audio extended 10 ms either side so A/V stays locked
+   (verify ~0 ms). **No fade at the end**, video or audio; the video ends on its last frame (≤20 ms audio declick OK).
+   B-roll cutaways also cut in and out. Still no flash frames or accidental jumps: scan sources for hidden splices
+   and frozen audio (unnaturally steady pitch) and cut them out cleanly.
 3. **Captions and overlays never cover the face.** Track the face every 3rd frame and measure the visible pixels of
    every overlay, title and caption against a padded face box.
 4. **Music is reduced in volume, balanced, and never overwhelms the main audio** (client house rule, set in the video 2 session).
@@ -30,7 +34,7 @@ Footage arrives as rough-cut 1080x1920 30 fps talking-head clips in the client's
 ## B-roll (Joshua training footage)
 See `broll/README.md`. Clean clips are rebuilt with `broll/make_clean_broll.sh` (burned-in text cropped out; never use
 the originals). Use B-roll **only where it is a must** (training/gym lines), 1–2 short cutaways per video, dissolving
-in and out (no hard cuts), voice continuous, captions kept.
+in and out with plain cuts (client: no fades), voice continuous, captions kept.
 
 ## Template (approved on video 1)
 - Slow 6% eased push-in. Hook title: white rounded box, black Tinos serif, 3 lines, soft drop shadow.
