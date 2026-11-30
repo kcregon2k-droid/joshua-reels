@@ -1,7 +1,7 @@
 """House-rule checks on the finished video 4 file."""
 import json, re, subprocess, sys, numpy as np, cv2
 import b4 as B
-OUT = sys.argv[1] if len(sys.argv) > 1 else '../Joshua_Video4_v4_HD.mp4'
+OUT = sys.argv[1] if len(sys.argv) > 1 else '../Joshua_Video4_v5_HD.mp4'
 SR = 16000
 pcm = lambda p: np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'],
                                              capture_output=True).stdout, dtype=np.float32)

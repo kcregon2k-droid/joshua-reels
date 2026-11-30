@@ -15,7 +15,7 @@ CUTS = [(a / FPS + AUDIO_SHIFT.get(a, 0), b / FPS + AUDIO_SHIFT.get(a, 0)) for a
 # editor's hard splices in the source (frame-diff spikes, all verified by eye): first frame after each join
 SPLICES = [463, 687, 758, 978, 1048, 1152, 1386, 1459, 1512, 1579, 1737, 1845, 1902, 1957, 2066, 2172, 2202, 2280,
            2404, 2456, 2569, 2682, 2776, 2847, 2961, 3020]     # 62/200, 904 and 1196 disappear into the cuts
-HOOK_END = 5.9
+HOOK_END = 6.82          # title fades out over 0.3 s right after "area" (ends 6.52 s), user note on v4
 
 def mapt(t):
     out = t

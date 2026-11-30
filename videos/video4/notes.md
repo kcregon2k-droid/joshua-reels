@@ -73,3 +73,9 @@ measured visible pixels y 226–310 (allowed 220–315). Captions stay at chest 
   8.34–11.02 "lazy person just because they're overweight", 32.73–34.64 "I'm not sure that's always true",
   50.63–52.20 "You just get up and do it", 64.49–66.57 "work actually calmed down for you?", 90.24–92.84 "same structure ... career".
 - QC (strict rule 3, final frames): min clearance 20 px over 830 checked frames, 0 under 20; per zoom window 218 / 167 / 150 / 83 / 26 px.
+
+## v5 (user notes on v4)
+- Caption pop reduced by 70%: 92% → 103% → 100% (was 72% → 110% → 100%).
+- Title holds until he finishes "area" (6.52 s) and fades out by 6.82 s (`HOOK_END = 6.82`).
+- QC: strict face clearance min 20 px over 829 frames, 0 under 20; zoom windows 219 / 173 / 152 / 85 / 26 px; title box 25 px;
+  captions 20 ms after onsets; 29 plain cuts in pauses, A/V −1 ms; −13.9 LUFS / −2.6 dBTP; music 26.7 / 21.4 dB.
