@@ -10,7 +10,7 @@ import b3 as B
 W, H, FPS, SR = 1080, 1920, 30, 48000
 FONTS, SFX = B.FONTS, B.SFX
 AUDIO = 'cut3.wav'
-OUT = '../Joshua_Video3_v3_HD.mp4'
+OUT = '../Joshua_Video3_v4_HD.mp4'
 DISSOLVE = False   # client (v3): joins are plain cuts in pauses; the 20 ms audio crossfades stay
 MUSIC = 'music_282.mp3'            # option A "Sweet September", chosen by the user
 CX, CY = 540, 620                  # push-in centre
@@ -187,44 +187,52 @@ class Clipboard:
     def sounds(self): return [(self.t0, 'pop'), (self.tx, 'stamp'), (self.tx + 0.02, 'wrong'), (self.t1 - 0.16, 'out')]
 
 class Brand:
-    """BLACK / HEALTH / MAXING: letters drop in one at a time with a bounce, an olive bar draws under them, then a heart-hands pops."""
-    def __init__(self, t0, t1, cx, cy):
-        self.t0, self.t1, self.cx, self.cy = t0, t1, cx, cy
-        fs, self.lh = 108, 118; f = NUN(fs); self.letters = []
-        k = 0
-        for r, word in enumerate(('BLACK', 'HEALTH', 'MAXING')):
-            wtot = f.getlength(word) + 4 * (len(word) - 1); x = cx - wtot / 2
-            for ch in word:
-                c = Image.new('RGBA', (int(fs * 1.3), int(fs * 1.5))); d = ImageDraw.Draw(c)
-                d.text((12, 6), ch, font=f, fill=CREAM, stroke_width=8, stroke_fill=OLIVE)
-                bb = c.getbbox(); spr = shadow(c, blur=7, off=(3, 6), alpha=120, pad=24)
-                adv = f.getlength(ch)
-                # sprite centre: glyph box centre in the padded canvas maps to the letter's advance centre
-                ox = (12 + adv / 2) - c.width / 2
-                self.letters.append((np_sprite(spr), x + adv / 2 - ox, cy + (r - 1) * self.lh, k)); k += 1
-                x += adv + 4
-        self.n = k; self.step = 0.032
-        self.bar_y = cy + self.lh + 70; self.bar_w = f.getlength('MAXING') + 20
-        self.heart = np_sprite(shadow(emoji('\U0001FAF6\U0001F3FF', 118)))
+    """Client rule: the brand is ONE word, BlackHealthMaxxing, across the top of the frame (visible pixels kept in y 224-313,
+    under Instagram's top UI and above his face). Video 3's signature: the letters drop in one by one, a light sweep crosses
+    the settled word, then heart hands pop at its end."""
+    WORD, FS, TOP, BOTTOM = 'BlackHealthMaxxing', 72, 228, 313
+    def __init__(self, t0, t1, cx, cy=None):
+        self.t0, self.t1 = t0, t1
+        f = NUN(self.FS); tw = f.getlength(self.WORD); ox, oy = 14, 6
+        c = Image.new('RGBA', (int(tw) + 2 * ox, int(self.FS * 1.45))); d = ImageDraw.Draw(c)
+        d.text((ox, oy), self.WORD, font=f, fill=CREAM, stroke_width=6, stroke_fill=OLIVE)
+        pad = 16; spr = shadow(c, blur=5, off=(2, 4), alpha=115, pad=pad)
+        a = np.array(spr)[..., 3]; ys = np.nonzero((a > 64).any(1))[0]          # visible rows (QC counts alpha > 0.25)
+        vis_top, vis_bot = ys.min(), ys.max()
+        scale = min(1.0, (self.BOTTOM - self.TOP) / (vis_bot - vis_top + 1))
+        if scale < 1: spr = spr.resize((round(spr.width * scale), round(spr.height * scale)), Image.LANCZOS); vis_top *= scale; vis_bot *= scale
+        self.k = scale
+        heart = emoji('\U0001FAF6\U0001F3FF', 66); self.heart = np_sprite(shadow(heart, blur=5, off=(2, 4), alpha=100, pad=14))
+        total_w = spr.width - 2 * pad * scale + 14 + heart.width
+        self.left = 540 - total_w / 2 - pad * scale                               # sprite's left edge so word + heart are centred
+        self.cy = self.TOP - vis_top + spr.height / 2                             # sprite centre so its visible top sits at TOP
+        self.word = np_sprite(spr); self.w = spr.width
+        bnds = [ox + f.getlength(self.WORD[:i]) for i in range(len(self.WORD) + 1)]; bnds[0], bnds[-1] = 0, c.width
+        self.slices = []
+        for i in range(len(self.WORD)):                                           # one slice per letter (cut at the advances)
+            x0 = int(round((bnds[i] + pad) * scale)) if i else 0; x1 = int(round((bnds[i + 1] + pad) * scale)) if i + 1 < len(self.WORD) else spr.width
+            bgr, al = self.word; self.slices.append((bgr[:, x0:x1].copy(), al[:, x0:x1].copy(), (x0 + x1) / 2))
+        self.hx = self.left + spr.width - pad * scale + 14 + heart.width / 2 - 4
+        self.step = 0.03; self.n = len(self.WORD); self.settle = self.n * self.step + 0.3
     def render(self, f, t):
         if not (self.t0 <= t < self.t1): return
-        out = clamp((self.t1 - t) / 0.25)
-        for (bgr, al), x, y, k in self.letters:
-            u = (t - self.t0 - k * self.step) / 0.3
-            if u <= 0: continue
-            dy = -90 * (1 - ease_back(clamp(u))) + 40 * (1 - out)
-            draw(f, bgr, al, x, y + dy, 1.0, clamp(u * 3) * out, 4 * (1 - clamp(u)) * (1 if k % 2 else -1))
-        ub = (t - self.t0 - self.n * self.step - 0.15) / 0.35
-        if ub > 0:
-            x0 = self.cx - self.bar_w / 2; x1 = x0 + self.bar_w * ease_out(clamp(ub))
-            line(f, (x0, self.bar_y), (x1, self.bar_y), (46, 67, 72), 10, 0.95 * out)
-        uh = (t - self.t0 - self.n * self.step - 0.35) / 0.28
+        out = clamp((self.t1 - t) / 0.25); lift = 0.0                         # fade-only exit: stays inside y 220-315
+        if t - self.t0 < self.settle:
+            for k, (bgr, al, xc) in enumerate(self.slices):
+                u = (t - self.t0 - k * self.step) / 0.28
+                if u <= 0: continue
+                draw(f, bgr, al, self.left + xc, self.cy - 8 * (1 - ease_out(clamp(u))), 1.0, clamp(u * 3))
+        else:
+            bgr, al = self.word; sw = (t - self.t0 - self.settle) / 0.6
+            if 0 < sw < 1: bgr = shine(bgr, al, sw)
+            draw(f, bgr, al, self.left + self.w / 2, self.cy + lift, 1.0, out)
+        uh = (t - self.t0 - self.settle - 0.1) / 0.28
         if uh > 0:
-            draw(f, *self.heart, self.cx + 300, self.cy - self.lh - 30 + 6 * math.sin((t - self.t0) * 3), max(ease_back(clamp(uh)), 0.02) * (0.6 + 0.4 * out),
-                 clamp(uh * 3) * out, 8 * math.sin((t - self.t0) * 2.5))
+            draw(f, *self.heart, self.hx, self.cy + lift + 2 * math.sin((t - self.t0) * 3), max(ease_out(clamp(uh)), 0.02),
+                 clamp(uh * 3) * out, 6 * math.sin((t - self.t0) * 2.5))
     def sounds(self):
         s = [(self.t0 - 0.2, 'sparkle')] + [(self.t0 + i * 6 * self.step, 'click') for i in range(3)]
-        return s + [(self.t0 + self.n * self.step + 0.15, 'slide'), (self.t0 + self.n * self.step + 0.35, 'pop'), (self.t1 - 0.2, 'out')]
+        return s + [(self.t0 + self.settle, 'shine'), (self.t0 + self.settle + 0.1, 'pop'), (self.t1 - 0.2, 'out')]
 
 def card_base(w, h, title, emo, band=OLIVE, fg=CREAM, ruled=0, row_h=66, top=74):
     c = Image.new('RGBA', (w, h)); d = ImageDraw.Draw(c)
@@ -494,9 +502,8 @@ def elements(total, cs):
     # hook: clipboard + red X
     el.append(Clipboard(0.35, 2.35, B.HOOK_END - 0.1, 830, 560))
     # brand
-    tb = find(cs, 'black', 6.5)
-    t_where = find(cs, 'where', 7.5)
-    el.append(Brand(tb - 0.08, find(cs, 'black', 8.2) - 0.3, 540, 1040))     # off the chest before "Black men" so that caption sits on the chest
+    tb = find(cs, 'blackhealthmaxxing', 6.5)
+    el.append(Brand(tb - 0.08, find(cs, 'lose', 9) - 0.15, 540))               # one-word top banner (client rule)
     t_mass = find(cs, 'massive')       # no pills on 'lose fat, build muscle, live longer' (client: ~15% fewer pop-ups)
     # what to eat vs how to eat
     el.append(Stack([(t_mass - 0.02, pill('\U0001F4CB', 'What to eat')),
@@ -775,7 +782,7 @@ def camera(cs, total):
 
 def plan():
     total = total_len(); cs = B.timeline(); els = elements(total, cs)
-    busy = [(0, B.HOOK_END)] + [(e.t0 - 0.2, e.t1) for e in els if isinstance(e, Brand)]
+    busy = [(0, B.HOOK_END)]                      # client: captions stay on the chest during the (top-banner) brand moment
     line_times, t_hl, timing = ass(total, cs, busy)
     return total, cs, els, line_times, t_hl, timing
 

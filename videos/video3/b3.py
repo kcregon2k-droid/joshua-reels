@@ -50,6 +50,13 @@ def words():
             if raw == "they're" and abs(st - 56.24) < 0.05:         # medium dropped "when" (large-v3 hears it)
                 out[-1]['e'] = 56.10; out.append({'raw': 'when', 's': 56.10, 'e': 56.26}); st = 56.28
             out.append({'raw': raw, 's': st, 'e': en})
+    # client: the brand is one word, "BlackHealthMaxxing" (spoken "Black Health Maxing" becomes one caption token)
+    i = 0
+    while i + 2 < len(out):
+        if [clean(x['raw']).lower() for x in out[i:i + 3]] == ['black', 'health', 'maxing']:
+            punct = re.sub(r'^.*?([.,?!]*)$', r'\1', out[i + 2]['raw'])
+            out[i:i + 3] = [{'raw': 'BlackHealthMaxxing' + punct, 's': out[i]['s'], 'e': out[i + 2]['e']}]
+        i += 1
     # into output time
     for w in out: w['s'], w['e'] = mapt(w['s']), mapt(w['e'])
     return out
@@ -103,7 +110,7 @@ def best_split(ph):
     return out[::-1]
 
 # forced phrase breaks after these words (output-time windows): keep "Black Health Maxing" together, "from here | from A to B", "off plan"
-BREAK_AFTER = [('of', 6.5, 7.4), ('Maxing', 7.3, 8.3), ('help', 8.2, 8.9), ('here', 44.6, 45.6), ('eating', 68.5, 69.8), ('women', 8.8, 9.6), ('B', 45.6, 46.4), ('plan', 69.2, 69.9), ('feeling', 69.9, 70.9)]
+BREAK_AFTER = [('of', 6.5, 7.4), ('BlackHealthMaxxing', 7.0, 8.3), ('help', 8.2, 8.9), ('here', 44.6, 45.6), ('eating', 68.5, 69.8), ('women', 8.8, 9.6), ('B', 45.6, 46.4), ('plan', 69.2, 69.9), ('feeling', 69.9, 70.9)]
 def chunk23(ws):
     phrases, cur = [], []
     for i, w in enumerate(ws):

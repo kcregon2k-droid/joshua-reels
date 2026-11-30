@@ -64,3 +64,10 @@ all ticked on "make it work"; 0→20 YEARS counter; "Following a diet" struck �
 - QC: scene score peaks 0.166 at the 72.50 s cut (intended; 23 of 24 joins read as a one-frame change); no other jumps
   (largest non-join change 9.4 = the MEAL PLAN card popping back in); captions 20–40 ms; overlays ≥29 px clear;
   -14.0 LUFS / -2.5 dBTP; music 26.8 / 20.7 dB under.
+
+## v4 (client brand rule relayed by the main session: "BlackHealthMaxxing", one word)
+- Captions: spoken "Black Health Maxing" merged into one token "BlackHealthMaxxing" (start of "Black" to end of "Maxing"), its own caption.
+- Brand moment: one-word top banner "BlackHealthMaxxing" in Nunito Black 72 cream/olive, letters drop in one by one (8 px, no overshoot),
+  light sweep, then 3D dark-skin heart hands; fade-only exit. Visible pixels over the whole animation y 223–309 (target 220–315).
+- Captions stay on the chest during the brand moment (only the hook title pushes them to y 1340).
+- QC as v3 (plain cuts, -1 ms A/V, no end fade); overlays ≥29 px clear of the face; -14.0 LUFS / -2.5 dBTP; music 26.8 / 20.7 dB under.
