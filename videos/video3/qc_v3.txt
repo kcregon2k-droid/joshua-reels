@@ -3,12 +3,12 @@ RULE 1  140 captions, 2-3 words each; after a pause the voice starts 40 ms after
 RULE 2  max frame-change score 0.102 at 88.70s (hard cut > 0.3); top 3: [(0.102, 88.7), (0.03, 72.2), (0.028, 42.27)]
         24 joins dissolved: largest frame-to-frame change near any join 6.39 (source spikes were 6.2-22.1; median frame change 1.53); largest anywhere 12.98 at 88.80s
         frozen-audio scan: longest run of near-identical pitch periods 0 ms (frozen audio shows >=100 ms at ~0.99); max self-similarity 0.930
-RULE 3  frames checked 890 (every 3rd), face not found in 47. Smallest clearance to the padded face box (px; negative = overlap):
+RULE 3  frames checked 890 (every 3rd), face not found in 48. Smallest clearance to the padded face box (px; negative = overlap):
         overlays (visible pixels)    29
         title box                    100
         caption y=1150               121
         caption y=1340               508
         closest overlay moments (t, px): [(36.4, 29)]
-AUDIO   I:         -14.0 LUFS Peak:       -2.6 dBFS
+AUDIO   I:         -14.0 LUFS Peak:       -2.5 dBFS
         music under the voice: 26.8 dB during speech (target ~27), 20.7 dB below his speaking level in pauses (target ~19)
         loudest sound-effect peak -21.0 dBFS vs voice peak -1.5 dBFS

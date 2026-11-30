@@ -483,11 +483,7 @@ def elements(total, cs):
     tb = find(cs, 'black', 6.5)
     t_where = find(cs, 'where', 7.5)
     el.append(Brand(tb - 0.08, find(cs, 'help', 7.8) + 0.25, 540, 1040))
-    # lose fat / build muscle / live longer
-    t_fat = find(cs, 'fat'); t_mass = find(cs, 'massive')
-    el.append(Stack([(t_fat - 0.25, pill('\U0001F525', 'Lose fat')),
-                     (find(cs, 'muscle') - 0.2, pill('\U0001F4AA\U0001F3FF', 'Build muscle')),
-                     (find(cs, 'longer') - 0.25, pill('⏳', 'Live longer'))], t_mass - 0.1, LEFT, 420))
+    t_mass = find(cs, 'massive')       # no pills on 'lose fat, build muscle, live longer' (client: ~15% fewer pop-ups)
     # what to eat vs how to eat
     el.append(Stack([(t_mass - 0.02, pill('\U0001F4CB', 'What to eat')),
                      (find(cs, 'two', 12) - 0.2, pill('\U0001F9E0', 'How to eat', bg=CREAM, fg=OLIVE, outline=OLIVE))],
@@ -502,7 +498,6 @@ def elements(total, cs):
                   stamp=find(cs, 'that', 36.5) - 0.05, crumple=True,
                   reappear=(find(cs, 'meal', 35) - 0.1, find(cs, "it's", 37) + 0.25))
     el.append(mp)
-    el.append(Pop(E('⚖️', 120), find(cs, 'weight', 23) - 0.15, find(cs, 'but', 23.5) - 0.12, RX + 120, 330))
     # life happens: notifications
     el.append(Notifications([(find(cs, 'friends') - 0.15, notification('\U0001F465', 'Group chat', 'Dinner Saturday? \U0001F35D')),
                              (find(cs, 'takeaway') - 0.2, notification('\U0001F6F5', 'Your other half', "Takeaway's here! \U0001F354")),
