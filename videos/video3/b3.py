@@ -8,8 +8,8 @@ SFX = '/home/user/joshua-reels/sfx'
 SRC = '../raw/video3.mp4'
 NSRC = 2922
 # removed source frame ranges [a, b): repeated take of "These are things ... restaurant", false start "the next year,"
-CUT_FRAMES = [(2175, 2377, 4), (2659, 2709, 4)]          # (first removed, first kept, dissolve half-width)
-AUDIO_SHIFT = {2659: -0.5 / FPS}                          # audio cut half a frame earlier: lands in silence
+CUT_FRAMES = [(1336, 1357, 4), (2175, 2377, 4), (2659, 2709, 4)]   # v5: + 'from here' stumble (drive [from here] from A to B)          # (first removed, first kept, dissolve half-width)
+AUDIO_SHIFT = {1336: -0.01, 2659: -0.5 / FPS}                          # audio cut half a frame earlier: lands in silence
 CUTS = [(a / FPS + AUDIO_SHIFT.get(a, 0), b / FPS + AUDIO_SHIFT.get(a, 0)) for a, b, _ in CUT_FRAMES]
 # editor's hard splices in the source (frame-diff spikes, all verified by eye): first frame after each join
 SPLICES = [174, 334, 388, 475, 558, 606, 715, 806, 961, 992, 1054, 1116, 1227, 1549, 1619, 1712, 1810, 1863,
@@ -109,13 +109,17 @@ def best_split(ph):
     while j > 0: out.append(ph[j - back[j]:j]); j -= back[j]
     return out[::-1]
 
+V5_SHIFT = (44.52, 0.70)            # v5 cut: output times after 44.52 s moved 0.70 s earlier
+def T(x):
+    """Map an output time written for v1-v4 to the v5 timeline."""
+    return x - V5_SHIFT[1] if x > V5_SHIFT[0] + 0.1 else x
 # forced phrase breaks after these words (output-time windows): keep "Black Health Maxing" together, "from here | from A to B", "off plan"
 BREAK_AFTER = [('of', 6.5, 7.4), ('BlackHealthMaxxing', 7.0, 8.3), ('help', 8.2, 8.9), ('here', 44.6, 45.6), ('eating', 68.5, 69.8), ('women', 8.8, 9.6), ('B', 45.6, 46.4), ('plan', 69.2, 69.9), ('feeling', 69.9, 70.9)]
 def chunk23(ws):
     phrases, cur = [], []
     for i, w in enumerate(ws):
         cur.append(w); nxt = ws[i + 1] if i + 1 < len(ws) else None
-        forced = any(clean(w['raw']) == b and lo <= w['s'] <= hi for b, lo, hi in BREAK_AFTER)
+        forced = any(clean(w['raw']) == b and T(lo) <= w['s'] <= T(hi) for b, lo, hi in BREAK_AFTER)
         if nxt is None or forced or re.search(r'[.,?!]$', w['raw']) or nxt['s'] - w['e'] > 0.3:
             phrases.append(cur); cur = []
     out = []

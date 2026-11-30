@@ -71,3 +71,14 @@ all ticked on "make it work"; 0→20 YEARS counter; "Following a diet" struck �
   light sweep, then 3D dark-skin heart hands; fade-only exit. Visible pixels over the whole animation y 223–309 (target 220–315).
 - Captions stay on the chest during the brand moment (only the hook title pushes them to y 1340).
 - QC as v3 (plain cuts, -1 ms A/V, no end fade); overlays ≥29 px clear of the face; -14.0 LUFS / -2.5 dBTP; music 26.8 / 20.7 dB under.
+
+## v5 (user notes on v4)
+- 0:45: removed the "from here" stumble: "to drive [from here] from A to B" → "to drive from A to B". Source frames 1336–1356
+  (44.533–45.233 s, 21 frames = 0.70 s), audio cut 10 ms earlier (44.523/45.223 s): the A edge sits in the quiet start of the
+  first "from" (−46..−49 dB), the B edge in silence before the second "from" (−87 dB). Plain cut + 20 ms crossfade. Output 88.3 s.
+  `b3.T()` maps the v1–v4 output-time anchors (find(..., after), caption break windows) onto the new timeline.
+- 0:56, 1:21: two captions overlapped when a caption's start was snapped later than its 2nd word's model time: each word now
+  appears no earlier than its caption's start. QC now parses the Cap layer: 0 moments with two captions on screen.
+- 1:28: the 20 YEARS counter and the Following-a-diet / Feeding-yourself tags stay on screen to the last frame (no exit).
+- Brand banner at the updated template size (Nunito Black 86, fitted): visible y 222–311, x 94–993.
+- QC: captions 20–40 ms; 25 plain cuts; A/V −1 ms; overlays ≥29 px clear of the face; −14.0 LUFS / −2.4 dBTP; music 26.8 / 20.6 dB under.

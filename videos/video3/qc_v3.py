@@ -1,7 +1,7 @@
 """House-rule checks on the finished video 3 file."""
 import json, re, subprocess, sys, numpy as np, cv2
 import b3 as B
-OUT = sys.argv[1] if len(sys.argv) > 1 else '../Joshua_Video3_v4_HD.mp4'
+OUT = sys.argv[1] if len(sys.argv) > 1 else '../Joshua_Video3_v5_HD.mp4'
 SR = 16000
 pcm = lambda p: np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'],
                                              capture_output=True).stdout, dtype=np.float32)
@@ -15,6 +15,13 @@ for st, en, txt, y in T:
         u = st - 0.1
         while dbv(u) < -40 and u < st + 0.4: u += 0.02
         errs.append(round((u - st) * 1000))
+# no two captions on screen at once (parse the Cap layer of the ASS)
+import re as _re
+ev = []
+for line in open('v3.ass'):
+    m = _re.match(r'Dialogue: 4,(\d+):(\d+):([\d.]+),(\d+):(\d+):([\d.]+),Cap,', line)
+    if m: g = [float(x) for x in m.groups()]; ev.append((g[0] * 3600 + g[1] * 60 + g[2], g[3] * 3600 + g[4] * 60 + g[5]))
+ev.sort(); overl = [(round(a, 2), round(pb, 2)) for (pa, pb), (a, b) in zip(ev, ev[1:]) if a < pb - 0.005]
 e = np.array(errs); words = [len(t.split()) for _, _, t, _ in T]
 print(f'RULE 1  {len(T)} captions, {min(words)}-{max(words)} words each; after a pause the voice starts {np.median(e):.0f} ms after the caption '
       f'(range {e.min()}..{e.max()} ms, n={len(e)})')
@@ -25,6 +32,7 @@ def lag(t, w=2.0):
         c = np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b) + 1e-9)
         if c > best[1]: best = (d, c)
     return round(best[0] / SR * 1000, 1)
+print(f'        caption events {len(ev)}; moments with two captions on screen at once: {len(overl)} {overl[:5]}')
 print('        audio offset of the master vs the cut voice (ms):', [lag(t) for t in (10, 30, 60, 85)])
 
 # ---- Rule 2: no hard frame changes; joins dissolved; no frozen audio

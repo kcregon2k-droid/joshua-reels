@@ -10,7 +10,7 @@ import b3 as B
 W, H, FPS, SR = 1080, 1920, 30, 48000
 FONTS, SFX = B.FONTS, B.SFX
 AUDIO = 'cut3.wav'
-OUT = '../Joshua_Video3_v4_HD.mp4'
+OUT = '../Joshua_Video3_v5_HD.mp4'
 DISSOLVE = False   # client (v3): joins are plain cuts in pauses; the 20 ms audio crossfades stay
 MUSIC = 'music_282.mp3'            # option A "Sweet September", chosen by the user
 CX, CY = 540, 620                  # push-in centre
@@ -20,6 +20,7 @@ random.seed(33)
 def total_len(): return len(B.src_frames()) / FPS
 
 def find(cs, word, after=0.0):
+    after = B.T(after)                       # 'after' anchors were written on the v1-v4 timeline
     for c in cs:
         for w in c:
             if B.clean(w['raw']).lower().strip('?') == word.lower() and w['s'] >= after:
@@ -27,6 +28,7 @@ def find(cs, word, after=0.0):
     raise ValueError(word)
 
 def find_end(cs, word, after=0.0):
+    after = B.T(after)
     for c in cs:
         for w in c:
             if B.clean(w['raw']).lower().strip('?') == word.lower() and w['s'] >= after:
@@ -190,7 +192,7 @@ class Brand:
     """Client rule: the brand is ONE word, BlackHealthMaxxing, across the top of the frame (visible pixels kept in y 224-313,
     under Instagram's top UI and above his face). Video 3's signature: the letters drop in one by one, a light sweep crosses
     the settled word, then heart hands pop at its end."""
-    WORD, FS, TOP, BOTTOM = 'BlackHealthMaxxing', 72, 228, 313
+    WORD, FS, TOP, BOTTOM = 'BlackHealthMaxxing', 86, 227, 312
     def __init__(self, t0, t1, cx, cy=None):
         self.t0, self.t1 = t0, t1
         f = NUN(self.FS); tw = f.getlength(self.WORD); ox, oy = 14, 6
@@ -539,7 +541,7 @@ def elements(total, cs):
                                                    (find(cs, 'protein') - 0.3, '\U0001F969', 'How much protein?'),
                                                    (find(cs, 'foods', 64) - 0.3, '\U0001F963', 'Staying full'),
                                                    (find(cs, 'enjoy') - 0.2, '\U0001F355', 'Eating off plan')],
-                       find(cs, 'how', 60) - 0.25, 72.35, RX, 590, w=372, band=(21, 24, 23, 255), fg=CREAM, write='click'))
+                       find(cs, 'how', 60) - 0.25, B.T(72.35), RX, 590, w=372, band=(21, 24, 23, 255), fg=CREAM, write='click'))
     # locations
     t_ok = find(cs, 'make', 81)
     el.append(Tiles([(find(cs, 'work', 76) - 0.1, '\U0001F4BC', 'Work'), (find(cs, 'home', 77) - 0.1, '\U0001F3E0', 'Home'),
@@ -547,10 +549,10 @@ def elements(total, cs):
                     t_ok, find(cs, 'i', 81.8) - 0.1, [(740, 440), (906, 440), (740, 632), (906, 632)]))
     # 20 years
     t20 = find(cs, '20', 82.5); t20b = find(cs, '20', 86)
-    el.append(Counter(t20 - 0.1, t20b - 0.05, total - 0.35, RX + 10, 430))
+    el.append(Counter(t20 - 0.1, t20b - 0.05, total + 1.0, RX + 10, 430))       # stays to the last frame (client)
     el.append(Strike(pill('\U0001F4CB', 'Following a diet', fs=34, h=80), find(cs, 'following', 84) - 0.1, find(cs, 'diet', 84.5) + 0.25,
                      pill('\U0001FAF6\U0001F3FF', 'Feeding yourself', fs=34, h=80, bg=OLIVE, fg=CREAM, outline=CREAM), find(cs, 'feeding') - 0.1,
-                     total - 0.35, LEFT - 4, 640))
+                     total + 1.0, LEFT - 4, 640))                                   # stays to the last frame (client)
     return el
 
 # ------------------------------------------------------------------ ASS: title + captions
@@ -634,8 +636,8 @@ def ass(total, cs, busy):
         moved = bool(timing) and timing[-1][3] != y
         timing.append((start, end_c, ' '.join(texts), y))
         for i in range(len(c)):
-            a = start if i == 0 else c[i]['s'] - 0.03
-            b = end_c if i == len(c) - 1 else c[i + 1]['s'] - 0.03
+            a = start if i == 0 else max(c[i]['s'] - 0.03, start)
+            b = end_c if i == len(c) - 1 else max(c[i + 1]['s'] - 0.03, start)
             if b <= a: continue
             vis_t, hid = ' '.join(texts[:i + 1]), ' '.join(texts[i + 1:])
             for layer, style, al, off in ((3, 'CapSh', '&H78&', 3), (4, 'Cap', '&H00&', 0)):
