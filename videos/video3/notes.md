@@ -82,3 +82,12 @@ all ticked on "make it work"; 0→20 YEARS counter; "Following a diet" struck �
 - 1:28: the 20 YEARS counter and the Following-a-diet / Feeding-yourself tags stay on screen to the last frame (no exit).
 - Brand banner at the updated template size (Nunito Black 86, fitted): visible y 222–311, x 94–993.
 - QC: captions 20–40 ms; 25 plain cuts; A/V −1 ms; overlays ≥29 px clear of the face; −14.0 LUFS / −2.4 dBTP; music 26.8 / 20.6 dB under.
+
+## APPROVED (v5) → HD + cover proxies
+- HD master: `Joshua_Video3_v5_HD.mp4` (1080x1920, 30 fps, 88.3 s, H.264 CRF 17, AAC 192k), the approved v5 render; QC in qc_v3.txt.
+- Covers (`make_cover.py`; frames picked by `cover_pick.py`: in pauses, sharpest face, lowest dark/teeth mouth score, then checked by eye):
+  - A: source frame 2818 (93.9 s, closer framing, mouth closed, brows raised). Series white box, Tinos 80, highlighter on "meal plan",
+    BlackHealthMaxxing tag. Graphics y 1206–1613; 324 px clear of the padded face box; 36 px clear of the chest mic.
+  - B: source frame 472 (15.7 s, wide, mouth closed). Hook "written" on the whiteboard in Lora SemiBold 60/78 with the highlighter,
+    3D memo with red X, BlackHealthMaxxing tag. Graphics y 302–1600; 56 px clear of the face box; 306 px clear of the chest mic.
+  Both inside the 4:5 grid crop (y 285–1635). Previews: `video3_review/Video3_cover_option{A,B}_proxy.jpg` (each next to its grid crop).
