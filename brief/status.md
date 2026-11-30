@@ -1,0 +1,6 @@
+# Status
+
+| Video | Topic | State |
+|---|---|---|
+| 1 | Mission: "What's the point of building a life you're not healthy enough to enjoy?" | v4 360p proxy sent for review; HD rendered |
+| 2 | "Your ambition is probably ruining your health" (3 days a week) | In progress in its own child session |
