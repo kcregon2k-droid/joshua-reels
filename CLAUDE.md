@@ -33,8 +33,8 @@ Footage arrives as rough-cut 1080x1920 30 fps talking-head clips in the client's
 
 ## B-roll (Joshua training footage)
 See `broll/README.md`. Clean clips are rebuilt with `broll/make_clean_broll.sh` (burned-in text cropped out; never use
-the originals). Use B-roll **only where it is a must** (training/gym lines), 1–2 short cutaways per video, dissolving
-in and out with plain cuts (client: no fades), voice continuous, captions kept.
+the originals). Use B-roll **only where it is a must** (training/gym lines), 1–2 short cutaways per video, cut
+straight in and out (no dissolves), voice continuous, captions kept.
 
 ## Template (approved on video 1)
 - Slow 6% eased push-in. Hook title: white rounded box, black Tinos serif, 3 lines, soft drop shadow.
