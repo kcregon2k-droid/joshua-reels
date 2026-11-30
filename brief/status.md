@@ -7,3 +7,4 @@
 | 3 | "You shouldn't need a meal plan for the rest of your life" (what to eat vs how to eat) | v1 360p PROXY out for review (stop for notes). Child session "Joshua: Video 3". Music: Mixkit 282 "Sweet September" (option A, chosen by the user). No B-roll (no training lines). Build + notes in `videos/video3/` |
 
 Structure: the main session "Joshua Da Costa SFV Agent" holds video 1 and coordinates; videos 2, 3, ... each get a child session under it.
+| 4 | Joshua Video 4.mp4 (Drive id 1R1DQiYWE1txT5TYsbpAoe3yVBCDjipy7) | Starting in child session "Joshua: Video 4"; music already used elsewhere: 281, 400, 282 (and 738) |
