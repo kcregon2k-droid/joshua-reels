@@ -15,7 +15,17 @@ Footage arrives as rough-cut 1080x1920 30 fps talking-head clips in the client's
    a 4–8 frame dissolve. Scan sources for hidden splices (frame-diff spikes) and frozen audio (unnaturally steady pitch).
 3. **Captions and overlays never cover the face.** Track the face every 3rd frame and measure the visible pixels of
    every overlay, title and caption against a padded face box.
+4. **Music is reduced in volume, balanced, and never overwhelms the main audio** (client house rule, set in the video 2 session).
+   Measure it: ~27 dB under the voice while he speaks, ~19 dB under his speaking level in pauses (see Template → music balance).
 - Loudness: about -14 LUFS integrated, true peak at or below -1 dB (alimiter `level=disabled`).
+
+## Client taste (learned from their choices — use it to shortlist)
+- **Music:** picks so far — video 1: Mixkit 281 "Complicated" (smooth hip-hop groove, ~103 BPM, very steady level);
+  video 2: Mixkit 400 "C.B.P.D" (warm, bass-led hip-hop, ~96 BPM, steady). Both times the brighter/faster "motivational"
+  options were passed over. Shortlist **mid-tempo (≈90–105 BPM) chill / lo-fi hip-hop grooves: warm, smooth, low dynamics,
+  no big drops or busy leads**. Still give ~5 options, mostly in this lane, and never reuse a track another video already uses.
+- **Animation density:** on video 2 the client asked for ~15% fewer emoji/text pop-ups. Keep overlays purposeful — one idea per
+  beat, nothing on every sentence.
 
 ## Template (approved on video 1)
 - Slow 6% eased push-in. Hook title: white rounded box, black Tinos serif, 3 lines, soft drop shadow.
