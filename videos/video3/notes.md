@@ -91,3 +91,7 @@ all ticked on "make it work"; 0→20 YEARS counter; "Following a diet" struck �
   - B: source frame 472 (15.7 s, wide, mouth closed). Hook "written" on the whiteboard in Lora SemiBold 60/78 with the highlighter,
     3D memo with red X, BlackHealthMaxxing tag. Graphics y 302–1600; 56 px clear of the face box; 306 px clear of the chest mic.
   Both inside the 4:5 grid crop (y 285–1635). Previews: `video3_review/Video3_cover_option{A,B}_proxy.jpg` (each next to its grid crop).
+
+## Drive
+Folder "Edited/Dec video 3. Meal Plan" (id 1DCKfZltWRdlF_nYH4sOqIoUUSigV7k1n): Cover 1.png (= option A, cover_A.png), Cover 2.png (= option B, cover_B.png),
+1080x1920 PNG. The HD video (93.5 MB) is over the Drive connector's 10 MB upload limit and must be uploaded by hand as "3. Meal Plan.mp4".
