@@ -79,3 +79,9 @@ measured visible pixels y 226–310 (allowed 220–315). Captions stay at chest 
 - Title holds until he finishes "area" (6.52 s) and fades out by 6.82 s (`HOOK_END = 6.82`).
 - QC: strict face clearance min 20 px over 829 frames, 0 under 20; zoom windows 219 / 173 / 152 / 85 / 26 px; title box 25 px;
   captions 20 ms after onsets; 29 plain cuts in pauses, A/V −1 ms; −13.9 LUFS / −2.6 dBTP; music 26.7 / 21.4 dB.
+
+## v6 (user notes on v5)
+- Caption pop halved again: 96% → 101.5% → 100%.
+- Title holds through "of their life" (ends 7.30 s) and fades out by 7.60 s (`HOOK_END = 7.60`).
+- QC: strict face clearance min 20 px over 827 frames, 0 under 20; zooms 214 / 171 / 150 / 79 / 28 px; title box 27 px;
+  captions 20 ms after onsets; 29 plain cuts in pauses, A/V −1 ms; −13.9 LUFS / −2.6 dBTP; music 26.7 / 21.4 dB.

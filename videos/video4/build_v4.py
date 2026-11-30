@@ -10,7 +10,7 @@ import b4 as B
 W, H, FPS, SR = 1080, 1920, 30, 48000
 FONTS, SFX = B.FONTS, B.SFX
 AUDIO = 'cut4.wav'
-OUT = '../Joshua_Video4_v5_HD.mp4'
+OUT = '../Joshua_Video4_v6_HD.mp4'
 MUSIC = 'music_329.mp3'
 CX, CY = 540, 620                  # push-in centre
 random.seed(44)
@@ -812,7 +812,7 @@ def ass(total, cs, busy):
                 if moved and el_ < 0.26:
                     rem = 1 - el_ / 0.26; pos = f"\\move({px},{py + dy * rem:.1f},{px},{py},0,{int(260 * rem)})"
                 else: pos = f"\\pos({px},{py})"
-                pop = "\\fscx92\\fscy92\\t(0,90,\\fscx103\\fscy103)\\t(90,170,\\fscx100\\fscy100)"
+                pop = "\\fscx96\\fscy96\\t(0,90,\\fscx101.5\\fscy101.5)\\t(90,170,\\fscx100\\fscy100)"
                 fade = "\\fad(90,0)"
                 ev.append(f"Dialogue: {layer},{ts(a)},{ts(end_c)},{style},,0,0,0,,{{\\an5{pos}{pop}{fade}\\alpha{al}{'\\blur6' if layer == 3 else ''}}}{texts[i]}")
     head = f"""[Script Info]
