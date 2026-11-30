@@ -51,3 +51,9 @@ Captions 20 ms (−20..40) after voice onsets after pauses; max scene score 0.09
 change 10.7 (source spikes up to 18.2); no frozen audio; overlays ≥20 px clear of the padded face box, title 28 px, captions 140 px;
 −13.9 LUFS / −2.6 dBTP; music 26.7 dB under speech, 21.4 dB under his speaking level in pauses. Fixed before handover: brand tiles moved
 below the chin, title box lowered, sticky notes moved right (his lean at 57.4 s), B-roll dissolves lengthened to 10 frames.
+
+## v2 (client feedback relayed from the main session)
+Joins are plain cuts (no dissolves) with the 20 ms audio crossfade; B-roll cuts in and out; no fade at the end (20 ms audio declick
+only); the DM card stays to the last frame. `PLAIN_CUTS = True` in the build. QC: all 29 cuts land in pauses (voice median −68 dB,
+loudest −42 dB); A/V offset −1 ms; the only scene scores above 0.3 are the two B-roll cuts (0.57 / 0.60, by design); overlays ≥22 px
+clear of the padded face box; −13.9 LUFS / −2.6 dBTP; music 26.7 dB under speech, 21.4 dB under his level in pauses.

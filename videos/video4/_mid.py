@@ -465,11 +465,11 @@ def elements(total, cs):
     el.append(Balance(find(cs, 'health', 89) - 0.15, find(cs, 'structure', 90) - 0.05, find(cs, 'career', 91) - 0.05,
                       find(cs, 'and', 92.3) - 0.05, RX + 30, 420))
     # DM CTA
-    el.append(DMSend(find(cs, 'send', 94) - 0.1, find(cs, 'max', 95) - 0.05, find(cs, 'for', 95.4) + 0.1, total - 0.35, RX + 20, 420))
+    el.append(DMSend(find(cs, 'send', 94) - 0.1, find(cs, 'max', 95) - 0.05, find(cs, 'for', 95.4) + 0.1, total + 1.0, RX + 20, 420))   # stays to the last frame
     return el
 
 BROLL = '../broll/clean/C_rack_deadlift_clean.mp4'
 def broll_window(cs):
     """Cutaway on 'Put three workouts in your calendar': output [t0, t1), clip start, dissolve frames."""
     t0 = find(cs, 'put', 66.5) - 0.12; t1 = find(cs, 'before', 68.5) - 0.12
-    return t0, t1, 2.6, 10
+    return t0, t1, 2.6, 0

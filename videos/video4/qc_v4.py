@@ -1,7 +1,7 @@
 """House-rule checks on the finished video 4 file."""
 import json, re, subprocess, sys, numpy as np, cv2
 import b4 as B
-OUT = sys.argv[1] if len(sys.argv) > 1 else '../Joshua_Video4_v1_HD.mp4'
+OUT = sys.argv[1] if len(sys.argv) > 1 else '../Joshua_Video4_v2_HD.mp4'
 SR = 16000
 pcm = lambda p: np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'],
                                              capture_output=True).stdout, dtype=np.float32)
@@ -38,11 +38,14 @@ while True:
     g = cv2.cvtColor(cv2.resize(f, (270, 480)), cv2.COLOR_BGR2GRAY).astype(np.float32)
     d.append(np.abs(g - prev).mean() if prev is not None else 0); prev = g
 d = np.array(d); src = np.load('fdiff.npy')
-J = B.joins(); jw = [(d[max(j - 5, 1):j + 5].max(), j) for j, _ in J]; worst, wj = max(jw)
-print('        worst join at output frame', wj, round(wj / 30, 2), 's')
-srcpk = [src[s] for s in B.SPLICES] + [src[a] for a, b, _ in B.CUT_FRAMES] + [src[b] for a, b, _ in B.CUT_FRAMES]
-print(f'        {len(J)} joins dissolved: largest frame-to-frame change near any join {worst:.2f} (source spikes were {min(srcpk):.1f}-{max(srcpk):.1f}; '
-      f'median frame change {np.median(d):.2f}); largest anywhere {d[1:].max():.2f} at {np.argmax(d[1:]) / 30 + 1 / 30:.2f}s')
+J = B.joins()
+lv = []
+for j, _ in J:
+    t = j / 30; lv.append(max(dbv(t - 0.03), dbv(t - 0.01), dbv(t + 0.01)))
+lv = np.array(lv)
+print(f'        {len(J)} joins, all plain cuts (client v2: no dissolves). Voice level around each cut: median {np.median(lv):.0f} dB, '
+      f'{(lv < -40).sum()} of {len(J)} in a pause (< -40 dB); loudest {lv.max():.0f} dB at {J[int(lv.argmax())][0] / 30:.2f}s')
+last = d[-3:]; print(f'        end: no fade (last-frame luma change {last[-1]:.2f}); final audio 20 ms declick only')
 def frozen(a, sr=SR):
     ts = np.arange(0, len(a) / sr - 0.07, 0.01); hits = 0
     P = []

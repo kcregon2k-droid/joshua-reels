@@ -10,7 +10,7 @@ import b4 as B
 W, H, FPS, SR = 1080, 1920, 30, 48000
 FONTS, SFX = B.FONTS, B.SFX
 AUDIO = 'cut4.wav'
-OUT = '../Joshua_Video4_v1_HD.mp4'
+OUT = '../Joshua_Video4_v2_HD.mp4'
 MUSIC = 'music_329.mp3'
 CX, CY = 540, 620                  # push-in centre
 random.seed(44)
@@ -622,14 +622,14 @@ def elements(total, cs):
     el.append(Balance(find(cs, 'health', 89) - 0.15, find(cs, 'structure', 90) - 0.05, find(cs, 'career', 91) - 0.05,
                       find(cs, 'and', 92.3) - 0.05, RX + 30, 420))
     # DM CTA
-    el.append(DMSend(find(cs, 'send', 94) - 0.1, find(cs, 'max', 95) - 0.05, find(cs, 'for', 95.4) + 0.1, total - 0.35, RX + 20, 420))
+    el.append(DMSend(find(cs, 'send', 94) - 0.1, find(cs, 'max', 95) - 0.05, find(cs, 'for', 95.4) + 0.1, total + 1.0, RX + 20, 420))   # stays to the last frame
     return el
 
 BROLL = '../broll/clean/C_rack_deadlift_clean.mp4'
 def broll_window(cs):
     """Cutaway on 'Put three workouts in your calendar': output [t0, t1), clip start, dissolve frames."""
     t0 = find(cs, 'put', 66.5) - 0.12; t1 = find(cs, 'before', 68.5) - 0.12
-    return t0, t1, 2.6, 10
+    return t0, t1, 2.6, 0
 
 # ------------------------------------------------------------------ ASS: title + captions
 TITLE = ["You're not as lazy", "as you think", "you are."]
@@ -820,7 +820,7 @@ def music_bed(total, voice):
     gain = db(-16) * db(-8 * speaking)
     n = min(len(m), len(gain)); m = m[:n] * gain[:n, None]
     fi, fo = int(0.8 * SR), int(1.5 * SR)
-    m[:fi] *= np.linspace(0, 1, fi)[:, None]; m[-fo:] *= np.linspace(1, 0, fo)[:, None]
+    m[:fi] *= np.linspace(0, 1, fi)[:, None]          # no fade-out at the end (client): the mix gets a 20 ms declick only
     return m
 
 def voice_track():
@@ -846,7 +846,7 @@ def frames():
         return cache[k]
     for k in range(n):
         f = get(k).astype(np.float32)
-        for jo, h in J:
+        for jo, h in ([] if PLAIN_CUTS else J):
             if jo - h <= k < jo + h:
                 w = ease_io((k - (jo - h) + 0.5) / (2 * h))
                 f = f * (1 - w) + get(jo).astype(np.float32) * w if k < jo else get(jo - 1).astype(np.float32) * (1 - w) + f * w
@@ -854,12 +854,15 @@ def frames():
         for old in [x for x in cache if x < k - 6]: del cache[old]
         yield k, f.clip(0, 255).astype(np.uint8)
 
+PLAIN_CUTS = True   # client (v2): joins are plain cuts in pauses, no dissolves; B-roll cuts in and out
+
 class Broll:
     """One short cutaway (clean clip C, rack deadlift): eased dissolve in and out, its own gentle push-in; voice and captions continue."""
     def __init__(self, cs):
         self.t0, self.t1, self.c0, self.d = broll_window(cs)
         self.k0, self.k1 = int(round(self.t0 * FPS)), int(round(self.t1 * FPS)); self.cap = None; self.last = None
     def weight(self, k):
+        if self.d == 0: return 1.0 if self.k0 <= k < self.k1 else 0.0          # plain cut in and out (client v2)
         if k < self.k0 - self.d // 2 or k >= self.k1 + self.d // 2: return 0.0
         a = clamp((k - (self.k0 - self.d // 2) + 0.5) / self.d); b = clamp(((self.k1 + self.d // 2) - k - 0.5) / self.d)
         return ease_io(min(a, b))
@@ -892,11 +895,11 @@ def render(out=OUT, frames_only=None):
     n = len(voice); mix = np.zeros((n, 2), np.float32)
     mix += (voice + bed)[:, None]; mix[:min(n, len(music))] += music[:n]
     mix *= db(-1.7)                                   # mono voice in both channels; lands the master at -14 LUFS
-    fo = int(0.35 * SR); mix[n - fo:] *= np.linspace(1, 0, fo)[:, None]
+    fo = int(0.02 * SR); mix[n - fo:] *= np.linspace(1, 0, fo)[:, None]   # 20 ms declick, no fade (client)
     mix.astype(np.float32).tofile('mix4.f32'); np.save('sfx4.npy', bed); np.save('music4.npy', music); np.save('voice4.npy', voice)
     enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                             '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', 'mix4.f32',
-                            '-vf', f"eq=contrast=1.03:saturation=1.05,ass=v4.ass:fontsdir={FONTS},fade=t=out:st={total - 0.35}:d=0.35,format=yuv420p",
+                            '-vf', f"eq=contrast=1.03:saturation=1.05,ass=v4.ass:fontsdir={FONTS},format=yuv420p",
                             '-af', 'alimiter=limit=0.82:attack=1:release=50:level=disabled',
                             '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow', '-crf', '17', '-maxrate', '16M', '-bufsize', '32M',
                             '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', out], stdin=subprocess.PIPE)

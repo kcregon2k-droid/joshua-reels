@@ -1,15 +1,15 @@
 RULE 1  148 captions, 2-3 words each; after a pause the voice starts 20 ms after the caption (range -20..40 ms, n=34)
         audio offset of the master vs the cut voice (ms): [-1.0, -1.0, -1.0, -1.0]
-RULE 2  max frame-change score 0.098 at 96.23s (hard cut > 0.3); top 3: [(0.098, 96.23), (0.031, 68.93), (0.03, 15.23)]
-        worst join at output frame 2018 67.27 s
-        29 joins dissolved: largest frame-to-frame change near any join 10.74 (source spikes were 0.8-18.2; median frame change 1.39); largest anywhere 12.84 at 96.33s
+RULE 2  max frame-change score 0.597 at 68.80s (hard cut > 0.3); top 3: [(0.597, 68.8), (0.566, 67.3), (0.154, 66.27)]
+        29 joins, all plain cuts (client v2: no dissolves). Voice level around each cut: median -68 dB, 29 of 29 in a pause (< -40 dB); loudest -42 dB at 27.07s
+        end: no fade (last-frame luma change 0.39); final audio 20 ms declick only
         frozen-audio scan: longest run of near-identical pitch periods 0 ms (frozen audio shows >=100 ms at ~0.99); max self-similarity 0.943
-RULE 3  frames checked 948 (every 3rd; 18 B-roll cutaway frames exempt), face not found in 119. Smallest clearance to the padded face box (px; negative = overlap):
-        overlays (visible pixels)    20
+RULE 3  frames checked 951 (every 3rd; 15 B-roll cutaway frames exempt), face not found in 117. Smallest clearance to the padded face box (px; negative = overlap):
+        overlays (visible pixels)    22
         title box                    28
-        caption y=1150               140
+        caption y=1150               145
         caption y=1340               403
-        closest overlay moments (t, px): [(57.4, 20), (70.7, 24), (72.8, 25), (71.9, 26), (72.0, 27), (70.8, 28)]
+        closest overlay moments (t, px): [(70.7, 22), (57.4, 24), (72.0, 27), (72.8, 27), (72.9, 27), (71.9, 29)]
 AUDIO   I:         -13.9 LUFS Peak:       -2.6 dBFS
         music under the voice: 26.7 dB during speech (target ~27), 21.4 dB below his speaking level in pauses (target ~19)
         loudest sound-effect peak -21.5 dBFS vs voice peak -1.5 dBFS
