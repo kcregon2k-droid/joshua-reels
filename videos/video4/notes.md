@@ -57,3 +57,9 @@ Joins are plain cuts (no dissolves) with the 20 ms audio crossfade; B-roll cuts 
 only); the DM card stays to the last frame. `PLAIN_CUTS = True` in the build. QC: all 29 cuts land in pauses (voice median −68 dB,
 loudest −42 dB); A/V offset −1 ms; the only scene scores above 0.3 are the two B-roll cuts (0.57 / 0.60, by design); overlays ≥22 px
 clear of the padded face box; −13.9 LUFS / −2.6 dBTP; music 26.7 dB under speech, 21.4 dB under his level in pauses.
+
+## v3 (client: brand is "BlackHealthMaxxing", one word)
+Caption token merged ("Black Health Maxing" → BlackHealthMaxxing, start of Black to end of Maxing). Brand moment replaced by a one-word
+top banner (`TopBrand`): Nunito 900 70 px cream/olive letters split-flap in left to right, the double x lands gold, a light sweep, then ✊🏿;
+measured visible pixels y 226–310 (allowed 220–315). Captions stay at chest height during it. All other QC unchanged from v2
+(overlays ≥22 px clear of the padded face box, A/V −1 ms, 29 cuts in pauses, −13.9 LUFS / −2.6 dBTP, music 26.7 / 21.4 dB).

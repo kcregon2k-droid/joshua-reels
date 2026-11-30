@@ -6,7 +6,7 @@ mid_ass=mid_ass.replace("HL = ('a meal plan for', 'meal plan')         # highlig
 assert 'not' in mid_ass
 mid_ass=mid_ass.replace('T_TOP = 872','T_TOP = 905')
 t=open('_tail2.py').read()
-t=t.replace("isinstance(e, Brand)]","isinstance(e, FlapBrand)]")
+t=t.replace("busy = [(0, B.HOOK_END)] + [(e.t0 - 0.2, e.t1) for e in els if isinstance(e, Brand)]","busy = [(0, B.HOOK_END)]   # captions stay at chest height during the top-banner brand (client)")
 # B-roll in render + stills
 t=t.replace("""    nf = len(B.src_frames())
     for i, f in frames():

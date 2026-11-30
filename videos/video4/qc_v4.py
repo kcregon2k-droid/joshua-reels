@@ -1,7 +1,7 @@
 """House-rule checks on the finished video 4 file."""
 import json, re, subprocess, sys, numpy as np, cv2
 import b4 as B
-OUT = sys.argv[1] if len(sys.argv) > 1 else '../Joshua_Video4_v2_HD.mp4'
+OUT = sys.argv[1] if len(sys.argv) > 1 else '../Joshua_Video4_v3_HD.mp4'
 SR = 16000
 pcm = lambda p: np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'],
                                              capture_output=True).stdout, dtype=np.float32)
@@ -118,3 +118,13 @@ lvl = 10 * np.log10(np.mean(10 ** (V_[speech] / 10)))
 ms = 10 * np.log10(np.mean(10 ** (M_[speech] / 10))); mp = 10 * np.log10(np.mean(10 ** (M_[pause] / 10)))
 print(f'        music under the voice: {lvl - ms:.1f} dB during speech (target ~27), {lvl - mp:.1f} dB below his speaking level in pauses (target ~19)')
 sf = np.load('sfx4.npy'); print(f'        loudest sound-effect peak {20 * np.log10(np.abs(sf).max()):.1f} dBFS vs voice peak {20 * np.log10(np.abs(vo).max()):.1f} dBFS')
+# ---- brand banner (client: one word, top band y 220-315)
+br = [e for e in ELS if type(e).__name__ == 'TopBrand']
+if br:
+    ys = []
+    for t in np.arange(br[0].t0, br[0].t1, 1 / 30):
+        z0 = np.zeros((1920, 1080, 3), np.uint8); z1 = np.full((1920, 1080, 3), 255, np.uint8)
+        br[0].render(z0, t); br[0].render(z1, t)
+        cov = (255 - (z1.astype(int) - z0.astype(int)).min(2)) / 255 > 0.05
+        if cov.any(): y, x = np.nonzero(cov); ys += [y.min(), y.max()]
+    print(f'BRAND   BlackHealthMaxxing banner {br[0].t0:.2f}-{br[0].t1:.2f}s: visible pixels y {min(ys)}-{max(ys)} (allowed 220-315)')

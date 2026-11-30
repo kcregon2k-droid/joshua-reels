@@ -47,6 +47,14 @@ def words():
             mid = (st + en) / 2
             if any(a < mid < b for a, b in CUTS): continue
             out.append({'raw': raw, 's': st, 'e': en})
+    # brand is one word (client): "Black Health Maxing" -> "BlackHealthMaxxing" (start of Black, end of Maxing, keep punctuation)
+    i = 0
+    while i + 2 < len(out):
+        a, b, c = (re.sub(r'[^a-z]', '', out[i + k]['raw'].lower()) for k in range(3))
+        if (a, b, c) == ('black', 'health', 'maxing'):
+            punct = re.sub(r'^.*?([.,!?]*)$', r'\1', out[i + 2]['raw'])
+            out[i:i + 3] = [{'raw': 'BlackHealthMaxxing' + punct, 's': out[i]['s'], 'e': out[i + 2]['e']}]
+        i += 1
     # into output time
     for w in out: w['s'], w['e'] = mapt(w['s']), mapt(w['e'])
     return out
@@ -100,7 +108,7 @@ def best_split(ph):
     return out[::-1]
 
 # forced phrase breaks after these words (output-time windows): keep "Black Health Maxing" together, "from here | from A to B", "off plan"
-BREAK_AFTER = [('to', 11.1, 11.5), ('Maxing', 11.4, 12.2), ('easy', 25.0, 25.6), ('do', 29.0, 29.6), ('true', 33.8, 34.4),
+BREAK_AFTER = [('to', 11.1, 11.5), ('BlackHealthMaxxing', 11.2, 12.2), ('easy', 25.0, 25.6), ('do', 29.0, 29.6), ('true', 33.8, 34.4),
                ('successful', 36.4, 37.6), ('plan', 38.2, 38.9), ('upwards', 39.3, 40.2), ('work', 42.0, 42.6), ('out', 43.8, 44.5),
                ('school', 46.0, 46.6), ('yourself', 48.8, 49.4), ('men', 12.5, 13.1)]
 def chunk23(ws):

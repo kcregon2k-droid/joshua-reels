@@ -10,7 +10,7 @@ import b4 as B
 W, H, FPS, SR = 1080, 1920, 30, 48000
 FONTS, SFX = B.FONTS, B.SFX
 AUDIO = 'cut4.wav'
-OUT = '../Joshua_Video4_v2_HD.mp4'
+OUT = '../Joshua_Video4_v3_HD.mp4'
 MUSIC = 'music_329.mp3'
 CX, CY = 540, 620                  # push-in centre
 random.seed(44)
@@ -589,7 +589,7 @@ def elements(total, cs):
     el.append(SlothFlip(0.3, find(cs, 'think', 1.0) + 0.05, B.HOOK_END - 0.1, 845, 560))
     # brand: split-flap
     tw = find(cs, 'welcome')
-    el.append(FlapBrand(find(cs, 'black', 11) - 0.08, find(cs, 'lose', 12) + 0.15, 540, 1110))
+    el.append(TopBrand(find(cs, 'blackhealthmaxxing', 11) - 0.05, find(cs, 'lose', 12) + 0.15))
     # life report card (no pills on lose fat / build muscle / live longer: client wants fewer pop-ups)
     st = grade_stamp('A+', 86)
     el.append(RowCard('LIFE REPORT', '\U0001F4CB', [(find(cs, 'career') - 0.15, '\U0001F4BC', 'Career', None),
@@ -630,6 +630,51 @@ def broll_window(cs):
     """Cutaway on 'Put three workouts in your calendar': output [t0, t1), clip start, dissolve frames."""
     t0 = find(cs, 'put', 66.5) - 0.12; t1 = find(cs, 'before', 68.5) - 0.12
     return t0, t1, 2.6, 0
+
+# ------------------------------------------------------------------ brand (client, 30 Nov): ONE word across the top, y 220-315
+class TopBrand:
+    """BlackHealthMaxxing as one word in a thin band above his head: letters split-flap in left to right (dark until they land),
+    the double x lands gold, a light sweep runs across, then a small ✊🏿 pops at the end of the word."""
+    Y0, Y1 = 220, 315
+    def __init__(self, t0, t1, text='BlackHealthMaxxing', fs=70):
+        self.t0, self.t1 = t0, t1; f = NUN(fs); sw = 5
+        self.fist = np_sprite(shadow(emoji('✊\U0001F3FF', 62), blur=4, off=(1, 3), alpha=110, pad=10))
+        fw = self.fist[0].shape[1]
+        total = f.getlength(text) + 14 + fw
+        x = 540 - total / 2; self.letters = []
+        self.cy = (self.Y0 + self.Y1) / 2 - 6
+        asc, desc = f.getmetrics()
+        for k, ch in enumerate(text):
+            gold = text[k:k + 1] == 'x' and 'xx' in text[max(k - 1, 0):k + 2]
+            c = Image.new('RGBA', (int(fs * 1.2), asc + desc + 2 * sw)); d = ImageDraw.Draw(c)
+            d.text((sw, sw), ch, font=f, fill=GOLD if gold else CREAM, stroke_width=sw, stroke_fill=OLIVE)
+            spr = shadow(c, blur=3, off=(1, 3), alpha=120, pad=8)
+            adv = f.getlength(ch)
+            # sprite centre in x maps to letter's advance centre; in y the text block is centred on the band
+            ox = (8 + sw + adv / 2) - spr.width / 2
+            self.letters.append((np_sprite(spr), x + adv / 2 - ox, k)); x += adv
+        self.n = len(text); self.step = 0.028
+        self.fx = x + 14 + fw / 2
+        self.span = (540 - total / 2, x)
+    def render(self, f, t):
+        if not (self.t0 <= t < self.t1): return
+        out = clamp((self.t1 - t) / 0.25)
+        sweep = (t - self.t0 - self.n * self.step - 0.1) / 0.5
+        for (bgr, al), x, k in self.letters:
+            u = (t - self.t0 - k * self.step) / 0.26
+            if u <= 0: continue
+            k_ = ease_back(clamp(u)); sy = max(min(k_, 1.04), 0.02)
+            b2 = bgr * (0.5 + 0.5 * clamp(u * 1.6))
+            if 0 < sweep < 1:                                       # light sweep across the word
+                p = self.span[0] + sweep * (self.span[1] - self.span[0] + 200) - 100
+                b2 = b2 + (255 - b2) * 0.55 * max(0.0, 1 - abs(x - p) / 70)
+            draw_ys(f, b2, al, x, self.cy, sy, clamp(u * 4) * out)
+        uf = (t - self.t0 - self.n * self.step - 0.55) / 0.28
+        if uf > 0:
+            draw(f, *self.fist, self.fx, self.cy + 2, min(max(ease_back(clamp(uf)), 0.02), 1.05), clamp(uf * 3) * out, 10 * math.sin((t - self.t0) * 2.3))
+    def sounds(self):
+        return ([(self.t0 - 0.15, 'sparkle')] + [(self.t0 + k * self.step * 6, 'flap') for k in range(3)] +
+                [(self.t0 + self.n * self.step + 0.1, 'shine'), (self.t0 + self.n * self.step + 0.55, 'pop'), (self.t1 - 0.2, 'out')])
 
 # ------------------------------------------------------------------ ASS: title + captions
 TITLE = ["You're not as lazy", "as you think", "you are."]
@@ -883,7 +928,7 @@ class Broll:
 
 def plan():
     total = total_len(); cs = B.timeline(); els = elements(total, cs)
-    busy = [(0, B.HOOK_END)] + [(e.t0 - 0.2, e.t1) for e in els if isinstance(e, FlapBrand)]
+    busy = [(0, B.HOOK_END)]   # captions stay at chest height during the top-banner brand (client)
     line_times, t_hl, timing = ass(total, cs, busy)
     return total, cs, els, line_times, t_hl, timing
 
