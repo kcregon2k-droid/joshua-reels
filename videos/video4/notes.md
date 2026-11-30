@@ -1,0 +1,47 @@
+# Video 4: "You're not as lazy as you think you are"
+
+Source: Google Drive file `1R1DQiYWE1txT5TYsbpAoe3yVBCDjipy7` ("Joshua Video 4.mp4", 1080x1920, 30 fps, 102.7 s, editor rough cut).
+Hook title (opening line): "You're not as lazy / as you think / you are."
+Music: Mixkit shortlist A 329 "Golden Gate Hip-Hop" / B 999 "Horns of Dilemma" / C 231 "Funky Hip Hop" / D 46 "Getting Ready" /
+E 422 "Boulevard" (all ~88–98 BPM, warm, steady; levels checked per 2 s across the whole track). Chosen by the user: A 329 "Golden Gate Hip-Hop".
+
+## Reproduce
+Layout as in video 1 (`raw/ fonts/ sfx/ broll/` in the repo root); this video works in `work4/`.
+1. `pip install faster-whisper opencv-python-headless==4.10.0.84`; Haar cascade from the 4.10.0.84 wheel into `work4/`.
+2. Raw: `curl -sSL -o raw/video4.mp4 "https://drive.usercontent.google.com/download?id=1R1DQiYWE1txT5TYsbpAoe3yVBCDjipy7&export=download&confirm=t"`
+3. Fonts and SFX as in video 3 (same Mixkit ids; `sfx/keys.npy` from `template/make_keys.py`). Music `sfx/music_<id>.mp3`
+   from `https://assets.mixkit.co/music/<id>/<id>.mp3`. B-roll: `bash broll/make_clean_broll.sh` (clip C is used).
+4. In `work4/` (copy this folder's files there): `ffmpeg -i ../raw/video4.mp4 -ac 1 -ar 16000 -f f32le v4.f32`,
+   `python3 transcribe.py medium v4_words_med.json`, `python3 large_pass.py` (second pass on uncertain spots), `python3 scan.py` (fdiff.npy),
+   `python3 cutaudio4.py` (cut4.wav), `python3 build_v4.py plan`, `python3 build_v4.py stills 2.6 ...`, `python3 build_v4.py`
+   → `../Joshua_Video4_v1_HD.mp4`, `python3 qc_v4.py`.
+   `build_v4.py` is assembled from `_head.py + _mid.py + (title constants) + _tail2.py` by `assemble.py`; edit the parts, not the output.
+
+## Edit decisions
+- Cut 1: source frames 62–199 (2.05–6.65 s), the first take of "I find it really interesting how somebody can be incredibly successful
+  in every area of their life." (he says it again in full). Audio cut half a frame early so both crossfade edges sit in silence (−72 / −70 dB).
+- Cut 2: frames 904–931 (30.12–31.05 s), the restart "yet because you struggle," → "none of those things are easy, yet because you
+  struggle to go to the gym". Edges at −89 / −70 dB.
+- Cut 3: frames 1196–1213 (39.87–40.47 s), the doubled "because of". Edges at −89 / −81 dB.
+- All three: 8-frame eased dissolve + 20 ms audio crossfade.
+- 26 other editor splices (frame-diff spikes 4.2–18.2 vs median 1.2, all checked by eye: pose jumps; from 72.4 s the camera is wider)
+  get 6-frame eased dissolves with frozen handles (no time removed). Join at 94.9 s started straight out of silence: 6 ms fade-in.
+- Transcript: faster-whisper medium; large-v3 second pass confirmed "yet because you struggle" was said twice ("yep" = "yet"),
+  "Am I motivated", "MAX". Output 96.6 s.
+
+## Signature pieces (unique to this video)
+Density: no pills on "lose fat, build muscle, live longer"; nothing on "Don't spend another week telling yourself that you're a failure".
+- Title: box grows down line by line, words appear as he says them, red marker underline under "not". Hook sticker: a sleepy 🦥 (zz)
+  card-flips into 💪🏿 on "think you are".
+- Brand: BLACK / HEALTH / MAXING split-flap tiles (cream/olive) fall into place one after another, bar fills underneath, ✊🏿.
+- LIFE REPORT card: Career / Paying bills / Raising kids / Leading a team, each stamped A+.
+- LAZY / no willpower tag swings on a pin on "problem with discipline or willpower"; the string snaps on "not sure that's always true".
+- THE PLAN day planner: 8:30 Work, 1st Bills out, 3:15 School run, written in as he lists them.
+- "Am I motivated?" 🤔 thought bubble bursts on "You just get up and do it".
+- Sticky-note excuses (Gym... if I've got time / Eat better... if I'm not busy / Lose weight... when work calms) slap on, then a gust
+  blows them away on "be honest"; a tear-off calendar flips BUSY month after month, faster and faster, 🙄.
+- B-roll: one cutaway (clip C, rack deadlift, 2.6 s in) on "Put three workouts in your calendar", 7-frame dissolves in/out.
+- MY WEEK planner: three 🏋🏿 sessions drop in (Mon/Wed/Fri), Before/Lunch/After chips light up, 🎯 target, Sunday lights up with a
+  ⏱ 10m review, then on "change the plan" Wednesday's session slides to Thursday.
+- Balance scale: Career's pan full and down; on "same structure" three bricks drop into Health's pan and the beam settles level.
+- CTA: DM composer types MAX (keystrokes) and sends it as a purple bubble, "Sent ✓".
