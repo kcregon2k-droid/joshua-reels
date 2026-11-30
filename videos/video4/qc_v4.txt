@@ -1,14 +1,14 @@
 RULE 1  148 captions, 1-3 words each; after a pause the voice starts 20 ms after the caption (range -20..40 ms, n=33)
         audio offset of the master vs the cut voice (ms): [-1.0, -1.0, -1.0, -1.0]
-RULE 2  max frame-change score 0.595 at 68.60s (hard cut > 0.3); top 3: [(0.595, 68.6), (0.566, 67.1), (0.149, 1.87)]
+RULE 2  max frame-change score 0.595 at 68.60s (hard cut > 0.3); top 3: [(0.595, 68.6), (0.566, 67.1), (0.157, 1.87)]
         29 joins, all plain cuts (client v2: no dissolves). Voice level around each cut: median -68 dB, 29 of 29 in a pause (< -40 dB); loudest -42 dB at 26.87s
         end: no fade (last-frame luma change 0.39); final audio 20 ms declick only
         frozen-audio scan: longest run of near-identical pitch periods 0 ms (frozen audio shows >=100 ms at ~0.99); max self-similarity 0.943
 RULE 3  frames checked 949 (every 3rd; 15 B-roll cutaway frames exempt), face not found in 120. Smallest clearance to the padded face box (px; negative = overlap):
         overlays (visible pixels)    22
-        title box                    26
+        title box                    30
         caption y=1150               147
-        caption y=1340               401
+        caption y=1340               406
         closest overlay moments (t, px): [(70.5, 22), (72.6, 25), (90.4, 26), (71.8, 27), (70.4, 29), (70.6, 29)]
         STRICT: min clearance over all 829 checked frames with something on screen = 22 px; frames under 20 px: 0
         zoom   8.14- 10.82s: min clearance 218.4000000000001 px over 27 frames

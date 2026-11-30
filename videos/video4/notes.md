@@ -94,3 +94,7 @@ measured visible pixels y 226–310 (allowed 220–315). Captions stay at chest 
 - Sticky notes moved a further 14 px right (one sampled frame at 57.2 s measured 16 px).
 - QC: strict face clearance min 22 px over 829 frames, 0 under 20; zooms 218 / 175 / 148 / 83 / 26 px; title 26 px;
   captions 20 ms after onsets; 29 plain cuts in pauses, A/V −1 ms; −13.9 LUFS / −2.8 dBTP; banner y 220–315.
+
+## v8 (user note on v7)
+- Hook emoji swap synced to the picture: sloth through output frame 55, 💪🏿 from frame 56 (the first frame after the cut at 1.87 s),
+  settling with a small pop. Tied to `B.joins()[0]`. Verified on the rendered file. QC otherwise unchanged from v7 (min 22 px).

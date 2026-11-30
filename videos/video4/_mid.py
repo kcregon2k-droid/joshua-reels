@@ -37,18 +37,17 @@ class SlothFlip:
         s = pop_state(t, self.t0, self.t1, True)
         if not s: return
         sc, al, bob, rot = s
-        u = (t - self.tf) / 0.36
+        u = (t - self.tf)
         if u < 0:                                               # sleepy sway + zz
             draw(f, *self.a, self.cx, self.cy + bob, sc, al, rot)
             uz = ((t - self.t0) % 1.4) / 1.4
             draw(f, *self.zz, self.cx + 90 + 20 * uz, self.cy - 110 - 50 * uz, sc * (0.7 + 0.3 * uz), al * math.sin(uz * math.pi))
             return
-        # card-flip around the vertical axis: x-scale 1 -> 0 (sloth), 0 -> 1 (arm), with a little lift
-        u = clamp(u); lift = -26 * math.sin(u * math.pi)
-        if u < 0.5: draw_xs(f, *self.a, self.cx, self.cy + bob + lift, sc, max(1 - 2 * u, 0.02) * sc, al)
-        else:
-            k = ease_back(clamp((u - 0.5) * 2)); draw_xs(f, *self.b, self.cx, self.cy + bob + lift, sc * (1 + 0.08 * (1 - abs(1 - k))), max(k, 0.02) * sc, al)
-    def sounds(self): return [(self.t0, 'pop'), (self.tf, 'swipe'), (self.tf + 0.18, 'shine'), (self.t1 - 0.16, 'out')]
+        # swap on the picture cut (user, v7 notes): the arm is there on the cut frame itself, then settles with a small pop
+        k = clamp((t - self.tf) / 0.22)
+        pop = 0.9 + 0.1 * ease_back(k) if k < 1 else 1.0
+        draw(f, *self.b, self.cx, self.cy + bob, sc * pop, al, rot)
+    def sounds(self): return [(self.t0, 'pop'), (self.tf, 'pop'), (self.tf + 0.02, 'shine'), (self.t1 - 0.16, 'out')]
 
 def draw_xs(f, bgr, al, cx, cy, sy, sx, alpha, rot=0.0):
     """draw with independent x / y scale (flip effects)."""
@@ -445,7 +444,7 @@ RX = 820          # right-lane centre
 def elements(total, cs):
     el = []
     # hook: sloth -> flexed arm on "think you are"
-    el.append(SlothFlip(0.3, find(cs, 'think', 1.0) + 0.05, B.HOOK_END - 0.1, 845, 560))
+    el.append(SlothFlip(0.3, B.joins()[0][0] / FPS - 0.001, B.HOOK_END - 0.1, 845, 560))   # swap exactly on the first picture cut (1.87 s)
     # brand: split-flap
     tw = find(cs, 'welcome')
     el.append(TopBrand(find(cs, 'blackhealthmaxxing', 11) - 0.05, find(cs, 'lose', 12) + 0.15))
