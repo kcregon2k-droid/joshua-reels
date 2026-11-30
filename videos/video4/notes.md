@@ -98,3 +98,13 @@ measured visible pixels y 226–310 (allowed 220–315). Captions stay at chest 
 ## v8 (user note on v7)
 - Hook emoji swap synced to the picture: sloth through output frame 55, 💪🏿 from frame 56 (the first frame after the cut at 1.87 s),
   settling with a small pop. Tied to `B.joins()[0]`. Verified on the rendered file. QC otherwise unchanged from v7 (min 22 px).
+
+## Delivery
+- v8 APPROVED. HD master `Joshua_Video4_v8_HD.mp4` (copied as `video4_review/Joshua_Video4_HD.mp4`), QC as in v8.
+- Cover proxies (`covers4.py`, each beside its 4:5 grid crop y 285–1635):
+  A: frame 594 (0:19.8 source, close, arms crossed, closed mouth), white title-style box with black Tinos "You're not as lazy /
+     as you think / you are." + red marker under "not", BlackHealthMaxxing tag (Anton); graphics y 1200–1625, 380 px clear of the
+     padded face box, ~40 px below the chest mic.
+  B: frame 2775 (1:32.5 source, wider shot, closed mouth), navy card on the right with Inter Tight Black "You're / not as / lazy /
+     as you / think." (lazy in gold) + tag; graphics y 330–1611, 33 px clear of the padded face box.
+  Waiting for the pick; then `python3 covers4.py hd` writes the HD PNGs.
