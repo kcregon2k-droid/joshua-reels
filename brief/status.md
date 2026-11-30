@@ -2,7 +2,7 @@
 
 | Video | Topic | State |
 |---|---|---|
-| 1 | Mission: "What's the point of building a life you're not healthy enough to enjoy?" | v5 APPROVED. HD delivered; cover B (closed-mouth frame 1:01.5) uploaded to Drive "Edited/Dec video 1. Mission". Main session ("Joshua Da Costa SFV Agent"), music: Mixkit 281 "Complicated" |
+| 1 | Mission: "What's the point of building a life you're not healthy enough to enjoy?" | FINAL v6 (plain cuts, no end fade) HD delivered and approved. Cover B on Drive "Edited/Dec video 1. Mission"; the client must swap the Drive mp4 for v6 (file too big to upload from a session). Main session. Music: Mixkit 281 "Complicated" |
 | 2 | "Your ambition is probably ruining your health" (3 days a week) | Child session "Joshua: Video 2 – Your ambition is ruining your health"; music: Mixkit 400 "C.B.P.D" |
 | 3 | "You shouldn't need a meal plan for the rest of your life" (what to eat vs how to eat) | v3 360p PROXY out for review (v2 notes + client rule: plain cuts, no end fade). Child session "Joshua: Video 3". Music: Mixkit 282 "Sweet September" (option A, chosen by the user). No B-roll (no training lines). Build + notes in `videos/video3/` |
 
