@@ -12,3 +12,5 @@ video3_review/
 *.wav
 work4/
 video4_review/
+__pycache__/
+work_*/

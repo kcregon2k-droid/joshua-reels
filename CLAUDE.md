@@ -69,6 +69,13 @@ straight in and out (no dissolves), voice continuous, captions kept.
 4. HD cover of the chosen option. The Instagram caption is NOT needed (Joshua writes his own).
 5. Upload the HD video/cover to the client's Drive folder "Edited/Dec video N. <title>" when asked.
 
+## How to edit (playbook + shared code)
+- **Playbook:** `.claude/skills/sfv-edit/SKILL.md` (order of work, judgement calls, QC table) and
+  `.claude/skills/sfv-edit/references/client-feedback.md` (every client note → the rule it became). Read both before a new video.
+- **Shared code:** `sfv/` (project cut map, `python3 -m sfv.scan …` source analysis, captions, audio/music balance, camera,
+  render, house-rule QC). Each video only needs `videos/videoN/project.json` + its own overlays. Verified against approved
+  video 4: `python3 tests/test_video4_regression.py` (identical cut audio and captions) and `tests/smoke_video4.py` (render + full QC).
+
 ## Template code
 `template/` holds the video-1 pipeline (`build5.py` is the latest approved build; logo PNGs for the AI tiles): `build.py` (timing helpers), `build2.py` (2–3 word caption grouping),
 `build4.py` (full build: cuts, splice repair, title, captions, overlays, SFX, music, render), `qc4.py` (house-rule checks),

@@ -8,3 +8,5 @@
 
 Structure: the main session "Joshua Da Costa SFV Agent" holds video 1 and coordinates; videos 2, 3, ... each get a child session under it.
 | 4 | "You're not as lazy as you think you are" (structure, not discipline). Drive id 1R1DQiYWE1txT5TYsbpAoe3yVBCDjipy7 | Child session "Joshua: Video 4". Music: Mixkit 329 "Golden Gate Hip-Hop" (option A, chosen by the user). Cuts: repeated opening take, "yet because you struggle" restart, doubled "because of"; 26 editor splices left as plain cuts. One B-roll cutaway (C, rack deadlift) on "Put three workouts in your calendar". v8 APPROVED; HD master sent to the user; HD covers A + B (both, user's choice) uploaded to Drive "Edited/Dec video 4. Not Lazy" (folder id 1_1YjVYNltquNPyeOTNcqRipQyeA3SiNT); HD video not uploaded (103 MB, over the connector size limit): Inter Tight Black word-pop captions, Anton banner, dark 🤔, 5 emphasis zooms; QC in `videos/video4/qc_v4.txt`. Notes in `videos/video4/` |
+
+Tooling (1 Dec): editing playbook in `.claude/skills/sfv-edit/`, shared code in `sfv/` (verified against approved video 4). Start video 5 from `videos/video4/project.json` as the pattern.
