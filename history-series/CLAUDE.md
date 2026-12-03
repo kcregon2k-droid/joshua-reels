@@ -19,3 +19,9 @@
 
 ## Working files
 - Heavy media lives in `history-series/work/` (not committed). Kokoro ONNX narrator models are in `work/models/`.
+
+## Style change requested (3 Dec)
+- The user asked for a mature 2D action-animation look instead of Disney 3D (hand-drawn, bold ink outlines, flat cel colour, hard shadows; never name or copy a specific show).
+  Two 15 s tests of Part 1 scene 3 were made with Canva styles `cartoon` (A) and `anime` (B): `ep01-ronaldo/style-test-2d-*`. Awaiting the user's pick; until then the look rule above is on hold.
+- Part 1 narration is recorded: `work/p1/vo_s1..s8.wav` + `vo_meta.json` (script: `ep01-ronaldo/build/p1_narration.py`), 2 min 26 s of voice.
+- Canva: generation can fail with `generation_failed`; ask the user before retrying.
