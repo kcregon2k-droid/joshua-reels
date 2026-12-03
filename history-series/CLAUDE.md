@@ -25,3 +25,6 @@
   Two 15 s tests of Part 1 scene 3 were made with Canva styles `cartoon` (A) and `anime` (B): `ep01-ronaldo/style-test-2d-*`. Awaiting the user's pick; until then the look rule above is on hold.
 - Part 1 narration is recorded: `work/p1/vo_s1..s8.wav` + `vo_meta.json` (script: `ep01-ronaldo/build/p1_narration.py`), 2 min 26 s of voice.
 - Canva: generation can fail with `generation_failed`; ask the user before retrying.
+- User rejected tests A/B ("doesn't look like Ronaldo, not the look I named"). Look test 2 (`ep01-ronaldo/look-test-2-comic-2d.png`, Canva `cartoon` + flat comic-book direction:
+  even-weight black outlines, flat fills, one hard shadow tone, flat backgrounds, small realistic eyes, angular faces) is much closer. Character redesign: lean, long narrow face, strong jaw,
+  thick dark brows, short dark curly hair fuller on top, olive skin, green-and-white hoops. Awaiting the user's verdict.
