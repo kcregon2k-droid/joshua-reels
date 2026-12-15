@@ -12,16 +12,28 @@ F_BRIC = 'fonts/Bricolage.ttf'
 F_ARCH = 'fonts/Archivo.ttf'
 WHITE = (255, 255, 255)
 INK = (16, 12, 4)
-GOLD = (242, 183, 5)        # highlight box
-GOLD_TXT = (255, 206, 64)   # gold type on dark
-BG_DEEP = (14, 10, 2)
-BG_MID = (96, 70, 8)
-BG_HI = (196, 146, 18)
+GOLD = (255, 204, 0)        # highlight box
+GOLD_TXT = (255, 214, 10)   # gold type on dark
+BG_DEEP = (30, 22, 0)
+BG_MID = (158, 116, 0)
+BG_HI = (250, 196, 0)
 
 
 def bric(px, wght=800, wdth=100):
     f = ImageFont.truetype(F_BRIC, int(px * S))
     f.set_variation_by_axes([96, wght, wdth])
+    return f
+
+
+HEAD = 'shoulders'   # headline face: 'shoulders' (Big Shoulders Display 900) or 'dela' (Dela Gothic One)
+
+
+def head(px, big=False):
+    """Headline font; px is the size tuned for Big Shoulders, other faces are scaled to match."""
+    if HEAD == 'dela':
+        return ImageFont.truetype('fonts/DelaGothic.ttf', int(px * S * 0.70))
+    f = ImageFont.truetype('fonts/BigShoulders.ttf', int(px * S))
+    f.set_variation_by_axes([900])
     return f
 
 
@@ -43,13 +55,13 @@ def background():
     base.paste(Image.new('RGB', (W, H), BG_MID), (0, 0),
                soft(lambda d: d.ellipse((W * 0.30, -H * 0.35, W * 1.15, H * 1.10), fill=255), 240 * S))
     base.paste(Image.new('RGB', (W, H), BG_HI), (0, 0),
-               soft(lambda d: d.ellipse((W * 0.56, -H * 0.05, W * 0.98, H * 0.70), fill=150), 150 * S))
+               soft(lambda d: d.ellipse((W * 0.56, -H * 0.05, W * 0.98, H * 0.70), fill=215), 150 * S))
     # diagonal light beam from the top-right (studio feel)
     beam = soft(lambda d: d.polygon([(W * 0.70, -10), (W * 0.86, -10), (W * 0.52, H), (W * 0.30, H)], fill=60), 60 * S)
-    base.paste(Image.new('RGB', (W, H), (255, 214, 120)), (0, 0), beam)
+    base.paste(Image.new('RGB', (W, H), (255, 224, 90)), (0, 0), beam)
     # left side stays dark for type
     base.paste(Image.new('RGB', (W, H), BG_DEEP), (0, 0),
-               Image.linear_gradient('L').rotate(90).resize((W, H)).point(lambda v: int(max(0, v - 120) * 1.6)))
+               Image.linear_gradient('L').rotate(90).resize((W, H)).point(lambda v: int(max(0, v - 135) * 1.15)))
     # vignette
     v = Image.radial_gradient('L').resize((int(W * 1.2), int(H * 1.9)))
     v = v.crop((int(W * 0.1), int(H * 0.45), int(W * 1.1), int(H * 1.45))).point(lambda p: int(max(0, p - 100) * 1.4))
@@ -135,8 +147,8 @@ def chrome(base, label):
     x0 = 66 * S
     # small gold bar + expanded label
     d.rectangle((x0, 52 * S, x0 + 6 * S, 74 * S), fill=GOLD)
-    txt(base, x0 + 20 * S, 54 * S, label, arch(19, 650, 125), fill=(240, 222, 170), shadow=False)
-    d.line([(x0, H - 66 * S), (int(W * 0.50), H - 66 * S)], fill=(150, 116, 30), width=S)
+    txt(base, x0 + 20 * S, 54 * S, label, arch(19, 650, 125), fill=(255, 236, 170), shadow=False)
+    d.line([(x0, H - 66 * S), (int(W * 0.50), H - 66 * S)], fill=(214, 166, 20), width=S)
 
 
 def layout(base, items, gap=24):
@@ -159,12 +171,12 @@ def g1():
     base = background()
     person(base, '7596_full', H * 1.48, W * 0.775, H * 0.0)
     chrome(base, 'HOUSE HACKING  ·  SOLO EPISODE')
-    f1 = bric(80)
+    f1 = head(86)
     bbs = layout(base, [
         ('txt', '$5,190 Mortgage', f1, {}),
         ('txt', 'I Only Pay', f1, dict(fill=GOLD_TXT)),
-        ('box', '$1,720', bric(190, 800), dict(padx=30, pady=22)),
-    ])
+        ('box', '$1,720', head(196, big=True), dict(padx=28, pady=22)),
+    ], gap=24)
     d = ImageDraw.Draw(base)
     b = bbs[0]
     nw = measure('$5,190', f1)[0]
@@ -200,12 +212,13 @@ def g3():
 
 if __name__ == '__main__':
     k = sys.argv[1] if len(sys.argv) > 1 else 'G1'
+    HEAD = sys.argv[3] if len(sys.argv) > 3 else 'shoulders'
     mode = sys.argv[2] if len(sys.argv) > 2 else 'hd'   # proxy = 640x360, hd = 1280x720
     img = {'G1': g1, 'G2': g2, 'G3': g3}[k]()
     size = (640, 360) if mode == 'proxy' else (1280, 720)
     out = img.resize(size, Image.LANCZOS)
     out = out.filter(ImageFilter.UnsharpMask(radius=0.7, percent=55, threshold=3))  # output sharpen after downscale
-    tag = f'{k}_360p_proxy' if mode == 'proxy' else f'{k}_HD'
+    tag = f'{k}_{HEAD}_360p_proxy' if mode == 'proxy' else f'{k}_{HEAD}_HD'
     out.save(f'out/thumb_{tag}.jpg', quality=92 if mode == 'proxy' else 97, subsampling=0)
     if mode != 'proxy':
         out.save(f'out/thumb_{tag}.png')
