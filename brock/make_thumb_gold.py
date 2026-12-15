@@ -157,7 +157,17 @@ def vgrad(size, stops):
     return col.resize((w, h))
 
 
-def boxed(base, x, y, s, f, box=GOLD, fill=INK, padx=30, pady=24, radius=16):
+TONES = {
+    'gold': dict(glow=(255, 208, 0), stops=[(0, (255, 240, 120)), (0.42, (255, 210, 0)), (0.58, (255, 196, 0)), (1, (226, 150, 0))],
+                 hi=(255, 252, 220), lo=(150, 92, 0), lip=(255, 236, 130), lip_dy=2.5, ink=INK),
+    'green': dict(glow=(40, 220, 110), stops=[(0, (112, 240, 150)), (0.42, (30, 200, 96)), (0.58, (20, 180, 84)), (1, (6, 120, 54))],
+                  hi=(215, 255, 228), lo=(2, 70, 30), lip=(3, 84, 38), lip_dy=3.5, ink=WHITE),
+}
+
+
+def boxed(base, x, y, s, f, box=GOLD, fill=None, padx=30, pady=24, radius=16, tone='gold'):
+    T = TONES[tone]
+    fill = fill or T['ink']
     """Glossy yellow plate: gradient body, glass highlight, bevel edges, glow + crisp shadow."""
     w, h, b = measure(s, f)
     bw, bh, r = w + 2 * padx * S, h + 2 * pady * S, radius * S
@@ -165,7 +175,7 @@ def boxed(base, x, y, s, f, box=GOLD, fill=INK, padx=30, pady=24, radius=16):
     # ambient yellow glow
     m = Image.new('L', (W, H), 0)
     ImageDraw.Draw(m).rounded_rectangle((bx[0] - 6 * S, bx[1] - 6 * S, bx[2] + 6 * S, bx[3] + 6 * S), r, fill=120)
-    base.paste(Image.new('RGB', (W, H), (255, 208, 0)), (0, 0), m.filter(ImageFilter.GaussianBlur(34 * S)))
+    base.paste(Image.new('RGB', (W, H), T['glow']), (0, 0), m.filter(ImageFilter.GaussianBlur(34 * S)))
     # soft far shadow + tight contact shadow
     for off, blur, al in ((22, 26, 150), (6, 5, 170)):
         m = Image.new('L', (W, H), 0)
@@ -173,7 +183,7 @@ def boxed(base, x, y, s, f, box=GOLD, fill=INK, padx=30, pady=24, radius=16):
         base.paste(Image.new('RGB', (W, H), (10, 6, 0)), (0, 0), m.filter(ImageFilter.GaussianBlur(blur * S)))
     rr = Image.new('L', (bw, bh), 0)
     ImageDraw.Draw(rr).rounded_rectangle((0, 0, bw - 1, bh - 1), r, fill=255)
-    plate = vgrad((bw, bh), [(0, (255, 240, 120)), (0.42, (255, 210, 0)), (0.58, (255, 196, 0)), (1, (226, 150, 0))])
+    plate = vgrad((bw, bh), T['stops'])
     # glass highlight: upper half, curved lower edge, fading down
     gl = Image.new('L', (bw, bh), 0)
     ImageDraw.Draw(gl).ellipse((-bw * 0.25, -bh * 1.05, bw * 1.25, bh * 0.50), fill=255)
@@ -184,13 +194,13 @@ def boxed(base, x, y, s, f, box=GOLD, fill=INK, padx=30, pady=24, radius=16):
     ImageDraw.Draw(e).rounded_rectangle((S, S, bw - 1 - S, bh - 1 - S), r - S, outline=255, width=int(2.5 * S))
     top = ImageChops.multiply(e, Image.linear_gradient('L').resize((bw, bh)).point(lambda v: max(0, 230 - v * 3)))
     bot = ImageChops.multiply(e, Image.linear_gradient('L').resize((bw, bh)).point(lambda v: max(0, (v - 150) * 2)))
-    plate.paste(Image.new('RGB', (bw, bh), (255, 252, 220)), (0, 0), top)
-    plate.paste(Image.new('RGB', (bw, bh), (150, 92, 0)), (0, 0), bot.point(lambda v: int(v * 0.7)))
+    plate.paste(Image.new('RGB', (bw, bh), T['hi']), (0, 0), top)
+    plate.paste(Image.new('RGB', (bw, bh), T['lo']), (0, 0), bot.point(lambda v: int(v * 0.7)))
     base.paste(plate, (bx[0], bx[1]), rr)
     # debossed type: light lip under the ink
     ox, oy = x + padx * S - b[0], y + pady * S - b[1]
     d = ImageDraw.Draw(base)
-    draw_text(d, ox, oy + int(2.5 * S), s, f, (255, 236, 130))
+    draw_text(d, ox, oy + int(T['lip_dy'] * S), s, f, T['lip'])
     draw_text(d, ox, oy, s, f, fill)
     return bx
 
@@ -247,13 +257,29 @@ def g1():
     bbs = layout(base, [
         ('txt', '$5,190 Mortgage', f1, {}),
         ('txt', 'I Only Pay', f1, dict(fill=GOLD_TXT)),
-        ('box', '$1,720', head(186, big=True), dict(padx=34, pady=26)),
+        ('box', '$1,720', head(186, big=True), dict(padx=34, pady=26, tone='green')),
     ], gap=24)
-    d = ImageDraw.Draw(base)
     b = bbs[0]
     nw = measure('$5,190', f1)[0]
+    # grey out the dead price, then slash it
+    d = ImageDraw.Draw(base)
+    draw_text(d, b[0] - measure('$5,190 Mortgage', f1)[2][0], b[1] - measure('$5,190 Mortgage', f1)[2][1], '$5,190', f1, (214, 208, 190))
     ym = (b[1] + b[3]) // 2 + 2 * S
-    d.line([(b[0] - 6 * S, ym + 5 * S), (b[0] + nw + 6 * S, ym - 5 * S)], fill=(235, 52, 40), width=10 * S)
+    p0, p1 = (b[0] - 16 * S, ym + 13 * S), (b[0] + nw + 16 * S, ym - 13 * S)
+
+    def slash(dr, width, fill):
+        dr.line([p0, p1], fill=fill, width=width)
+        for p in (p0, p1):
+            dr.ellipse((p[0] - width // 2, p[1] - width // 2, p[0] + width // 2, p[1] + width // 2), fill=fill)
+    m = Image.new('L', (W, H), 0)
+    slash(ImageDraw.Draw(m), 14 * S, 255)
+    base.paste(Image.new('RGB', (W, H), (255, 30, 20)), (0, 0), m.filter(ImageFilter.GaussianBlur(12 * S)).point(lambda v: int(v * 0.5)))
+    sh = Image.new('L', (W, H), 0)
+    ImageDraw.Draw(sh).line([(p0[0], p0[1] + 7 * S), (p1[0], p1[1] + 7 * S)], fill=150, width=12 * S)
+    base.paste(Image.new('RGB', (W, H), (0, 0, 0)), (0, 0), sh.filter(ImageFilter.GaussianBlur(5 * S)))
+    d = ImageDraw.Draw(base)
+    slash(d, 12 * S, (240, 28, 24))
+    d.line([(p0[0] + 4 * S, p0[1] - 3 * S), (p1[0] - 4 * S, p1[1] - 3 * S)], fill=(255, 120, 100), width=2 * S)
     return base
 
 
