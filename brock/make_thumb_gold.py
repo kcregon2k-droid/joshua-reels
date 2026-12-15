@@ -28,12 +28,9 @@ def bric(px, wght=800, wdth=100):
 HEAD = 'shoulders'   # headline face: 'shoulders' (Big Shoulders Display 900) or 'dela' (Dela Gothic One)
 
 
-def head(px, big=False):
-    """Headline font; px is the size tuned for Big Shoulders, other faces are scaled to match."""
-    if HEAD == 'dela':
-        return ImageFont.truetype('fonts/DelaGothic.ttf', int(px * S * 0.70))
-    f = ImageFont.truetype('fonts/BigShoulders.ttf', int(px * S))
-    f.set_variation_by_axes([900])
+def head(px, big=False, wght=900):
+    f = ImageFont.truetype('fonts/Urbanist.ttf', int(px * S))
+    f.set_variation_by_axes([wght])
     return f
 
 
@@ -105,40 +102,96 @@ def person(base, name, height, x_center, top):
     base.paste(Image.new('RGB', (W, H), BG_DEEP), (0, 0), fm.point(lambda p: int(p * 0.6)))
 
 
-def measure(s, f):
-    b = ImageDraw.Draw(Image.new('L', (8, 8))).textbbox((0, 0), s, font=f)
+TRACK = -0.025  # headline tracking (em)
+
+
+def _layout(s, f, track=None):
+    """Per-glyph x positions with kerning + tracking."""
+    tr = f.size * (TRACK if track is None else track)
+    xs, x = [], 0.0
+    for i, ch in enumerate(s):
+        xs.append(x)
+        if i + 1 < len(s):
+            x += f.getlength(s[i:i + 2]) - f.getlength(s[i + 1]) + tr
+    return xs
+
+
+def draw_text(d, ox, oy, s, f, fill, track=None):
+    for ch, x in zip(s, _layout(s, f, track)):
+        d.text((ox + x, oy), ch, font=f, fill=fill)
+
+
+def measure(s, f, track=None):
+    d = ImageDraw.Draw(Image.new('L', (8, 8)))
+    xs = _layout(s, f, track)
+    full = d.textbbox((0, 0), s, font=f)
+    x0 = d.textbbox((0, 0), s[0], font=f)[0]
+    x1 = xs[-1] + d.textbbox((0, 0), s[-1], font=f)[2]
+    b = (x0, full[1], int(x1), full[3])
     return b[2] - b[0], b[3] - b[1], b
 
 
-def txt(base, x, y, s, f, fill=WHITE, shadow=True):
-    w, h, b = measure(s, f)
+def txt(base, x, y, s, f, fill=WHITE, shadow=True, track=None):
+    w, h, b = measure(s, f, track)
     ox, oy = x - b[0], y - b[1]
     if shadow:
         m = Image.new('L', (W, H), 0)
-        ImageDraw.Draw(m).text((ox + 3 * S, oy + 6 * S), s, font=f, fill=210)
+        draw_text(ImageDraw.Draw(m), ox + 3 * S, oy + 6 * S, s, f, 210, track)
         base.paste(Image.new('RGB', (W, H), (0, 0, 0)), (0, 0), m.filter(ImageFilter.GaussianBlur(12 * S)))
-    ImageDraw.Draw(base).text((ox, oy), s, font=f, fill=fill)
+    draw_text(ImageDraw.Draw(base), ox, oy, s, f, fill, track)
     return (x, y, x + w, y + h)
 
 
-def boxed(base, x, y, s, f, box=GOLD, fill=INK, padx=30, pady=24, radius=10):
+def vgrad(size, stops):
+    """Vertical multi-stop gradient. stops: [(pos 0..1, rgb), ...]"""
+    w, h = size
+    col = Image.new('RGB', (1, h))
+    px = col.load()
+    for yy in range(h):
+        t = yy / max(1, h - 1)
+        for (p0, c0), (p1, c1) in zip(stops, stops[1:]):
+            if p0 <= t <= p1:
+                k = (t - p0) / max(1e-6, p1 - p0)
+                px[0, yy] = tuple(int(c0[i] + (c1[i] - c0[i]) * k) for i in range(3))
+                break
+    return col.resize((w, h))
+
+
+def boxed(base, x, y, s, f, box=GOLD, fill=INK, padx=30, pady=24, radius=16):
+    """Glossy yellow plate: gradient body, glass highlight, bevel edges, glow + crisp shadow."""
     w, h, b = measure(s, f)
-    bx = (x, y, x + w + 2 * padx * S, y + h + 2 * pady * S)
+    bw, bh, r = w + 2 * padx * S, h + 2 * pady * S, radius * S
+    bx = (x, y, x + bw, y + bh)
+    # ambient yellow glow
     m = Image.new('L', (W, H), 0)
-    ImageDraw.Draw(m).rounded_rectangle((bx[0] + 6 * S, bx[1] + 14 * S, bx[2] + 6 * S, bx[3] + 14 * S), radius * S, fill=190)
-    base.paste(Image.new('RGB', (W, H), (0, 0, 0)), (0, 0), m.filter(ImageFilter.GaussianBlur(18 * S)))
-    # subtle vertical sheen on the gold box
+    ImageDraw.Draw(m).rounded_rectangle((bx[0] - 6 * S, bx[1] - 6 * S, bx[2] + 6 * S, bx[3] + 6 * S), r, fill=120)
+    base.paste(Image.new('RGB', (W, H), (255, 208, 0)), (0, 0), m.filter(ImageFilter.GaussianBlur(34 * S)))
+    # soft far shadow + tight contact shadow
+    for off, blur, al in ((22, 26, 150), (6, 5, 170)):
+        m = Image.new('L', (W, H), 0)
+        ImageDraw.Draw(m).rounded_rectangle((bx[0], bx[1] + off * S, bx[2], bx[3] + off * S), r, fill=al)
+        base.paste(Image.new('RGB', (W, H), (10, 6, 0)), (0, 0), m.filter(ImageFilter.GaussianBlur(blur * S)))
+    rr = Image.new('L', (bw, bh), 0)
+    ImageDraw.Draw(rr).rounded_rectangle((0, 0, bw - 1, bh - 1), r, fill=255)
+    plate = vgrad((bw, bh), [(0, (255, 240, 120)), (0.42, (255, 210, 0)), (0.58, (255, 196, 0)), (1, (226, 150, 0))])
+    # glass highlight: upper half, curved lower edge, fading down
+    gl = Image.new('L', (bw, bh), 0)
+    ImageDraw.Draw(gl).ellipse((-bw * 0.25, -bh * 1.05, bw * 1.25, bh * 0.50), fill=255)
+    fade = Image.linear_gradient('L').resize((bw, bh)).point(lambda v: max(0, 135 - int(v * 1.1)))
+    plate.paste(Image.new('RGB', (bw, bh), (255, 255, 255)), (0, 0), ImageChops.multiply(gl, fade))
+    # bevel: bright top edge, darker bottom edge
+    e = Image.new('L', (bw, bh), 0)
+    ImageDraw.Draw(e).rounded_rectangle((S, S, bw - 1 - S, bh - 1 - S), r - S, outline=255, width=int(2.5 * S))
+    top = ImageChops.multiply(e, Image.linear_gradient('L').resize((bw, bh)).point(lambda v: max(0, 230 - v * 3)))
+    bot = ImageChops.multiply(e, Image.linear_gradient('L').resize((bw, bh)).point(lambda v: max(0, (v - 150) * 2)))
+    plate.paste(Image.new('RGB', (bw, bh), (255, 252, 220)), (0, 0), top)
+    plate.paste(Image.new('RGB', (bw, bh), (150, 92, 0)), (0, 0), bot.point(lambda v: int(v * 0.7)))
+    base.paste(plate, (bx[0], bx[1]), rr)
+    # debossed type: light lip under the ink
+    ox, oy = x + padx * S - b[0], y + pady * S - b[1]
     d = ImageDraw.Draw(base)
-    d.rounded_rectangle(bx, radius * S, fill=box)
-    if box == GOLD:
-        sheen = Image.new('L', (bx[2] - bx[0], bx[3] - bx[1]), 0)
-        g = Image.linear_gradient('L').resize(sheen.size).point(lambda v: int((255 - v) * 0.22))
-        mk = Image.new('L', (W, H), 0)
-        rr = Image.new('L', sheen.size, 0)
-        ImageDraw.Draw(rr).rounded_rectangle((0, 0, sheen.width - 1, sheen.height - 1), radius * S, fill=255)
-        mk.paste(ImageChops.multiply(g, rr), (bx[0], bx[1]))
-        base.paste(Image.new('RGB', (W, H), (255, 236, 150)), (0, 0), mk)
-    d.text((x + padx * S - b[0], y + pady * S - b[1]), s, font=f, fill=fill)
+    draw_text(d, ox, oy + int(2.5 * S), s, f, (255, 236, 130))
+    draw_text(d, ox, oy, s, f, fill)
     return bx
 
 
@@ -147,7 +200,7 @@ def chrome(base, label):
     x0 = 66 * S
     # small gold bar + expanded label
     d.rectangle((x0, 52 * S, x0 + 6 * S, 74 * S), fill=GOLD)
-    txt(base, x0 + 20 * S, 54 * S, label, arch(19, 650, 125), fill=(255, 236, 170), shadow=False)
+    txt(base, x0 + 20 * S, 55 * S, label, head(21, wght=800), fill=(255, 236, 170), shadow=False, track=0.16)
     d.line([(x0, H - 66 * S), (int(W * 0.50), H - 66 * S)], fill=(214, 166, 20), width=S)
 
 
@@ -171,11 +224,11 @@ def g1():
     base = background()
     person(base, '7596_full', H * 1.48, W * 0.775, H * 0.0)
     chrome(base, 'HOUSE HACKING  ·  SOLO EPISODE')
-    f1 = head(86)
+    f1 = head(84)
     bbs = layout(base, [
         ('txt', '$5,190 Mortgage', f1, {}),
         ('txt', 'I Only Pay', f1, dict(fill=GOLD_TXT)),
-        ('box', '$1,720', head(196, big=True), dict(padx=28, pady=22)),
+        ('box', '$1,720', head(186, big=True), dict(padx=34, pady=26)),
     ], gap=24)
     d = ImageDraw.Draw(base)
     b = bbs[0]
@@ -218,7 +271,7 @@ if __name__ == '__main__':
     size = (640, 360) if mode == 'proxy' else (1280, 720)
     out = img.resize(size, Image.LANCZOS)
     out = out.filter(ImageFilter.UnsharpMask(radius=0.7, percent=55, threshold=3))  # output sharpen after downscale
-    tag = f'{k}_{HEAD}_360p_proxy' if mode == 'proxy' else f'{k}_{HEAD}_HD'
+    tag = f'{k}_360p_proxy' if mode == 'proxy' else f'{k}_HD'
     out.save(f'out/thumb_{tag}.jpg', quality=92 if mode == 'proxy' else 97, subsampling=0)
     if mode != 'proxy':
         out.save(f'out/thumb_{tag}.png')
