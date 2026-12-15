@@ -196,12 +196,31 @@ def boxed(base, x, y, s, f, box=GOLD, fill=INK, padx=30, pady=24, radius=16):
 
 
 def chrome(base, label):
+    """Top tag: dark glass pill, yellow keyline, yellow dot + 'HOUSE HACKING' | 'SOLO EPISODE'."""
+    left, right = [p.strip() for p in label.split('·')]
+    f1, f2 = arch(27, 900, 122), arch(27, 600, 122)
+    tr = 0.06
+    w1, h1, b1 = measure(left, f1, tr)
+    w2, h2, b2 = measure(right, f2, tr)
+    x0, y0, ph = 66 * S, 34 * S, 60 * S
+    dot, gap, pad = 14 * S, 16 * S, 24 * S
+    pw = pad + dot + gap + w1 + gap + 2 * S + gap + w2 + pad
+    box = (x0, y0, x0 + pw, y0 + ph)
+    m = Image.new('L', (W, H), 0)
+    ImageDraw.Draw(m).rounded_rectangle((box[0], box[1] + 8 * S, box[2], box[3] + 8 * S), ph // 2, fill=170)
+    base.paste(Image.new('RGB', (W, H), (0, 0, 0)), (0, 0), m.filter(ImageFilter.GaussianBlur(12 * S)))
     d = ImageDraw.Draw(base)
-    x0 = 66 * S
-    # small gold bar + expanded label
-    d.rectangle((x0, 52 * S, x0 + 6 * S, 74 * S), fill=GOLD)
-    txt(base, x0 + 20 * S, 55 * S, label, head(21, wght=800), fill=(255, 236, 170), shadow=False, track=0.16)
-    d.line([(x0, H - 66 * S), (int(W * 0.50), H - 66 * S)], fill=(214, 166, 20), width=S)
+    d.rounded_rectangle(box, ph // 2, fill=(22, 16, 2), outline=GOLD, width=int(2.5 * S))
+    cy = y0 + ph // 2
+    x = x0 + pad
+    d.ellipse((x, cy - dot // 2, x + dot, cy + dot // 2), fill=GOLD)
+    x += dot + gap
+    draw_text(d, x - b1[0], cy - h1 // 2 - b1[1], left, f1, WHITE, tr)
+    x += w1 + gap
+    d.line([(x, cy - 13 * S), (x, cy + 13 * S)], fill=(150, 116, 20), width=2 * S)
+    x += 2 * S + gap
+    draw_text(d, x - b2[0], cy - h2 // 2 - b2[1], right, f2, GOLD_TXT, tr)
+    d.line([(66 * S, H - 66 * S), (int(W * 0.50), H - 66 * S)], fill=(214, 166, 20), width=S)
 
 
 def layout(base, items, gap=24):
@@ -210,7 +229,7 @@ def layout(base, items, gap=24):
         h = measure(s, f)[1] + (2 * kw.get('pady', 24) * S if kind == 'box' else 0)
         hs.append(h)
     total = sum(hs) + gap * S * (len(items) - 1)
-    top, bot = 100 * S, H - 80 * S
+    top, bot = 112 * S, H - 80 * S
     y = top + (bot - top - total) // 2
     out = []
     for (kind, s, f, kw) in items:
