@@ -315,7 +315,7 @@ def g2():
     base = background()
     chrome(base, 'HOUSE HACKING  ·  SOLO EPISODE')
     house_layer(base, x=W * 0.045, width=W * 0.58, bottom=H * 1.11)
-    person(base, '7597', H * 1.64, W * 0.78, H * 0.015)
+    person(base, '7597_full', H * 1.64, W * 0.78, H * 0.015)
     x0 = 66 * S
     t = txt(base, x0, 122 * S, 'Bought a Duplex', head(82), {} or WHITE)
     boxed(base, x0, t[3] + 22 * S, 'At 21', head(132, big=True), padx=30, pady=20, tone='red')
