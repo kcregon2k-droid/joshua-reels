@@ -97,10 +97,11 @@ def duplex_icon(base, x, y, w, color, line):
 def option_a():
     """Shock + the numbers: $5,190 mortgage -> I pay $1,720."""
     base = gradient((10, 18, 32), (16, 40, 52))
-    glow(base, int(W * 0.74), int(H * 0.42), int(H * 0.55), (40, 120, 110), 150)
+    glow(base, int(W * 0.75), int(H * 0.40), int(H * 0.62), (52, 150, 135), 200)
+    glow(base, int(W * 0.75), int(H * 0.30), int(H * 0.30), (120, 200, 185), 90)
     glow(base, int(W * 0.18), int(H * 0.5), int(H * 0.5), (20, 60, 70), 90)
     cut, pos = person('7596', H * 1.22, W * 0.75, H * 0.03)
-    paste_person(base, cut, pos, rim=(255, 255, 255), rim_px=5)
+    paste_person(base, cut, pos, rim_px=0)
 
     x0 = 70 * S
     lab = font(F_ARCH, 40)
@@ -135,7 +136,7 @@ def option_b():
     base.paste(Image.new('RGB', (W, H), (255, 255, 255)), (0, 0), gm)
 
     cut, pos = person('7597', H * 1.0, W * 0.735, H * 0.06)
-    paste_person(base, cut, pos, rim=(255, 255, 255), rim_px=6)
+    paste_person(base, cut, pos, rim_px=0)
 
     x0 = 66 * S
     f1 = font(F_ANTON, 112)
@@ -150,9 +151,31 @@ def option_b():
     return base
 
 
+def option_c():
+    """Premium minimal: cream, black type, one green data bar. Hook: tenants pay 67% of the mortgage
+    ($2,570 bottom unit + $900 spare room = $3,470 of $5,190)."""
+    base = gradient((244, 240, 230), (232, 226, 212))
+    glow(base, int(W * 0.76), int(H * 0.38), int(H * 0.6), (255, 252, 244), 220)
+    cut, pos = person('7609', H * 1.12, W * 0.765, H * 0.05)
+    paste_person(base, cut, pos, rim_px=0)
+
+    ink = (18, 18, 18)
+    green = (22, 163, 74)
+    x0 = 72 * S
+    text(base, (x0, 92 * S), 'MY TENANTS PAY', font(F_ANTON, 84), ink, shadow=0)
+    text(base, (x0 - 8 * S, 168 * S), '67%', font(F_ANTON, 300), green, shadow=0)
+    text(base, (x0, 520 * S), 'OF MY MORTGAGE', font(F_ANTON, 84), ink, shadow=0)
+    # data bar: 67% filled
+    d = ImageDraw.Draw(base)
+    bx0, by0, bx1, by1 = x0, 636 * S, x0 + 560 * S, 664 * S
+    d.rounded_rectangle((bx0, by0, bx1, by1), 14 * S, fill=(205, 198, 182))
+    d.rounded_rectangle((bx0, by0, bx0 + int((bx1 - bx0) * 0.67), by1), 14 * S, fill=green)
+    return base
+
+
 if __name__ == '__main__':
     which = sys.argv[1] if len(sys.argv) > 1 else 'A'
-    img = option_a() if which == 'A' else option_b()
+    img = {'A': option_a, 'B': option_b, 'C': option_c}[which]()
     out = img.resize((1280, 720), Image.LANCZOS)
     out.save(f'out/thumb_{which}.png')
     out.save(f'out/thumb_{which}.jpg', quality=95)
