@@ -160,8 +160,8 @@ def vgrad(size, stops):
 TONES = {
     'gold': dict(glow=(255, 208, 0), stops=[(0, (255, 240, 120)), (0.42, (255, 210, 0)), (0.58, (255, 196, 0)), (1, (226, 150, 0))],
                  hi=(255, 252, 220), lo=(150, 92, 0), lip=(255, 236, 130), lip_dy=2.5, ink=INK),
-    'green': dict(glow=(40, 220, 110), stops=[(0, (112, 240, 150)), (0.42, (30, 200, 96)), (0.58, (20, 180, 84)), (1, (6, 120, 54))],
-                  hi=(215, 255, 228), lo=(2, 70, 30), lip=(3, 84, 38), lip_dy=3.5, ink=WHITE),
+    'green': dict(glow=(20, 150, 70), stops=[(0, (64, 190, 108)), (0.42, (18, 152, 70)), (0.58, (12, 136, 60)), (1, (4, 92, 40))],
+                  hi=(170, 232, 192), lo=(2, 56, 24), lip=(3, 84, 38), lip_dy=3.5, ink=WHITE),
 }
 
 
@@ -174,7 +174,7 @@ def boxed(base, x, y, s, f, box=GOLD, fill=None, padx=30, pady=24, radius=16, to
     bx = (x, y, x + bw, y + bh)
     # ambient yellow glow
     m = Image.new('L', (W, H), 0)
-    ImageDraw.Draw(m).rounded_rectangle((bx[0] - 6 * S, bx[1] - 6 * S, bx[2] + 6 * S, bx[3] + 6 * S), r, fill=120)
+    ImageDraw.Draw(m).rounded_rectangle((bx[0] - 6 * S, bx[1] - 6 * S, bx[2] + 6 * S, bx[3] + 6 * S), r, fill=120 if tone == 'gold' else 80)
     base.paste(Image.new('RGB', (W, H), T['glow']), (0, 0), m.filter(ImageFilter.GaussianBlur(34 * S)))
     # soft far shadow + tight contact shadow
     for off, blur, al in ((22, 26, 150), (6, 5, 170)):
@@ -187,7 +187,7 @@ def boxed(base, x, y, s, f, box=GOLD, fill=None, padx=30, pady=24, radius=16, to
     # glass highlight: upper half, curved lower edge, fading down
     gl = Image.new('L', (bw, bh), 0)
     ImageDraw.Draw(gl).ellipse((-bw * 0.25, -bh * 1.05, bw * 1.25, bh * 0.50), fill=255)
-    fade = Image.linear_gradient('L').resize((bw, bh)).point(lambda v: max(0, 135 - int(v * 1.1)))
+    fade = Image.linear_gradient('L').resize((bw, bh)).point(lambda v: max(0, (135 if tone == 'gold' else 80) - int(v * 1.1)))
     plate.paste(Image.new('RGB', (bw, bh), (255, 255, 255)), (0, 0), ImageChops.multiply(gl, fade))
     # bevel: bright top edge, darker bottom edge
     e = Image.new('L', (bw, bh), 0)
@@ -217,10 +217,10 @@ def chrome(base, label):
     pw = pad + dot + gap + w1 + gap + 2 * S + gap + w2 + pad
     box = (x0, y0, x0 + pw, y0 + ph)
     m = Image.new('L', (W, H), 0)
-    ImageDraw.Draw(m).rounded_rectangle((box[0], box[1] + 8 * S, box[2], box[3] + 8 * S), ph // 2, fill=170)
+    ImageDraw.Draw(m).rounded_rectangle((box[0], box[1] + 8 * S, box[2], box[3] + 8 * S), 10 * S, fill=170)
     base.paste(Image.new('RGB', (W, H), (0, 0, 0)), (0, 0), m.filter(ImageFilter.GaussianBlur(12 * S)))
     d = ImageDraw.Draw(base)
-    d.rounded_rectangle(box, ph // 2, fill=(22, 16, 2), outline=GOLD, width=int(2.5 * S))
+    d.rounded_rectangle(box, 10 * S, fill=(22, 16, 2), outline=GOLD, width=int(2.5 * S))
     cy = y0 + ph // 2
     x = x0 + pad
     d.ellipse((x, cy - dot // 2, x + dot, cy + dot // 2), fill=GOLD)
@@ -263,7 +263,7 @@ def g1():
     nw = measure('$5,190', f1)[0]
     # grey out the dead price, then slash it
     d = ImageDraw.Draw(base)
-    draw_text(d, b[0] - measure('$5,190 Mortgage', f1)[2][0], b[1] - measure('$5,190 Mortgage', f1)[2][1], '$5,190', f1, (214, 208, 190))
+    draw_text(d, b[0] - measure('$5,190 Mortgage', f1)[2][0], b[1] - measure('$5,190 Mortgage', f1)[2][1], '$5,190', f1, (255, 255, 255))
     ym = (b[1] + b[3]) // 2 + 2 * S
     p0, p1 = (b[0] - 16 * S, ym + 13 * S), (b[0] + nw + 16 * S, ym - 13 * S)
 
