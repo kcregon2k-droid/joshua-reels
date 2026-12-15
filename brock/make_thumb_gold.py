@@ -285,16 +285,38 @@ def g1():
     return base
 
 
+def house_layer(base, x, width, bottom):
+    """Cut-out duplex (Wikimedia Commons, CC0), warm-graded, standing on the bottom edge behind the subject."""
+    cut = Image.open('assets/duplex_cut.png').convert('RGBA')
+    # hide the street numbers of the real house
+    for cx, cy in ((362, 662), (942, 642)):
+        box = (cx - 50, cy - 22, cx + 50, cy + 22)
+        cut.paste(cut.crop(box).filter(ImageFilter.GaussianBlur(14)), box)
+    cut = cut.crop(cut.getchannel('A').getbbox())
+    cut = cut.resize((int(width), int(cut.height * width / cut.width)), Image.LANCZOS)
+    a = cut.getchannel('A')
+    rgb = ImageEnhance.Contrast(cut.convert('RGB')).enhance(1.15)
+    rgb = ImageChops.multiply(rgb, Image.new('RGB', rgb.size, (255, 236, 188)))      # warm, sits in the yellow scene
+    rgb = rgb.filter(ImageFilter.UnsharpMask(radius=1.2 * S, percent=70, threshold=3))
+    # darken toward the ground so it melts into the frame
+    fade = Image.linear_gradient('L').resize(rgb.size).point(lambda v: max(0, int((v - 165) * 1.2)))
+    rgb.paste(Image.new('RGB', rgb.size, BG_DEEP), (0, 0), fade)
+    pos = (int(x), int(bottom - cut.height))
+    glow = Image.new('L', (W, H), 0)
+    glow.paste(a, pos)
+    base.paste(Image.new('RGB', (W, H), (255, 214, 60)), (0, 0),
+               glow.filter(ImageFilter.GaussianBlur(46 * S)).point(lambda v: int(v * 0.45)))
+    base.paste(rgb, pos, a)
+
+
 def g2():
-    import os
     base = background()
-    cut = '7609_full' if os.path.exists('cutouts/7609_full.png') else '7609'
-    person(base, cut, H * 1.50, W * 0.765, H * 0.02)
     chrome(base, 'HOUSE HACKING  ·  SOLO EPISODE')
-    layout(base, [
-        ('txt', 'Bought a Duplex', head(88), {}),
-        ('box', 'At 21', head(210, big=True), dict(padx=38, pady=28, tone='red')),
-    ], gap=30)
+    house_layer(base, x=W * 0.05, width=W * 0.47, bottom=H * 1.045)
+    person(base, '7597', H * 1.52, W * 0.775, H * 0.02)
+    x0 = 66 * S
+    t = txt(base, x0, 122 * S, 'Bought a Duplex', head(82), {} or WHITE)
+    boxed(base, x0, t[3] + 22 * S, 'At 21', head(132, big=True), padx=30, pady=20, tone='red')
     return base
 
 
