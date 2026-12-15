@@ -1,0 +1,205 @@
+"""Brock ep.1 (house hacking) - premium dark-gold podcast thumbnails (G1-G3).
+Fonts: Bricolage Grotesque (headline, display optical size), Archivo Expanded (label).
+Expressive mid-motion photos: 7596 shock, 7600 lean-in, 7603 raised brows.
+usage: python3 make_thumb_gold.py [G1|G2|G3]
+"""
+import sys
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance, ImageChops
+
+S = 2
+W, H = 1280 * S, 720 * S
+F_BRIC = 'fonts/Bricolage.ttf'
+F_ARCH = 'fonts/Archivo.ttf'
+WHITE = (255, 255, 255)
+INK = (16, 12, 4)
+GOLD = (242, 183, 5)        # highlight box
+GOLD_TXT = (255, 206, 64)   # gold type on dark
+BG_DEEP = (14, 10, 2)
+BG_MID = (96, 70, 8)
+BG_HI = (196, 146, 18)
+
+
+def bric(px, wght=800, wdth=100):
+    f = ImageFont.truetype(F_BRIC, int(px * S))
+    f.set_variation_by_axes([96, wght, wdth])
+    return f
+
+
+def arch(px, wght=650, wdth=125):
+    f = ImageFont.truetype(F_ARCH, int(px * S))
+    f.set_variation_by_axes([wght, wdth])
+    return f
+
+
+def soft(mask_draw_fn, blur):
+    m = Image.new('L', (W, H), 0)
+    mask_draw_fn(ImageDraw.Draw(m))
+    return m.filter(ImageFilter.GaussianBlur(blur))
+
+
+def background():
+    base = Image.new('RGB', (W, H), BG_DEEP)
+    # broad warm pool, right-centre (behind the head)
+    base.paste(Image.new('RGB', (W, H), BG_MID), (0, 0),
+               soft(lambda d: d.ellipse((W * 0.30, -H * 0.35, W * 1.15, H * 1.10), fill=255), 240 * S))
+    base.paste(Image.new('RGB', (W, H), BG_HI), (0, 0),
+               soft(lambda d: d.ellipse((W * 0.56, -H * 0.05, W * 0.98, H * 0.70), fill=150), 150 * S))
+    # diagonal light beam from the top-right (studio feel)
+    beam = soft(lambda d: d.polygon([(W * 0.70, -10), (W * 0.86, -10), (W * 0.52, H), (W * 0.30, H)], fill=60), 60 * S)
+    base.paste(Image.new('RGB', (W, H), (255, 214, 120)), (0, 0), beam)
+    # left side stays dark for type
+    base.paste(Image.new('RGB', (W, H), BG_DEEP), (0, 0),
+               Image.linear_gradient('L').rotate(90).resize((W, H)).point(lambda v: int(max(0, v - 120) * 1.6)))
+    # vignette
+    v = Image.radial_gradient('L').resize((int(W * 1.2), int(H * 1.9)))
+    v = v.crop((int(W * 0.1), int(H * 0.45), int(W * 1.1), int(H * 1.45))).point(lambda p: int(max(0, p - 100) * 1.4))
+    base.paste(Image.new('RGB', (W, H), (4, 3, 0)), (0, 0), v)
+    # fine film grain
+    n = Image.effect_noise((W // 2, H // 2), 20).resize((W, H)).point(lambda p: int((p - 128) * 0.45 + 128))
+    return ImageChops.overlay(base, Image.merge('RGB', (n, n, n)))
+
+
+def person(base, name, height, x_center, top):
+    cut = Image.open(f'cutouts/{name}.png').convert('RGBA')
+    cut = cut.crop(cut.getchannel('A').getbbox())
+    sc = height / cut.height
+    cut = cut.resize((int(cut.width * sc), int(cut.height * sc)), Image.LANCZOS)
+    a = cut.getchannel('A')
+    rgb = cut.convert('RGB')
+    rgb = ImageEnhance.Contrast(rgb).enhance(1.14)
+    rgb = ImageEnhance.Color(rgb).enhance(1.04)
+    rgb = ImageEnhance.Sharpness(rgb).enhance(1.35)
+    # gold grade: warm the mids, keep skin natural
+    rgb = Image.blend(rgb, ImageChops.multiply(rgb, Image.new('RGB', rgb.size, (255, 242, 215))), 0.28)
+    # darken the far-left side of the body a touch (key light from the right)
+    side = Image.linear_gradient('L').rotate(90).resize(rgb.size).point(lambda v: int(max(0, 150 - v) * 0.5))
+    rgb.paste(Image.new('RGB', rgb.size, (10, 7, 0)), (0, 0), side)
+    pos = (int(x_center - cut.width / 2), int(top))
+    sh = Image.new('L', (W, H), 0)
+    sh.paste(a, (pos[0] - 30 * S, pos[1] + 12 * S))
+    base.paste(Image.new('RGB', (W, H), (2, 1, 0)), (0, 0),
+               sh.filter(ImageFilter.GaussianBlur(44 * S)).point(lambda p: int(p * 0.8)))
+    # gold rim light on the matte edge (inside only, soft)
+    edge = ImageChops.subtract(a, a.filter(ImageFilter.MinFilter(9 * S | 1)))
+    rgb.paste(Image.new('RGB', rgb.size, (255, 200, 90)), (0, 0),
+              edge.filter(ImageFilter.GaussianBlur(3 * S)).point(lambda p: int(p * 0.5)))
+    base.paste(rgb, pos, a)
+    # bottom fade
+    f = Image.linear_gradient('L').resize((W, int(H * 0.24)))
+    fm = Image.new('L', (W, H), 0)
+    fm.paste(f, (0, H - f.height))
+    base.paste(Image.new('RGB', (W, H), BG_DEEP), (0, 0), fm.point(lambda p: int(p * 0.6)))
+
+
+def measure(s, f):
+    b = ImageDraw.Draw(Image.new('L', (8, 8))).textbbox((0, 0), s, font=f)
+    return b[2] - b[0], b[3] - b[1], b
+
+
+def txt(base, x, y, s, f, fill=WHITE, shadow=True):
+    w, h, b = measure(s, f)
+    ox, oy = x - b[0], y - b[1]
+    if shadow:
+        m = Image.new('L', (W, H), 0)
+        ImageDraw.Draw(m).text((ox + 3 * S, oy + 6 * S), s, font=f, fill=210)
+        base.paste(Image.new('RGB', (W, H), (0, 0, 0)), (0, 0), m.filter(ImageFilter.GaussianBlur(12 * S)))
+    ImageDraw.Draw(base).text((ox, oy), s, font=f, fill=fill)
+    return (x, y, x + w, y + h)
+
+
+def boxed(base, x, y, s, f, box=GOLD, fill=INK, padx=30, pady=24, radius=10):
+    w, h, b = measure(s, f)
+    bx = (x, y, x + w + 2 * padx * S, y + h + 2 * pady * S)
+    m = Image.new('L', (W, H), 0)
+    ImageDraw.Draw(m).rounded_rectangle((bx[0] + 6 * S, bx[1] + 14 * S, bx[2] + 6 * S, bx[3] + 14 * S), radius * S, fill=190)
+    base.paste(Image.new('RGB', (W, H), (0, 0, 0)), (0, 0), m.filter(ImageFilter.GaussianBlur(18 * S)))
+    # subtle vertical sheen on the gold box
+    d = ImageDraw.Draw(base)
+    d.rounded_rectangle(bx, radius * S, fill=box)
+    if box == GOLD:
+        sheen = Image.new('L', (bx[2] - bx[0], bx[3] - bx[1]), 0)
+        g = Image.linear_gradient('L').resize(sheen.size).point(lambda v: int((255 - v) * 0.22))
+        mk = Image.new('L', (W, H), 0)
+        rr = Image.new('L', sheen.size, 0)
+        ImageDraw.Draw(rr).rounded_rectangle((0, 0, sheen.width - 1, sheen.height - 1), radius * S, fill=255)
+        mk.paste(ImageChops.multiply(g, rr), (bx[0], bx[1]))
+        base.paste(Image.new('RGB', (W, H), (255, 236, 150)), (0, 0), mk)
+    d.text((x + padx * S - b[0], y + pady * S - b[1]), s, font=f, fill=fill)
+    return bx
+
+
+def chrome(base, label):
+    d = ImageDraw.Draw(base)
+    x0 = 66 * S
+    # small gold bar + expanded label
+    d.rectangle((x0, 52 * S, x0 + 6 * S, 74 * S), fill=GOLD)
+    txt(base, x0 + 20 * S, 54 * S, label, arch(19, 650, 125), fill=(240, 222, 170), shadow=False)
+    d.line([(x0, H - 66 * S), (int(W * 0.50), H - 66 * S)], fill=(150, 116, 30), width=S)
+
+
+def layout(base, items, gap=24):
+    hs = []
+    for kind, s, f, kw in items:
+        h = measure(s, f)[1] + (2 * kw.get('pady', 24) * S if kind == 'box' else 0)
+        hs.append(h)
+    total = sum(hs) + gap * S * (len(items) - 1)
+    top, bot = 100 * S, H - 80 * S
+    y = top + (bot - top - total) // 2
+    out = []
+    for (kind, s, f, kw) in items:
+        bb = (boxed if kind == 'box' else txt)(base, 66 * S, y, s, f, **kw)
+        out.append(bb)
+        y = bb[3] + gap * S
+    return out
+
+
+def g1():
+    base = background()
+    person(base, '7596', H * 1.48, W * 0.775, H * 0.0)
+    chrome(base, 'HOUSE HACKING  ·  SOLO EPISODE')
+    f1 = bric(80)
+    bbs = layout(base, [
+        ('txt', '$5,190 Mortgage', f1, {}),
+        ('txt', 'I Only Pay', f1, dict(fill=GOLD_TXT)),
+        ('box', '$1,720', bric(190, 800), dict(padx=30, pady=22)),
+    ])
+    d = ImageDraw.Draw(base)
+    b = bbs[0]
+    nw = measure('$5,190', f1)[0]
+    ym = (b[1] + b[3]) // 2 + 2 * S
+    d.line([(b[0] - 6 * S, ym + 5 * S), (b[0] + nw + 6 * S, ym - 5 * S)], fill=(235, 52, 40), width=10 * S)
+    return base
+
+
+def g2():
+    base = background()
+    person(base, '7600', H * 1.50, W * 0.775, H * 0.0)
+    chrome(base, 'HOUSE HACKING  ·  SOLO EPISODE')
+    layout(base, [
+        ('txt', 'Bought a Duplex', bric(86), {}),
+        ('box', 'At 21', bric(210, 800), dict(padx=34, pady=24)),
+        ('txt', 'Now I Live for $2K/mo', bric(52, 700), dict(fill=GOLD_TXT)),
+    ], gap=26)
+    return base
+
+
+def g3():
+    base = background()
+    person(base, '7603', H * 1.50, W * 0.775, H * 0.0)
+    chrome(base, 'HOUSE HACKING  ·  SOLO EPISODE')
+    f1 = bric(86)
+    layout(base, [
+        ('txt', 'My Tenants Pay', f1, {}),
+        ('box', '67%', bric(210, 800), dict(padx=34, pady=22)),
+        ('txt', 'Of My Mortgage', f1, {}),
+    ], gap=26)
+    return base
+
+
+if __name__ == '__main__':
+    k = sys.argv[1] if len(sys.argv) > 1 else 'G1'
+    img = {'G1': g1, 'G2': g2, 'G3': g3}[k]()
+    out = img.resize((1280, 720), Image.LANCZOS)
+    out.save(f'out/thumb_{k}.png')
+    out.save(f'out/thumb_{k}.jpg', quality=95)
+    print('saved', k)
