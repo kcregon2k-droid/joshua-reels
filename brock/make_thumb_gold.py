@@ -160,6 +160,8 @@ def vgrad(size, stops):
 TONES = {
     'gold': dict(glow=(255, 208, 0), stops=[(0, (255, 240, 120)), (0.42, (255, 210, 0)), (0.58, (255, 196, 0)), (1, (226, 150, 0))],
                  hi=(255, 252, 220), lo=(150, 92, 0), lip=(255, 236, 130), lip_dy=2.5, ink=INK),
+    'red': dict(glow=(170, 20, 16), stops=[(0, (226, 70, 60)), (0.42, (190, 24, 22)), (0.58, (170, 16, 16)), (1, (112, 6, 8))],
+                hi=(255, 190, 180), lo=(70, 2, 4), lip=(96, 4, 6), lip_dy=3.5, ink=WHITE),
     'green': dict(glow=(20, 150, 70), stops=[(0, (64, 190, 108)), (0.42, (18, 152, 70)), (0.58, (12, 136, 60)), (1, (4, 92, 40))],
                   hi=(170, 232, 192), lo=(2, 56, 24), lip=(3, 84, 38), lip_dy=3.5, ink=WHITE),
 }
@@ -257,7 +259,7 @@ def g1():
     bbs = layout(base, [
         ('txt', '$5,190 Mortgage', f1, {}),
         ('txt', 'I Only Pay', f1, dict(fill=GOLD_TXT)),
-        ('box', '$1,720', head(186, big=True), dict(padx=34, pady=26, tone='green')),
+        ('box', '$1,720', head(186, big=True), dict(padx=34, pady=26, tone='red')),
     ], gap=24)
     b = bbs[0]
     nw = measure('$5,190', f1)[0]
