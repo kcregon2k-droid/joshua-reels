@@ -207,7 +207,7 @@ def boxed(base, x, y, s, f, box=GOLD, fill=None, padx=30, pady=24, radius=16, to
     return bx
 
 
-def chrome(base, label):
+def chrome(base, label, rule=True):
     """Top tag: dark glass pill, yellow keyline, yellow dot + 'HOUSE HACKING' | 'SOLO EPISODE'."""
     left, right = [p.strip() for p in label.split('·')]
     f1, f2 = arch(27, 900, 122), arch(27, 600, 122)
@@ -232,7 +232,8 @@ def chrome(base, label):
     d.line([(x, cy - 13 * S), (x, cy + 13 * S)], fill=(150, 116, 20), width=2 * S)
     x += 2 * S + gap
     draw_text(d, x - b2[0], cy - h2 // 2 - b2[1], right, f2, GOLD_TXT, tr)
-    d.line([(66 * S, H - 66 * S), (int(W * 0.50), H - 66 * S)], fill=(214, 166, 20), width=S)
+    if rule:
+        d.line([(66 * S, H - 66 * S), (int(W * 0.50), H - 66 * S)], fill=(214, 166, 20), width=S)
 
 
 def layout(base, items, gap=24):
@@ -313,7 +314,7 @@ def house_layer(base, x, width, bottom):
 
 def g2():
     base = background()
-    chrome(base, 'HOUSE HACKING  ·  SOLO EPISODE')
+    chrome(base, 'HOUSE HACKING  ·  SOLO EPISODE', rule=False)
     house_layer(base, x=W * 0.045, width=W * 0.58, bottom=H * 1.11)
     person(base, '7597_full', H * 1.64, W * 0.78, H * 0.015)
     x0 = 66 * S
