@@ -295,25 +295,27 @@ def house_layer(base, x, width, bottom):
     cut = cut.crop(cut.getchannel('A').getbbox())
     cut = cut.resize((int(width), int(cut.height * width / cut.width)), Image.LANCZOS)
     a = cut.getchannel('A')
-    rgb = ImageEnhance.Contrast(cut.convert('RGB')).enhance(1.15)
-    rgb = ImageChops.multiply(rgb, Image.new('RGB', rgb.size, (255, 236, 188)))      # warm, sits in the yellow scene
+    rgb = ImageEnhance.Color(cut.convert('RGB')).enhance(1.75)
+    rgb = ImageEnhance.Contrast(rgb).enhance(1.22)
+    rgb = ImageEnhance.Brightness(rgb).enhance(1.10)
+    rgb = ImageChops.multiply(rgb, Image.new('RGB', rgb.size, (255, 246, 218)))      # warm, sits in the yellow scene
     rgb = rgb.filter(ImageFilter.UnsharpMask(radius=1.2 * S, percent=70, threshold=3))
     # darken toward the ground so it melts into the frame
-    fade = Image.linear_gradient('L').resize(rgb.size).point(lambda v: max(0, int((v - 165) * 1.2)))
+    fade = Image.linear_gradient('L').resize(rgb.size).point(lambda v: max(0, int((v - 190) * 1.2)))
     rgb.paste(Image.new('RGB', rgb.size, BG_DEEP), (0, 0), fade)
     pos = (int(x), int(bottom - cut.height))
     glow = Image.new('L', (W, H), 0)
     glow.paste(a, pos)
     base.paste(Image.new('RGB', (W, H), (255, 214, 60)), (0, 0),
-               glow.filter(ImageFilter.GaussianBlur(46 * S)).point(lambda v: int(v * 0.45)))
+               glow.filter(ImageFilter.GaussianBlur(46 * S)).point(lambda v: int(v * 0.6)))
     base.paste(rgb, pos, a)
 
 
 def g2():
     base = background()
     chrome(base, 'HOUSE HACKING  ·  SOLO EPISODE')
-    house_layer(base, x=W * 0.05, width=W * 0.47, bottom=H * 1.045)
-    person(base, '7597', H * 1.52, W * 0.775, H * 0.02)
+    house_layer(base, x=W * 0.045, width=W * 0.58, bottom=H * 1.11)
+    person(base, '7597', H * 1.64, W * 0.78, H * 0.015)
     x0 = 66 * S
     t = txt(base, x0, 122 * S, 'Bought a Duplex', head(82), {} or WHITE)
     boxed(base, x0, t[3] + 22 * S, 'At 21', head(132, big=True), padx=30, pady=20, tone='red')
