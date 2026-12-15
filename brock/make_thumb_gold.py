@@ -253,7 +253,7 @@ def layout(base, items, gap=24):
 
 def g1():
     base = background()
-    person(base, '7596_full', H * 1.48, W * 0.775, H * 0.0)
+    person(base, '7596_full', H * 1.70, W * 0.785, -H * 0.012)
     chrome(base, 'HOUSE HACKING  ·  SOLO EPISODE')
     f1 = head(84)
     bbs = layout(base, [
