@@ -286,14 +286,15 @@ def g1():
 
 
 def g2():
+    import os
     base = background()
-    person(base, '7600_full', H * 1.62, W * 0.77, -H * 0.01)
+    cut = '7609_full' if os.path.exists('cutouts/7609_full.png') else '7609'
+    person(base, cut, H * 1.50, W * 0.765, H * 0.02)
     chrome(base, 'HOUSE HACKING  ·  SOLO EPISODE')
     layout(base, [
-        ('txt', 'Bought a Duplex', head(84), {}),
-        ('box', 'At 21', head(190, big=True), dict(padx=36, pady=26, tone='red')),
-        ('txt', 'Now I Live for $2K/mo', head(56, wght=800), dict(fill=GOLD_TXT)),
-    ], gap=26)
+        ('txt', 'Bought a Duplex', head(88), {}),
+        ('box', 'At 21', head(210, big=True), dict(padx=38, pady=28, tone='red')),
+    ], gap=30)
     return base
 
 
