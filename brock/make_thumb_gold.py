@@ -68,7 +68,9 @@ def person(base, name, height, x_center, top):
     rgb = cut.convert('RGB')
     rgb = ImageEnhance.Contrast(rgb).enhance(1.14)
     rgb = ImageEnhance.Color(rgb).enhance(1.04)
-    rgb = ImageEnhance.Sharpness(rgb).enhance(1.35)
+    # detail pass: fine unsharp for skin/eyes/hair, then a wider low-amount one for punch
+    rgb = rgb.filter(ImageFilter.UnsharpMask(radius=1.0 * S, percent=85, threshold=6))
+    rgb = rgb.filter(ImageFilter.UnsharpMask(radius=5 * S, percent=18, threshold=3))
     # gold grade: warm the mids, keep skin natural
     rgb = Image.blend(rgb, ImageChops.multiply(rgb, Image.new('RGB', rgb.size, (255, 242, 215))), 0.28)
     # darken the far-left side of the body a touch (key light from the right)
@@ -155,7 +157,7 @@ def layout(base, items, gap=24):
 
 def g1():
     base = background()
-    person(base, '7596', H * 1.48, W * 0.775, H * 0.0)
+    person(base, '7596_full', H * 1.48, W * 0.775, H * 0.0)
     chrome(base, 'HOUSE HACKING  ·  SOLO EPISODE')
     f1 = bric(80)
     bbs = layout(base, [
@@ -198,8 +200,13 @@ def g3():
 
 if __name__ == '__main__':
     k = sys.argv[1] if len(sys.argv) > 1 else 'G1'
+    mode = sys.argv[2] if len(sys.argv) > 2 else 'hd'   # proxy = 640x360, hd = 1280x720
     img = {'G1': g1, 'G2': g2, 'G3': g3}[k]()
-    out = img.resize((1280, 720), Image.LANCZOS)
-    out.save(f'out/thumb_{k}.png')
-    out.save(f'out/thumb_{k}.jpg', quality=95)
-    print('saved', k)
+    size = (640, 360) if mode == 'proxy' else (1280, 720)
+    out = img.resize(size, Image.LANCZOS)
+    out = out.filter(ImageFilter.UnsharpMask(radius=0.7, percent=55, threshold=3))  # output sharpen after downscale
+    tag = f'{k}_360p_proxy' if mode == 'proxy' else f'{k}_HD'
+    out.save(f'out/thumb_{tag}.jpg', quality=92 if mode == 'proxy' else 97, subsampling=0)
+    if mode != 'proxy':
+        out.save(f'out/thumb_{tag}.png')
+    print('saved', tag, out.size)
