@@ -287,12 +287,12 @@ def g1():
 
 def g2():
     base = background()
-    person(base, '7600', H * 1.50, W * 0.775, H * 0.0)
+    person(base, '7600_full', H * 1.62, W * 0.77, -H * 0.01)
     chrome(base, 'HOUSE HACKING  ·  SOLO EPISODE')
     layout(base, [
-        ('txt', 'Bought a Duplex', bric(86), {}),
-        ('box', 'At 21', bric(210, 800), dict(padx=34, pady=24)),
-        ('txt', 'Now I Live for $2K/mo', bric(52, 700), dict(fill=GOLD_TXT)),
+        ('txt', 'Bought a Duplex', head(84), {}),
+        ('box', 'At 21', head(190, big=True), dict(padx=36, pady=26, tone='red')),
+        ('txt', 'Now I Live for $2K/mo', head(56, wght=800), dict(fill=GOLD_TXT)),
     ], gap=26)
     return base
 
