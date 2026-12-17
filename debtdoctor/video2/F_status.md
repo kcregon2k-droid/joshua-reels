@@ -117,3 +117,8 @@ Round 5d: user 'no need to have price reductions' at 0:02 = clear the caption in
   (DebtDoctor_F_HD.mp4, QC all PASS, 0 unexpected).
 - Covers approved: user rejected laughing ("too much emotion") and flat ("bored") -> Bill 1820.0 s (engaged half-smile),
   guest 257.25 s (closed-mouth smile, eyes to lens). DebtDoctor_F_cover_Bill_HD.png / _Guest_HD.png (1080x1920).
+- FINAL (user: "match clip A's look"): DebtDoctor_F_HD_4K_A.mp4 = engine HD + A's debtdoctor/finish_4k.sh (nlmeans, CAS 0.7,
+  wide unsharp, +3 % contrast, +4 % sat, grain, crf 14). 156 MB. QC: 1087 = 969 + 118, A/V 1 ms, sync -3..+8 ms (100%),
+  coverage 99 %, 0 unexpected, 0 flash, -14.2 LUFS / TP -2.4, clearance PASS (cap 76, pill 98, logo 25).
+- Drive: Edited / "Ep 2 · Clip F · Price It Right Day One" (1dt_CGAnmiTbp449e5oxSazj9_stvXXnu): Cover_Bill.jpg, Cover_Guest.jpg.
+  HD video is over the connector's upload cap: the user drags it in.
