@@ -13,3 +13,11 @@
   copper pipes (steal the pipe, the copper; 720p source, only literal option).
 - QC: sync after pauses median +10 ms (range +1..+20, 100%); 15 hard changes all intended, 0 flash frames; -14.2 LUFS, TP -2.3 dBTP;
   A/V 32 ms; face clearance min 28 px, 0 overlaps. Length 50.2 s incl. end card.
+
+## Round 3 (merged director engine 2466f82: reference intro/transitions, ExtraBold, auto full framing, reference-standard QC)
+- Conflicts resolved toward the director engine (onset, framing, QC); kept word_times, segment-start word snap, end declick,
+  lone-word merge, and full_cap_top/cut_cap_top hooks (defaults 1318, unused by A now).
+- Lean-in at 13.5-15.3 s covered by m4533 (woman working a calculator, "time in terms of a cost consideration in these deals",
+  306.083-310.1, ss 8, cx 0.6). Return to split at 339.04 forced `hard` so ghost (40.7 s) and prism don't fire 1.2 s apart.
+- QC (proxy): sync after pauses median +0 ms, range -28..+11 (n=9, 100%); 0 unexpected changes, 0 flash; -14.2 LUFS, TP -2.3;
+  A/V 32 ms; face clearance (reference standard) PASS: caption >= 44 px, pill 112, logo 66; no build warnings.
