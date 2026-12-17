@@ -708,7 +708,9 @@ gains = ''
 for a, b, db in C.get('gain_spans', []):          # lift the quieter mic (source times -> output times)
     oa, ob = src_t_to_out_t(a), src_t_to_out_t(b)
     gains += f"volume={db}dB:enable='between(t,{oa:.3f},{ob:.3f})',"
-pre = f'{chain}{gains}highpass=f=70,acompressor=threshold=-24dB:ratio=2.5:attack=8:release=180:makeup=1'
+pre = f'{chain}apad=pad_dur=0.25,{gains}highpass=f=70,acompressor=threshold=-24dB:ratio=2.5:attack=8:release=180:makeup=1'
+# [A] the voice is padded 0.25 s before loudnorm (it drops its final partial 100 ms block, which clipped the last word)
+# and trimmed back to the exact picture length after the limiters
 # pass 1: measure
 m = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', SRC, '-filter_complex',
                     ';'.join(fc + [pre + ',loudnorm=I=-14:TP=-2:LRA=11:print_format=json[m]']), '-map', '[m]', '-f', 'null', '-'],
@@ -716,7 +718,7 @@ m = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', SRC, '-filter_co
 LN = json.loads(m[m.rindex('{'):m.rindex('}') + 1])
 ln2 = (f"loudnorm=I=-14:TP=-2:LRA=11:linear=true:measured_I={LN['input_i']}:measured_TP={LN['input_tp']}:"
        f"measured_LRA={LN['input_lra']}:measured_thresh={LN['input_thresh']}:offset={LN['target_offset']}")
-fc2 = fc + [f'{pre},{ln2},aresample=192000,alimiter=limit=0.75:attack=2:release=60:level=disabled,aresample=48000,alimiter=limit=0.75:attack=1:release=40:level=disabled,afade=t=out:st={N_MAIN / FPS - C.get("end_fade", 0.01):.4f}:d={C.get("end_fade", 0.01)}[main]']
+fc2 = fc + [f'{pre},{ln2},aresample=192000,alimiter=limit=0.75:attack=2:release=60:level=disabled,aresample=48000,alimiter=limit=0.75:attack=1:release=40:level=disabled,atrim=0:{N_MAIN / FPS:.4f},afade=t=out:st={N_MAIN / FPS - C.get("end_fade", 0.01):.4f}:d={C.get("end_fade", 0.01)}[main]']
 E = C['endcard']
 fc2.append(f'[1:a]atrim={E["from"]}:{E["to"]},asetpts=PTS-STARTPTS,aresample=48000,volume={A.get("endcard_gain_db", 0)}dB[ec]')
 ins = ['-i', SRC, '-i', P(E['src'])]
@@ -756,7 +758,7 @@ if args.qc:                                     # [A] voice-only stem: with musi
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', SRC, '-i', P(E['src']), '-filter_complex', ';'.join(stem),
                     '-map', '[vstem]', '-ac', '1', '-ar', '16000', args.qc.replace('.json', '.voice.wav')], check=True)
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmpv, '-i', tmpa, '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
-                '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', args.out], check=True)
+                '-c:a', 'aac', '-b:a', '192k', '-t', f'{(N_MAIN + len(ec)) / FPS:.4f}', '-movflags', '+faststart', args.out], check=True)   # [A] exact length; -shortest dropped trailing video frames
 os.remove(tmpv); os.remove(tmpa)
 
 if args.qc:

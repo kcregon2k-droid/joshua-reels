@@ -5,7 +5,7 @@
   :root { --gold: #FBBC47; --gold2: #F6A928; --red: #E0393E; --ink: #0B0D12; }
   html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; }
   .stage { position: absolute; inset: 0; overflow: hidden; }
-  .bg { position: absolute; inset: -40px; background: url('BG_URL') center/cover; transform-origin: 50% 45%; }
+  .bg { position: absolute; inset: 0; background: linear-gradient(180deg, #0E1118 0%, #0A0C11 55%, #07080B 100%); }  /* client: solid dark card, no footage behind */
   .shade { position: absolute; inset: 0;
     background: linear-gradient(180deg, rgba(7,9,13,.70) 0%, rgba(7,9,13,.50) 28%, rgba(7,9,13,.62) 55%, rgba(7,9,13,.92) 100%); }
   .warm { position: absolute; inset: 0; background: radial-gradient(120% 70% at 20% 35%, rgba(251,188,71,.13), rgba(0,0,0,0) 60%); mix-blend-mode: screen; }
@@ -65,7 +65,7 @@ const anims = [];
 const A = (el, kf, o) => { const a = el.animate(kf, Object.assign({fill: 'both'}, o)); a.pause(); anims.push(a); };
 const $ = id => document.getElementById(id);
 // background: slow push-in, blur and darken in (picks up from the last frame of the conversation)
-A($('bg'), [{transform: 'scale(1.00)', filter: 'blur(0px) brightness(1)'}, {transform: 'scale(1.035)', filter: 'blur(16px) brightness(.85)', offset: .14}, {transform: 'scale(1.08)', filter: 'blur(18px) brightness(.8)'}], {duration: 4900, easing: 'linear'});
+A($('bg'), [{opacity: 0}, {opacity: 1}], {duration: 200, easing: 'ease-out'});
 A(document.querySelector('.shade'), [{opacity: 0}, {opacity: 1}], {duration: 450, easing: E});
 A(document.querySelector('.warm'), [{opacity: 0}, {opacity: 1}], {duration: 900, delay: 200, easing: E});
 // logo lands, kicker
