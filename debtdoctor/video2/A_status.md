@@ -51,3 +51,9 @@
   plain cuts silent (as in the reference). CTA: new card `debtdoctor/cta/` (real last frame, Bill portrait, Anton headline,
   ECG line, gold button), soft thumps/ticks.
 - QC: A/V 13 ms; -14.2 LUFS, TP -2.3; 0 unexpected changes, 0 flash; reference face clearance PASS (cap 69, pill 28, logo 16).
+
+## Round 7 (merged director engine fcca62e; client overrides as defaults)
+- Engine: took the director's build_reel/text/fx; re-added (marked [A]) refine_mid, trans_style "mixed", music bed + SFX,
+  end_fade, voice stem. A.json: trans_style mixed, cap_pull 0.15; every join start moved to <= 1 frame before the voice.
+- QC: A/V 6 ms; sync after pauses -2..+8 ms (100%); audit 93% <= 60 ms, 96% <= 90 ms; coverage 100%; 0 unexpected, 0 flash;
+  -14.1 LUFS / TP -2.3; reference face clearance PASS (cap 72, pill 27, logo 14). Length 45.96 s incl. 4.92 s CTA.
