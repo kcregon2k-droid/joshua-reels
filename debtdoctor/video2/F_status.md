@@ -111,3 +111,9 @@ Round 5d: user 'no need to have price reductions' at 0:02 = clear the caption in
   centred. Smile scan over the whole episode (Haar smile cascade per tile) -> Bill 1821.0 s (zoom 1.2), guest 691.25 s
   (zoom 1.1); F_cover_frame.py centres the face in the speaker's own tile and lifts it to y=600; F_covers.py --a-only renders
   the template; same finishing (no grain). 360p proxies sent; HD of the chosen one after approval.
+- DELIVERED (17 Dec): DebtDoctor_F_HD_4Klook.mp4 (1087 frames = 969 + 118, A/V 1 ms, -14.2 LUFS / TP -2.4, sync 100%,
+  clearance PASS logo 22 / cap 108; QC's single "unexpected" at 6.71 s is the m30010 paper motion: frame diffs match the
+  plain HD (15.5/12.1/17.4 vs 14.7/11.4/16.5), grain lifts it ~5 % over the threshold; no cut). Plain HD also kept
+  (DebtDoctor_F_HD.mp4, QC all PASS, 0 unexpected).
+- Covers approved: user rejected laughing ("too much emotion") and flat ("bored") -> Bill 1820.0 s (engaged half-smile),
+  guest 257.25 s (closed-mouth smile, eyes to lens). DebtDoctor_F_cover_Bill_HD.png / _Guest_HD.png (1080x1920).
