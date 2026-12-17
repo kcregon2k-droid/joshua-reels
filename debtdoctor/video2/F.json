@@ -97,7 +97,11 @@
    "mode": "cut",
    "clip": "work/debtdoctor/stock/m4605.mp4",
    "ss": 0.3,
-   "cx": 0.47
+   "cx": 0.47,
+   "zoom": [
+    1.0,
+    1.06
+   ]
   },
   {
    "from": 1147.2083,
@@ -111,7 +115,11 @@
    "from": 1150.083,
    "to": 1151.333,
    "mode": "full",
-   "who": "host"
+   "who": "host",
+   "zoom": [
+    1.0,
+    1.06
+   ]
   },
   {
    "from": 1152.125,
@@ -125,7 +133,11 @@
    "from": 1156.333,
    "to": 1157.25,
    "mode": "full",
-   "who": "host"
+   "who": "host",
+   "zoom": [
+    1.05,
+    1.0
+   ]
   },
   {
    "from": 1157.25,
@@ -133,13 +145,21 @@
    "mode": "cut",
    "clip": "work/debtdoctor/stock/m42649.mp4",
    "ss": 3.0,
-   "cx": 0.5
+   "cx": 0.5,
+   "zoom": [
+    1.06,
+    1.0
+   ]
   },
   {
    "from": 1160.25,
    "to": 1162.083,
    "mode": "full",
-   "who": "host"
+   "who": "host",
+   "zoom": [
+    1.0,
+    1.06
+   ]
   },
   {
    "from": 1167.625,
@@ -155,7 +175,11 @@
    "mode": "cut",
    "clip": "work/debtdoctor/stock/m4170.mp4",
    "ss": 1.0,
-   "cx": 0.5
+   "cx": 0.5,
+   "zoom": [
+    1.0,
+    1.08
+   ]
   },
   {
    "from": 1176.6,
@@ -171,7 +195,11 @@
    "mode": "cut",
    "clip": "work/debtdoctor/stock/m2065.mp4",
    "ss": 2.0,
-   "cx": 0.5
+   "cx": 0.5,
+   "zoom": [
+    1.0,
+    1.05
+   ]
   },
   {
    "from": 1181.9167,
@@ -188,7 +216,7 @@
   "blur": 0.4
  },
  "endcard": {
-  "src": "work/debtdoctor/cta/F_cta_silent.mov",
+  "src": "work/debtdoctor/cta/F_cta_glass.mov",
   "from": 0.0,
   "to": 4.9167
  },
@@ -228,7 +256,30 @@
  ],
  "trans_style": "mixed",
  "end_fade": 0.04,
- "sfx": {},
+ "sfx": {
+  "events": [
+   [
+    9.737,
+    "work/debtdoctor/sfx/cam_whoosh.wav",
+    -10
+   ],
+   [
+    21.195,
+    "work/debtdoctor/sfx/cam_whoosh.wav",
+    -10
+   ],
+   [
+    30.612000000000002,
+    "work/debtdoctor/sfx/cam_whoosh.wav",
+    -10
+   ],
+   [
+    35.57,
+    "work/debtdoctor/sfx/cam_whoosh.wav",
+    -10
+   ]
+  ]
+ },
  "cap_pull": 0.15,
  "cap_top": {
   "split": 771

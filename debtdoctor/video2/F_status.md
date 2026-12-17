@@ -60,3 +60,17 @@ Round 3 (user review of the proxy):
 - m4605 ss 0.3 (hand pose read as a face beside the caption at ss 0.5 after the caption lift).
 QC: 0 warnings; sync -3..+8 ms (100%); coverage 100%; no caption < 0.2 s; 0 unexpected; 0 flash; -14.1 LUFS / TP -2.1;
 A/V 5 ms; reference clearance PASS (cap 136, pill 93, logo 22). Licence pages for m4170 / m2065 pending (Mixkit 429).
+
+Round 4 (user: premium liquid-glass CTA; small zooms on full shots and some B-roll; soft camera SFX on some transitions):
+- CTA: debtdoctor/video2/F_cta_glass.html + F_cta_glass.py (new files; shared debtdoctor/cta untouched): navy light-mesh with
+  drifting gold/blue/red orbs, frosted glass panel (backdrop blur, gradient rim, refraction highlight, specular sweep), glass
+  chips (kicker, host, platforms), translucent gold glass button; silent; -> work/debtdoctor/cta/F_cta_glass.mov.
+- Zooms: per-section "zoom": [z0, z1] (smoothstep). ENGINE PATCH PROPOSED in debtdoctor/video2/F_zoom.patch (not applied to the
+  repo engine; the proxy was rendered on a064213 + that patch from a scratch copy). Full shots scale about the tracked face
+  (QC sees the real crop), B-roll about the centre. Used: m4605 1.00->1.06, "And I was right" 1.00->1.06, "Because we"
+  1.05->1.00, m42649 1.06->1.00, "out to prove?" 1.00->1.06, m4170 1.00->1.08, m2065 1.00->1.05; hook B-roll static.
+  Measured on the render: 1.063 / 1.056 / 1.02 (ECC).
+- Camera SFX: "Whoosh Light Short" (user's SFX kit) trimmed 0.9 s, HP 120 / LP 7k, faded -> debtdoctor/assets/sfx/cam_whoosh.wav,
+  as sfx events (-10 dB, 0.18 s before the cut) on 4 B-roll entries: 9.92, 21.38, 30.79, 35.75 s. None at 0:15-0:20 / CTA.
+QC: 0 warnings; sync -3..+8 ms (100%); coverage 100%; 0 unexpected; 0 flash; -14.1 LUFS / TP -2.2; A/V 5 ms;
+reference clearance PASS (cap 136, pill 93, logo 16 at the tightest push-in).

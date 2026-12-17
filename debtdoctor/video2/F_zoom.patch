@@ -1,0 +1,43 @@
+--- /home/user/joshua-reels/debtdoctor/build_reel.py	2026-12-17 14:13:53.288622013 +0000
++++ build_reel.py	2026-12-17 15:12:03.103008321 +0000
+@@ -564,6 +564,22 @@
+ reader = SrcReader(out_src[0])
+ breaders = {}
+ 
++# ---------------- [F] slow zooms ----------------
++# Per-section "zoom": [z_start, z_end] (1.0 = the section's normal framing; 1.05 = 5 % tighter), smoothstep-eased over the
++# section. Full shots scale about the tracked face (the face keeps its place, QC sees the real crop); B-roll about the
++# frame centre. Sub-pixel (affine), so slow moves never step.
++from collections import Counter
++SEC_LEN = Counter(out_sec)
++def zoom_at(sec, i):
++    z = layout[sec].get('zoom')
++    if not z: return 1.0
++    k = (i - round(sec_out_start[sec] * FPS)) / max(SEC_LEN[sec] - 1, 1)
++    k = min(max(k, 0.0), 1.0); k = k * k * (3 - 2 * k)
++    return z[0] + (z[1] - z[0]) * k
++def zoom_rect(rect, z, ax, ay):
++    x0, y0, w, h = rect
++    return (ax - (ax - x0) / z, ay - (ay - y0) / z, w / z, h / z)
++
+ # ---------------- compose ----------------
+ def compose(i):
+     sf = out_src[i]; sec = out_sec[i]; L = layout[sec]
+@@ -580,6 +596,8 @@
+             warn.add(f'{who} not visible at src {sf / FPS:.2f}')
+         f = face_for(sec, who)
+         rect = full_rect(sec, who, f)
++        zf = zoom_at(sec, i)
++        if zf != 1.0: rect = zoom_rect(rect, zf, f[0], f[1])          # [F] slow zoom about the face
+         canvas[:] = crop_resize(frame, to_frame(rect, who, view), OW, OH)
+         qc_faces.append((i, 'full', who, rect, f))
+     elif mode == 'split':
+@@ -601,6 +619,8 @@
+         qc_faces.append((i, 'split', top, rt, ft)); qc_faces.append((i, 'splitb', bot, rb, fb))
+     elif mode == 'cut':
+         canvas[:] = stocks[sec].get(i - round(sec_out_start[sec] * FPS))
++        zf = zoom_at(sec, i)
++        if zf != 1.0: canvas[:] = crop_resize(np.ascontiguousarray(canvas), zoom_rect((0, 0, OW, OH), zf, OW / 2, OH * 0.45), OW, OH)   # [F]
+     t = i / FPS
+     if i == 0 and not SOFT: canvas[:] = 0         # reference opens on one black frame with the logo strips
+     img = Image.fromarray(canvas).convert('RGBA')
