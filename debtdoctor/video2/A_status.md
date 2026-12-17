@@ -103,3 +103,10 @@ If the clip has music, re-cut the bed to main + 4.9167 s with `debtdoctor/music_
   cam_soft.wav at 10.2, 22.1, 26.5, 31.4 s. Each ~23-25 dB under the voice.
 - Music +3 dB (gain -16 -> -13): about 24 dB under the voice in speech and ~18 dB under in pauses (from the -16 measurement + 3 dB).
 - QC: 1094 frames, A/V 0 ms; sync after pauses -2..+8 ms; coverage 100%; 0 unexpected, 0 flash; -14.1 LUFS, TP -2.2; face clearance PASS.
+
+## Round 11
+- Client: drop the soft whoosh and soft camera SFX; use a REGULAR whoosh and camera click on ~30 % of transitions.
+- whoosh_regular.wav (Whoosh 2 - Fast, Airy, unfiltered, -21 dB, peak on the cut) at 4.9, 18.5, 31.4 s;
+  camera_click.wav (PREMIUM Foley Camera Shutter 2, unfiltered, -15 dB, click on the cut) at 12.4, 26.5 s. 5 of 16 transitions,
+  each ~18 dB under the voice. No SFX into the end card. whoosh_soft / whoosh_smooth / cam_soft removed.
+- QC unchanged otherwise: A/V 0 ms, sync -2..+8 ms, coverage 100%, 0 unexpected, 0 flash, -14.1 LUFS / TP -2.2, face clearance PASS.

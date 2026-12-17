@@ -304,58 +304,28 @@
  "sfx": {
   "events": [
    [
-    4.675,
-    "debtdoctor/assets/sfx/whoosh_soft.wav",
-    -24
+    4.635,
+    "debtdoctor/assets/sfx/whoosh_regular.wav",
+    -21
    ],
    [
-    6.342,
-    "debtdoctor/assets/sfx/whoosh_soft.wav",
-    -24
+    12.075,
+    "debtdoctor/assets/sfx/camera_click.wav",
+    -15
    ],
    [
-    10.107,
-    "debtdoctor/assets/sfx/cam_soft.wav",
-    -14
+    18.302,
+    "debtdoctor/assets/sfx/whoosh_regular.wav",
+    -21
    ],
    [
-    12.175,
-    "debtdoctor/assets/sfx/whoosh_soft.wav",
-    -24
+    26.2,
+    "debtdoctor/assets/sfx/camera_click.wav",
+    -15
    ],
    [
-    18.342,
-    "debtdoctor/assets/sfx/whoosh_soft.wav",
-    -24
-   ],
-   [
-    22.023,
-    "debtdoctor/assets/sfx/cam_soft.wav",
-    -14
-   ],
-   [
-    22.967,
-    "debtdoctor/assets/sfx/whoosh_soft.wav",
-    -24
-   ],
-   [
-    26.44,
-    "debtdoctor/assets/sfx/cam_soft.wav",
-    -14
-   ],
-   [
-    27.842,
-    "debtdoctor/assets/sfx/whoosh_soft.wav",
-    -24
-   ],
-   [
-    31.315,
-    "debtdoctor/assets/sfx/cam_soft.wav",
-    -14
-   ],
-   [
-    40.417,
-    "debtdoctor/assets/sfx/whoosh_smooth.wav",
+    31.135,
+    "debtdoctor/assets/sfx/whoosh_regular.wav",
     -21
    ]
   ]
