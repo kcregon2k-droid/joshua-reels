@@ -97,3 +97,4 @@ Music: user track "beauty-and-the-beats-tatami" (raw/debtdoctor/music/beauty_and
 measured ~20 dB under the speaking level in pauses, ducked further under speech.
 QC: frames 1087 = 969 + 118; A/V 1 ms; 0 warnings; sync -3..+8 ms (100%); coverage 100%; 0 unexpected; 0 flash; -14.2 LUFS /
 TP -2.3; reference clearance PASS (cap 100, pill 98, logo 16).
+Round 5b (director relaying A's round-10 client rule): whoosh gain -12 -> -20 (effective -40.6 LUFS, in line with A's whoosh_soft -40.4); click already softer (-47.5). First caption capitalised; CTA has no sweeps. QC unchanged (A/V 1 ms, TP -2.4).
