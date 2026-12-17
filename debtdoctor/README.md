@@ -19,10 +19,10 @@ overlays >= 20 px from the face on final frames, music well under the voice, -14
 Brand, fonts, palette, music taste and emoji style: TO BE DERIVED from the sample reel, then confirmed with the client.
 
 ## Workflow
-1. Study the sample (frames, caption style, pacing, music) and write the style spec in `style.md`.
+1. Study the sample: DONE, see `style.md`.
 2. 360p proxy per video, review, then HD master, then covers.
 3. One child session per video, as for Joshua.
 
 ## Open items
-- Get the video bytes into the container (connector download limit).
+- Download works via `https://drive.usercontent.google.com/download?id=<id>&export=download&confirm=t` (connector is capped at 10 MB).
 - Confirm brand spelling, fonts and colours with the client.
