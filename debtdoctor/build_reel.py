@@ -36,7 +36,7 @@ SW, SH = 1920, 1080
 # ---------------- design constants (1080x1920 units, measured from the reference) ----------------
 SEAM_Y0, SEAM_Y1 = 900, 915
 CAP_SIZE = 99; CAP_TRACK = -0.04
-CAP_TOP = {'split': 799, 'full': 1318, 'cut': 1318}
+CAP_TOP = {'split': 799, 'full': C.get('full_cap_top', 1318), 'cut': C.get('cut_cap_top', 1318)}
 REACT_TOP = 1552
 LOGO_BOX = (105, 161, 159)                        # x, y, height
 GOLD = tuple(int(C.get('guest_color', '#FBBC47')[i:i+2], 16) for i in (1, 3, 5))
@@ -178,6 +178,10 @@ for fix in C.get('word_fixes', []):           # [src_time, old, new]
     for w in words:
         if abs(w['s'] - fix[0]) < 0.08 and w['w'] == fix[1]:
             w['w'] = fix[2]
+for fix in C.get('word_times', []):           # [src_time, word, new_start]: aligner put the word on a breath/noise
+    for w in words:
+        if abs(w['s'] - fix[0]) < 0.08 and w['w'].strip('.,?!').lower() == fix[1].lower():
+            w['s'] = fix[2]; w['e'] = max(w['e'], fix[2] + 0.06)
 def speaker_at(t):
     for a, b, who in C.get('speaker_overrides', []):
         if a <= t < b: return who
@@ -194,7 +198,9 @@ def envelope():
     e = 20 * np.log10(np.sqrt((x[:n * 160].reshape(n, 160) ** 2).mean(1)) + 1e-6)
     return a0, e
 ENV0, ENV = envelope()
-def onset(t):
+for _a, _b, _db in C.get('gain_spans', []):    # judge onsets at the level the viewer hears (quiet mic is lifted)
+    ENV[max(0, int((_a - ENV0) * 100)):int((_b - ENV0) * 100)] += _db
+def onset(t, prev_e=None):
     """If the word follows a real pause (>= 120 ms below -50 dB within the 0.4 s before it), return the actual
     voice onset (first 10 ms frame above -42 dB after that pause, searched up to +0.15 s). Otherwise return t."""
     i = int((t - ENV0) * 100)
@@ -205,15 +211,25 @@ def onset(t):
         k = i
         while k < min(len(ENV), i + 40) and ENV[k] < -42: k += 1
         if k < i + 40: return ENV0 + k / 100
-    if len(quiet) < 12: return t
-    k = quiet[-1] + 1
-    # require the quiet stretch to be continuous for >= 12 frames ending at k
-    run = 0
-    for j in range(k - 1, -1, -1):
-        if seg[j] < -50: run += 1
-        else: break
-    if run < 12: return t
+    # quiet runs (>= 120 ms below -50 dB); use the one ending closest to the aligned start: a short dip right
+    # after a one-syllable word ("And", "Yes") must not be mistaken for the pause before it
+    runs, r0 = [], None
+    for j, v in enumerate(list(seg) + [0]):
+        if v < -50 and r0 is None: r0 = j
+        if v >= -50 and r0 is not None:
+            if j - r0 >= 12: runs.append(j)
+            r0 = None
+    if prev_e is not None:                 # the pause must come after the previous word, not before it
+        pe = int((prev_e - ENV0) * 100) - lo
+        runs = [e for e in runs if e >= pe]
+    if not runs: return t
+    k = min(runs, key=lambda e: abs(e - (i - lo)))
     while k < len(seg) and seg[k] < -42: k += 1
+    # a further silence (>= 40 ms) between that onset and the aligned word means the onset was a breath: keep t
+    q = 0
+    for v in seg[k:i - lo]:
+        q = q + 1 if v < -50 else 0
+        if q >= 4: return t
     return ENV0 + (lo + k) / 100
 
 def clean(w):
@@ -253,9 +269,26 @@ for c in chunks:
             continue
     merged.append(c)
 chunks = merged
+merged = []
+for k, c in enumerate(chunks):
+    nxt = chunks[k + 1] if k + 1 < len(chunks) else None
+    if merged and nxt is not None and len(c['words']) == 1 and nxt['start'] - c['start'] < 0.3:
+        p = merged[-1]
+        fits = len(p['words']) + 1 <= 3 and len(p['text']) + 1 + len(c['text']) <= 15
+        if p['who'] == c['who'] and fits and c['start'] - p['end'] < 1.0 and p['words'][-1]['w'].rstrip()[-1:] not in '.?!' and not any(p['end'] <= x <= c['start'] for x in cut_points):
+            p['words'] += c['words']; p['text'] += ' ' + c['text']; p['end'] = c['end']; p['punct'] = c['punct']
+            continue
+    merged.append(c)
+chunks = merged
 # timing in output seconds
+prev_end = {}
+allw = sorted(words, key=lambda w: w['s'])
+for k in range(1, len(allw)): prev_end[id(allw[k])] = allw[k - 1]['e']
 for c in chunks:
-    c['t0'] = src_t_to_out_t(onset(c['start'])) or src_t_to_out_t(c['start'])
+    pe = prev_end.get(id(c['words'][0]))
+    st = onset(c['start'], pe)
+    if pe is not None: st = max(st, min(c['start'], pe))
+    c['t0'] = src_t_to_out_t(st) or src_t_to_out_t(c['start'])
     c['t1w'] = src_t_to_out_t(c['end'])
     if c['t1w'] is None:   # word ends inside a trim: clamp to the end of the segment holding its start
         st = c['words'][-1]['s']
@@ -339,7 +372,7 @@ def compose(i):
         if view == 's' and who != SOLO_WHO:
             warn.add(f'{who} not visible at src {sf / FPS:.2f}')
         f = face_for(sec, who)
-        rect = crop_rect(f, cam_region(sec, who), 9 / 16, C.get('full_face_frac', 0.36), C.get('full_face_y', 0.38))
+        rect = crop_rect(f, cam_region(sec, who), 9 / 16, L.get('face_frac', C.get('full_face_frac', 0.36)), L.get('face_y', C.get('full_face_y', 0.38)))
         canvas[:] = crop_resize(frame, to_frame(rect, who, view), OW, OH)
         qc_faces.append((i, 'full', who, rect, f))
     elif mode == 'split':

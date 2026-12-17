@@ -18,17 +18,25 @@ say(f'A/V length difference: {abs(len(V) / FPS - len(A) / 16000) * 1000:.0f} ms'
 
 # ---- 1. caption sync: caption start vs voice onset in the RENDERED audio, for captions that start after a pause
 offs = []
-for c in Q['chunks']:
+for ci, c in enumerate(Q['chunks']):
     i = int(c['t0'] * 100)
     if i < 20 or i >= n10: continue
     # pause before: at least 150 ms below -50 dB immediately before the first word
     w0 = int(c['w0'] * 100)
-    lo = max(0, w0 - 30)
+    prev = max([d['w1'] for d in Q['chunks'][:ci] if d['w1'] <= c['w0'] + 1e-3] or [0])
+    lo = max(0, w0 - 40, int(prev * 100))     # the pause must lie after the previous caption's last word
     seg = env[lo:w0 + 25]
-    # voice onset = first frame > -42 dB after the last quiet stretch before w0+0.25
-    quiet = np.where(seg < -50)[0]
-    if len(quiet) < 15: continue
-    k = quiet[-1] + 1
+    # quiet runs (>= 120 ms below -50 dB); take the one ending closest to the aligned word start
+    # (not the last one: a short dip after a one-syllable word is not the pause before it)
+    runs, r0 = [], None
+    for j, v in enumerate(list(seg) + [0]):
+        if v < -50 and r0 is None: r0 = j
+        if v >= -50 and r0 is not None:
+            if j - r0 >= 12: runs.append((r0, j))
+            r0 = None
+    if not runs: continue
+    k = min(runs, key=lambda r: abs(r[1] - (w0 - lo)))[1]
+    while k < len(seg) and seg[k] < -42: k += 1
     if k >= len(seg): continue
     onset = (lo + k) / 100
     offs.append((c['t0'] - onset, c['text'], round(onset, 2)))
@@ -87,6 +95,16 @@ say(f'Last 50 ms audio level: {end_fade:.0f} dB (end card tail; no fade applied)
 # ---- 4. face clearance: Haar on rendered frames every 3rd frame vs overlay boxes
 det = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')
 boxes = {b[0]: b for b in Q['boxes']}
+SEAM0, SEAM1 = 900 * S, 915 * S
+exp = {}
+for i, m, who, r, f in Q['faces']:      # expected face centre/size in output pixels
+    x0, y0, w, h = r
+    if m == 'full': pw, ph, oy = OW, OH, 0
+    elif m == 'split': pw, ph, oy = OW, SEAM0, 0
+    else: pw, ph, oy = OW, OH - SEAM1, SEAM1
+    sc = pw / w
+    exp.setdefault(i, []).append(((f[0] - x0) * sc, oy + (f[1] - y0) * ph / h, f[2] * sc))
+ignored = 0
 worst = (1e9, None); overl = 0; checked = 0; bykind = {}
 for i in range(0, N, 3):
     g = V[i].astype(np.uint8)
@@ -96,6 +114,8 @@ for i in range(0, N, 3):
     for (x, y, w, h) in fs:
         x, y, w, h = x / 2, y / 2, w / 2, h / 2
         if w < 25 * S * 3: continue           # ignore tiny false positives
+        if i in exp and not any(abs(x + w / 2 - ex) < 0.6 * es and abs(y + h / 2 - ey) < 0.6 * es and 0.5 < w / es < 1.8 for ex, ey, es in exp[i]):
+            ignored += 1; continue            # not a tracked speaker (size and position must match the tracked speaker; e.g. the cartoon on the guest's wall poster)
         fx0, fx1 = x - 0.08 * w, x + w + 0.08 * w
         fy0, fy1 = y - 0.10 * h, y + h + 0.15 * h
         for b in boxes[i][2]:
@@ -108,7 +128,8 @@ for i in range(0, N, 3):
             if gap_design < worst[0]: worst = (gap_design, (round(i / FPS, 2), kind))
     checked += 1
 say(f'Face clearance (padded face box vs captions/pill/logo, {checked} frames checked every 3rd): '
-    f'min {worst[0]:.0f} px at 1080 scale {worst[1]}; overlap frames: {overl}')
+    f'min {worst[0]:.0f} px at 1080 scale {worst[1]}; overlap frames: {overl}; '
+    f'non-speaker detections ignored: {ignored}')
 for k, v in bykind.items():
     say(f'   {k}: {len(v)} frames under 20 px, e.g. (t, gap, facewidth, facetop) {v[:6]}')
 json.dump(rep, open(video + '.qc.txt', 'w'), indent=1)
