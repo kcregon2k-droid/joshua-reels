@@ -710,7 +710,8 @@ for a, b, db in C.get('gain_spans', []):          # lift the quieter mic (source
     gains += f"volume={db}dB:enable='between(t,{oa:.3f},{ob:.3f})',"
 pre = f'{chain}apad=pad_dur=0.25,{gains}highpass=f=70,acompressor=threshold=-24dB:ratio=2.5:attack=8:release=180:makeup=1'
 # [A] the voice is padded 0.25 s before loudnorm (it drops its final partial 100 ms block, which clipped the last word)
-# and trimmed back to the exact picture length after the limiters
+# and trimmed back to the exact picture length after the limiters (by sample count: a pts-based atrim after
+# alimiter lost ~100 ms, which pulled the end-card audio early)
 # pass 1: measure
 m = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', SRC, '-filter_complex',
                     ';'.join(fc + [pre + ',loudnorm=I=-14:TP=-2:LRA=11:print_format=json[m]']), '-map', '[m]', '-f', 'null', '-'],
@@ -718,9 +719,9 @@ m = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', SRC, '-filter_co
 LN = json.loads(m[m.rindex('{'):m.rindex('}') + 1])
 ln2 = (f"loudnorm=I=-14:TP=-2:LRA=11:linear=true:measured_I={LN['input_i']}:measured_TP={LN['input_tp']}:"
        f"measured_LRA={LN['input_lra']}:measured_thresh={LN['input_thresh']}:offset={LN['target_offset']}")
-fc2 = fc + [f'{pre},{ln2},aresample=192000,alimiter=limit=0.75:attack=2:release=60:level=disabled,aresample=48000,alimiter=limit=0.75:attack=1:release=40:level=disabled,atrim=0:{N_MAIN / FPS:.4f},afade=t=out:st={N_MAIN / FPS - C.get("end_fade", 0.01):.4f}:d={C.get("end_fade", 0.01)}[main]']
+fc2 = fc + [f'{pre},{ln2},aresample=192000,alimiter=limit=0.75:attack=2:release=60:level=disabled,aresample=48000,alimiter=limit=0.75:attack=1:release=40:level=disabled,asetpts=N/SR/TB,atrim=end_sample={round(N_MAIN / FPS * 48000)},afade=t=out:st={N_MAIN / FPS - C.get("end_fade", 0.01):.4f}:d={C.get("end_fade", 0.01)}[main]']
 E = C['endcard']
-fc2.append(f'[1:a]atrim={E["from"]}:{E["to"]},asetpts=PTS-STARTPTS,aresample=48000,volume={A.get("endcard_gain_db", 0)}dB[ec]')
+fc2.append(f'[1:a]atrim={E["from"]}:{E["to"]},asetpts=PTS-STARTPTS,aresample=48000,volume={A.get("endcard_gain_db", 0)}dB,apad,atrim=end_sample={round(len(ec) / FPS * 48000)}[ec]')
 ins = ['-i', SRC, '-i', P(E['src'])]
 MU = C.get('music')                             # [A] {src, start, gain_db, duck_threshold, duck_ratio}: bed ducked by the voice
 SFXM = C.get('sfx', {})                         # [A] {transition kind: [file, gain_db, offset_s]}, plus 'events': [[t, file, gain_db]]
