@@ -142,4 +142,6 @@ Then a Drive upload when asked. Commit code and configs; media stays out of git.
 - Slow zooms: layout `zoom: [z0, z1]` (>= 1.0, eased) on some full shots and B-roll; full shots anchor at the face top
   by default (keeps the logo clear); re-run face clearance after adding zooms.
 - Music: ducked bed, audible but never over the voice (A -13 dB, F -18 dB on its own track); each clip may have its own track.
+- Caption hold: never hold a caption across the other speaker's line in the other panel (client on F 0:02: reads as
+  clutter); clear it in the pause instead (F uses `cap_hold` 2.0). A real pause may stay empty (coverage 99% is fine).
 - Ending: the engine pads the voice before loudnorm and trims by sample count; check the last word ends whole and A/V <= 10 ms.
