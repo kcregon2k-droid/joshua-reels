@@ -75,3 +75,22 @@ If the clip has music, re-cut the bed to main + 4.9167 s with `debtdoctor/music_
 - CTA: solid charcoal card (no footage behind), no SFX (`render_cta.py --sfx off` is the default).
 - QC: 1105 frames, A/V 25 ms; sync after pauses -2..+8 ms; audit 93% <= 60 ms; coverage 100%; 0 unexpected, 0 flash;
   -14.1 LUFS / TP -2.3; ref clearance PASS (cap 72, pill 27, logo 14).
+
+## Round 8b (director engine fix 0fb53fd merged)
+- Voice and end-card audio are now trimmed by sample count (a pts-based atrim after alimiter lost ~100 ms).
+- Re-rendered proxy: A/V 1 ms (was 25), 1105 frames; voice stem runs to the last main frame (41.125 s), "is" sibilant
+  energy present to 41.10 s; sync after pauses -2..+8 ms (100%); audit 93% <= 60 ms; coverage 100%; 0 unexpected cuts,
+  0 flash; -14.1 LUFS, TP -2.3; reference face clearance PASS (cap 72, pill 27, logo 14).
+
+## Round 9 (client notes on 8b)
+- 0:17 caption restored to "And it is" (the audio says "And"; the word fix that hid it is gone, word starts re-timed).
+- 0:38 lone "And" cut from audio and caption (339.5 -> 339.9583, a stutter "the" goes with it); 0:41 stray "So" removed from "that risk is".
+- 0:36 and 0:38 switches use the soft transition; end card uses `soft_end` via the new `end_trans` key.
+- Slow eased zooms (engine [A] opt-in, layout `zoom: [start, end]`): full shots alternate 1.00<->1.06 (1.07 on "it is imperative"),
+  B-roll A out, D2 in, E in 1.08. Full shots scale about the face top, so the face grows away from the logo.
+- Soft camera shutter (debtdoctor/assets/sfx/cam_soft.wav: 35 mm SLR shutter, 250 Hz-6 kHz band, ~23 dB under the voice) on 3 zoom
+  cuts: 10.1 s, 22.0 s, 26.4 s. No SFX at 0:04 / 0:16 / 0:36 / 0:41 (client round 8).
+- CTA rebuilt as liquid glass: frosted panels over slowly drifting gold/red/indigo light, specular rims, glass host capsule,
+  gold glass button with shine, platform chips. No dip to black.
+- QC: 1094 frames (45.583 s), A/V 0 ms; sync after pauses -2..+8 ms (100%); audit 93% <= 60 ms; coverage 100%; 0 unexpected, 0 flash;
+  -14.1 LUFS, TP -2.3; reference face clearance PASS (cap 72, pill 27, logo 14); voice runs to the last main frame ("is" whole).

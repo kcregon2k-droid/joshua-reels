@@ -78,6 +78,15 @@ out_sec = [section_for(s) for s in out_src]
 sec_out_start = {}
 for i, s in enumerate(out_sec):
     sec_out_start.setdefault(s, i / FPS)
+sec_len = {s: out_sec.count(s) for s in set(out_sec)}
+
+def zoom_at(sec, i):
+    # [A] optional slow eased push per section: layout 'zoom': [scale_at_start, scale_at_end] (both >= 1); 1.0 = none
+    z = layout[sec].get('zoom')
+    if not z: return 1.0
+    u = (i - round(sec_out_start[sec] * FPS)) / max(sec_len[sec] - 1, 1)
+    u = u * u * (3 - 2 * u)                       # smoothstep: no jolt where the move starts or ends
+    return max(1.0, z[0] + (z[1] - z[0]) * u)    # never wider than the section framing (would show the next tile / black)
 
 # ---------------- transitions (reference: wash 2.6 s, ghost 15.8 s, prism 31.0 s, B-roll settle 7.3 s) ----------------
 FX = {}                                         # output frame -> (params, logo_under_effect)
@@ -564,22 +573,6 @@ class SrcReader:
 reader = SrcReader(out_src[0])
 breaders = {}
 
-# ---------------- [F] slow zooms ----------------
-# Per-section "zoom": [z_start, z_end] (1.0 = the section's normal framing; 1.05 = 5 % tighter), smoothstep-eased over the
-# section. Full shots scale about the tracked face (the face keeps its place, QC sees the real crop); B-roll about the
-# frame centre. Sub-pixel (affine), so slow moves never step.
-from collections import Counter
-SEC_LEN = Counter(out_sec)
-def zoom_at(sec, i):
-    z = layout[sec].get('zoom')
-    if not z: return 1.0
-    k = (i - round(sec_out_start[sec] * FPS)) / max(SEC_LEN[sec] - 1, 1)
-    k = min(max(k, 0.0), 1.0); k = k * k * (3 - 2 * k)
-    return max(1.0, z[0] + (z[1] - z[0]) * k)    # never wider than the section's framing (would show the next tile / black)
-def zoom_rect(rect, z, ax, ay):
-    x0, y0, w, h = rect
-    return (ax - (ax - x0) / z, ay - (ay - y0) / z, w / z, h / z)
-
 # ---------------- compose ----------------
 def compose(i):
     sf = out_src[i]; sec = out_sec[i]; L = layout[sec]
@@ -596,8 +589,11 @@ def compose(i):
             warn.add(f'{who} not visible at src {sf / FPS:.2f}')
         f = face_for(sec, who)
         rect = full_rect(sec, who, f)
-        zf = zoom_at(sec, i)
-        if zf != 1.0: rect = zoom_rect(rect, zf, f[0], f[1])          # [F] slow zoom about the face
+        z = zoom_at(sec, i)
+        if z != 1.0:                              # scale about the top-centre of the face: it holds its place and grows
+            x0, y0, w, h = rect                   # downwards, away from the logo and pill (captions sit well below)
+            ax, ay = f[0], f[1] - (0.5 * f[2] if L.get('zoom_anchor', 'face_top') == 'face_top' else 0)   # 'face': about the face centre
+            rect = (ax - (ax - x0) / z, ay - (ay - y0) / z, w / z, h / z)
         canvas[:] = crop_resize(frame, to_frame(rect, who, view), OW, OH)
         qc_faces.append((i, 'full', who, rect, f))
     elif mode == 'split':
@@ -619,8 +615,11 @@ def compose(i):
         qc_faces.append((i, 'split', top, rt, ft)); qc_faces.append((i, 'splitb', bot, rb, fb))
     elif mode == 'cut':
         canvas[:] = stocks[sec].get(i - round(sec_out_start[sec] * FPS))
-        zf = zoom_at(sec, i)
-        if zf != 1.0: canvas[:] = crop_resize(np.ascontiguousarray(canvas), zoom_rect((0, 0, OW, OH), zf, OW / 2, OH * 0.45), OW, OH)   # [F]
+        z = zoom_at(sec, i)
+        if z != 1.0:
+            cx, cy = OW * L.get('zoom_cx', 0.5), OH * L.get('zoom_cy', 0.45)
+            M = np.array([[z, 0, cx * (1 - z)], [0, z, cy * (1 - z)]], np.float32)
+            canvas[:] = cv2.warpAffine(canvas, M, (OW, OH), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
     t = i / FPS
     if i == 0 and not SOFT: canvas[:] = 0         # reference opens on one black frame with the logo strips
     img = Image.fromarray(canvas).convert('RGBA')
@@ -688,7 +687,7 @@ def endcard_frames():
 # ---------------- run ----------------
 warn = set(); qc_faces = []; qc_boxes = []
 plan_transitions(N_MAIN)
-EC_O, EC_N = fx.sequence('soft_end' if SOFT else 'endcard', FPS)
+EC_O, EC_N = fx.sequence(C.get('end_trans') or ('soft_end' if SOFT else 'endcard'), FPS)   # [A] end_trans overrides
 for j, p in enumerate(EC_O):                    # prism into the end card on the last main frames
     FX[N_MAIN - len(EC_O) + j] = (p, False)
 FX_LOG.append((round((N_MAIN) / FPS, 3), 'endcard'))
