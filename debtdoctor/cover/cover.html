@@ -1,0 +1,20 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Debt Doctor reel cover, 1080x1920. Text stays inside the 4:5 profile-grid crop (y 285-1635) and below the face.
+     Placeholders: BG_URL, ANTON_URL, L1, L2, L3 (L3 is gold), TOP (headline top, px). -->
+<style>
+  @font-face { font-family: 'Anton'; src: url('ANTON_URL') format('woff2'); }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+  .bg { position: absolute; inset: 0; background: url('BG_URL') center/cover; }
+  .fade { position: absolute; left: 0; right: 0; top: 1050px; bottom: 0;
+    background: linear-gradient(180deg, rgba(7,9,13,0) 0%, rgba(7,9,13,.55) 26%, rgba(7,9,13,.82) 55%, rgba(7,9,13,.9) 100%); }
+  .head { position: absolute; left: 0; right: 0; top: TOPpx; text-align: center; font-family: 'Anton'; text-transform: uppercase;
+    font-size: 132px; line-height: .98; letter-spacing: .5px; color: #fff; text-shadow: 0 6px 26px rgba(0,0,0,.55); }
+  .gold { background: linear-gradient(180deg, #FFE2A6 0%, #FBBC47 45%, #F29E1F 100%); -webkit-background-clip: text; background-clip: text;
+    color: transparent; text-shadow: none; filter: drop-shadow(0 6px 22px rgba(0,0,0,.5)); }
+  .rule { width: 120px; height: 6px; border-radius: 3px; background: #E0393E; margin: 26px auto 0; box-shadow: 0 0 16px rgba(224,57,62,.8); }
+</style></head>
+<body>
+  <div class="bg"></div><div class="fade"></div>
+  <div class="head"><div>L1</div><div>L2</div><div class="gold">L3</div><div class="rule"></div></div>
+</body></html>

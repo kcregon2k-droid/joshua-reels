@@ -68,7 +68,6 @@
   <div class="orb o1" id="o1"></div><div class="orb o2" id="o2"></div><div class="orb o3" id="o3"></div><div class="orb o4" id="o4"></div>
   <div class="vignette"></div>
   <div class="glass card" id="card">
-    <div class="sheen" id="sheen"></div>
     <img class="logo" id="logo" src="LOGO_URL">
     <div class="glass chip" id="kick"><i class="live"></i>The Debt Doctor <b>Podcast</b></div>
     <div class="head">
@@ -90,7 +89,7 @@
       <div class="who"><div class="n">Bill Bymel</div><div class="r">Host · New episodes every week</div></div></div>
     <div class="btn" id="btn"><div class="t">Follow for the next deal</div>
       <div class="a"><svg viewBox="0 0 24 24"><path d="M5 12h12M12 6l6 6-6 6" stroke="#FBBC47" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-      <div class="shine" id="shine"></div></div>
+</div>
     <div class="plat" id="plat"><div class="glass pchip">YouTube</div><div class="glass pchip">Apple Podcasts</div><div class="glass pchip">Spotify</div></div>
   </div>
   <canvas class="grain" id="grain" width="540" height="960"></canvas>
@@ -109,7 +108,6 @@ A($('o4'), [{transform: 'translate(0,0)', opacity: .6}, {transform: 'translate(-
 // glass card settles in: rises, scales from 0.96, defocuses into place
 A($('card'), [{opacity: 0, transform: 'translateY(60px) scale(.96)', filter: 'blur(14px)'}, {opacity: 1, transform: 'none', filter: 'blur(0)'}],
   {duration: 760, delay: 140, easing: E});
-A($('sheen'), [{left: '-60%'}, {left: '140%'}], {duration: 1300, delay: 1350, easing: 'cubic-bezier(.4,0,.2,1)'});
 // logo, chip
 A($('logo'), [{opacity: 0, transform: 'translateY(-14px) scale(.95)', filter: 'blur(8px)'}, {opacity: 1, transform: 'none', filter: 'blur(0)'}], {duration: 520, delay: 420, easing: E});
 A($('kick'), [{opacity: 0, transform: 'translateX(-24px)'}, {opacity: 1, transform: 'none'}], {duration: 560, delay: 620, easing: E});
@@ -123,10 +121,9 @@ A(path, [{strokeDashoffset: L}, {strokeDashoffset: 0}], {duration: 900, delay: 1
 const dot = $('dot'), dotKF = [];
 for (let i = 0; i <= 40; i++) { const p = path.getPointAtLength(L * i / 40); dotKF.push({transform: `translate(${p.x}px, ${p.y}px)`, opacity: i === 0 || i >= 37 ? 0 : 1}); }
 A(dot, dotKF, {duration: 900, delay: 1250, easing: 'cubic-bezier(.5,0,.3,1)'});
-// host capsule, button (small overshoot), shine sweep, platform chips
+// host capsule, button (small overshoot), platform chips (client: no light sweeps)
 A($('host'), [{opacity: 0, transform: 'translateY(28px)'}, {opacity: 1, transform: 'none'}], {duration: 560, delay: 1750, easing: E});
 A($('btn'), [{opacity: 0, transform: 'translateY(30px) scale(.94)'}, {opacity: 1, transform: 'none'}], {duration: 620, delay: 2050, easing: E2});
-A($('shine'), [{left: '-40%'}, {left: '130%'}], {duration: 900, delay: 2900, easing: 'cubic-bezier(.4,0,.2,1)'});
 A($('plat'), [{opacity: 0, transform: 'translateY(16px)'}, {opacity: 1, transform: 'none'}], {duration: 520, delay: 2350, easing: E});
 // film grain (deterministic per frame)
 const g = $('grain'), gx = g.getContext('2d');

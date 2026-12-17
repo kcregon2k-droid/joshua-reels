@@ -94,3 +94,38 @@ If the clip has music, re-cut the bed to main + 4.9167 s with `debtdoctor/music_
   gold glass button with shine, platform chips. No dip to black.
 - QC: 1094 frames (45.583 s), A/V 0 ms; sync after pauses -2..+8 ms (100%); audit 93% <= 60 ms; coverage 100%; 0 unexpected, 0 flash;
   -14.1 LUFS, TP -2.3; reference face clearance PASS (cap 72, pill 27, logo 14); voice runs to the last main frame ("is" whole).
+
+## Round 10 (client: "almost perfect")
+- First caption starts uppercase ("Three of the") via word_fixes (client: always start the first caption with a capital).
+- CTA: light sweeps removed (card sheen and button shine).
+- Transition SFX, soft and faded: whoosh_soft.wav (Whoosh Light Short, 120 Hz-7 kHz, 80 ms in / 220 ms out fades, -24 dB,
+  peak on the cut) at 4.9, 6.5, 12.4, 18.5, 23.2, 28.0 s; whoosh_smooth.wav (Smooth Woosh, -21 dB) into the end card;
+  cam_soft.wav at 10.2, 22.1, 26.5, 31.4 s. Each ~23-25 dB under the voice.
+- Music +3 dB (gain -16 -> -13): about 24 dB under the voice in speech and ~18 dB under in pauses (from the -16 measurement + 3 dB).
+- QC: 1094 frames, A/V 0 ms; sync after pauses -2..+8 ms; coverage 100%; 0 unexpected, 0 flash; -14.1 LUFS, TP -2.2; face clearance PASS.
+
+## Round 11
+- Client: drop the soft whoosh and soft camera SFX; use a REGULAR whoosh and camera click on ~30 % of transitions.
+- whoosh_regular.wav (Whoosh 2 - Fast, Airy, unfiltered, -21 dB, peak on the cut) at 4.9, 18.5, 31.4 s;
+  camera_click.wav (PREMIUM Foley Camera Shutter 2, unfiltered, -15 dB, click on the cut) at 12.4, 26.5 s. 5 of 16 transitions,
+  each ~18 dB under the voice. No SFX into the end card. whoosh_soft / whoosh_smooth / cam_soft removed.
+- QC unchanged otherwise: A/V 0 ms, sync -2..+8 ms, coverage 100%, 0 unexpected, 0 flash, -14.1 LUFS / TP -2.2, face clearance PASS.
+
+## Round 12
+- Client: camera SFX must be the click only, without the initial button press. New camera_shutter.wav = camera_click.wav from
+  0.235 s (button press at 0.08-0.20 s removed, 4 ms fade-in), offset -0.065 so the shutter lands on the cut, gain -15.
+- Pattern now matches clip F (series standard): whoosh on layout changes (4.9, 26.5, 31.4 s), camera on B-roll entries (12.4, 18.5 s).
+- QC unchanged: A/V 0 ms, sync -2..+8 ms, coverage 100%, 0 unexpected, 0 flash, -14.1 LUFS / TP -2.2, face clearance PASS.
+
+## HD master (approved 2026-12-17)
+- Engine HD render (--height 1920, crf 16) then the "4K look" finish (client request): debtdoctor/finish_4k.sh
+  (nlmeans denoise, CAS 0.7, wide low unsharp, +3 % contrast, fine temporal grain; x264 slow crf 14; audio copied).
+- deliver/debtdoctor/DebtDoctor_A_HD.mp4: 1080x1920, 24 fps, 45.583 s, 1094 frames, ~29 Mb/s, 168 MB.
+- QC on the delivered HD file: A/V 0 ms; sync after pauses -2..+8 ms (100 %); audit 93 % <= 60 ms; coverage 100 %;
+  0 unexpected changes, 0 flash; -14.1 LUFS, TP -2.2 dBTP; reference face clearance PASS (cap 78, pill 30, logo 14).
+- Covers (debtdoctor/cover/cover.html, Anton, gold last line, red rule, dark fade; frames rendered without logo/captions so
+  nothing is cut by the 4:5 grid crop y 285-1635; 4K-look finish applied):
+  option 1 = 26.67 s, "THE COST / NOBODY / BUDGETS FOR"; option 2 = 37.30 s, "TIME IS / THE REAL / COST".
+  Both closed-mouth, headline y 1200-1620 (inside the grid crop, below the chin).
+- Client chose cover picture 1 with a TWO-line headline: "THE COST NOBODY" / "BUDGETS FOR" (gold), Anton 124 px, text y 1197-1506,
+  ~75 px below the chin, inside the grid crop. deliver/debtdoctor/DebtDoctor_A_cover_HD.png (+ .jpg, + grid-crop preview).

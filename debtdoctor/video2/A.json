@@ -269,11 +269,16 @@
  "music": {
   "src": "work/debtdoctor/A_music_bed.wav",
   "start": 0,
-  "gain_db": -16,
+  "gain_db": -13,
   "duck_threshold": 0.02,
   "duck_ratio": 6
  },
  "word_fixes": [
+  [
+   291.641,
+   "three",
+   "Three"
+  ],
   [
    342.579,
    "So",
@@ -299,19 +304,29 @@
  "sfx": {
   "events": [
    [
-    10.107,
-    "debtdoctor/assets/sfx/cam_soft.wav",
-    -14
+    4.635,
+    "debtdoctor/assets/sfx/whoosh_regular.wav",
+    -21
    ],
    [
-    22.023,
-    "debtdoctor/assets/sfx/cam_soft.wav",
-    -14
+    12.31,
+    "debtdoctor/assets/sfx/camera_shutter.wav",
+    -15
    ],
    [
-    26.44,
-    "debtdoctor/assets/sfx/cam_soft.wav",
-    -14
+    18.477,
+    "debtdoctor/assets/sfx/camera_shutter.wav",
+    -15
+   ],
+   [
+    26.26,
+    "debtdoctor/assets/sfx/whoosh_regular.wav",
+    -21
+   ],
+   [
+    31.135,
+    "debtdoctor/assets/sfx/whoosh_regular.wav",
+    -21
    ]
   ]
  },
