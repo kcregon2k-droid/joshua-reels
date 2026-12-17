@@ -33,3 +33,12 @@ section_for on the frame grid (a typed 1028.667 missed frame 24688); onset snap 
 captions don't merge across sentence ends, repeats start their own caption, 3+1 orphans rebalance to 2+2, held captions clear at
 joins; per-section framing overrides, `cap_top`, `logo_box`, `cap_gap`; QC pause detection fixed the same way and `qc_min_face`.
 align.py: optional 'say' (spoken form, e.g. 220 -> "two twenty").
+
+## v3 (engine 93e3bef, director's folded engine; 17 Dec) — sent to the user
+Layout: split-b hook | full 3.3 s (wash in) | m4813 "330-ish… ARV" | split-b "there's no margin here" | m4526 "killed the deal" |
+split-b | m241 contract | split (Bill's "Wow") | m313 "we don't see eye to eye in these ARVs" | split | full "roll the dice…
+loan amount's 200" (ghost in) | m8729 sunny house + buyers "takes it to market" | split | m34431 handshake "sold it… 290" | split.
+Full shots kept only where the guest doesn't gesture across the frame (his hand sweeps trip the hard-change check).
+All clips' pages: copyrightNotice "Mixkit Stock Video Free License".
+QC: 0 warnings; sync n=22 median -3 ms, range -10..+3, 100 %; 0 unexpected, 0 flash; -14.1 LUFS / TP -2.2;
+reference clearance PASS (caption >= 64, pill 112, logo 32); A/V 41 ms.
