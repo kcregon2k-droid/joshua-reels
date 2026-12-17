@@ -131,9 +131,9 @@
    "from": 1157.25,
    "to": 1159.917,
    "mode": "cut",
-   "clip": "work/debtdoctor/stock/m42650.mp4",
-   "ss": 1.5,
-   "cx": 1.0
+   "clip": "work/debtdoctor/stock/m42649.mp4",
+   "ss": 3.0,
+   "cx": 0.5
   },
   {
    "from": 1160.25,
@@ -184,7 +184,7 @@
  ],
  "hook": {
   "text": "Price It Right Day One",
-  "until": 4.2,
+  "until": 3.85,
   "blur": 0.4
  },
  "endcard": {

@@ -30,7 +30,7 @@ uncaptioned (filler). Tokens "cap rate." and "no I think" keep captions >= 0.2 s
 
 ## B-roll (men only, 1080p; all 5 licence pages: copyrightNotice "Free")
 m30010 two men reviewing a document ("something's wrong") | m4605 two men in suits arguing ("brokers argue with me") |
-m42650 hand pointing at an income statement, right-edge crop ("listed at $100K too high") | m4832 man in suit facing a
+m42649 bearded man pointing at an income statement, cx 0.5 ss 3.0 ("listed at $100K too high"; director: m42650's slim braceleted wrist read as female) | m4832 man in suit facing a
 commercial block ("commercial stuff… our own portfolio") | m30008 handshake silhouette against bright sky ("they don't sell").
 Rejected: m4805 (smiling man on "something's wrong"), m4634 (melodramatic to-camera acting), m42650 centre crop (shows "Lorem
 ipsum"), m30016 (face under the logo at any crop), m30013 (handshake pumping reads as hard cuts), m39852/39854 (dark).
@@ -43,3 +43,5 @@ QC: 0 warnings; sync after pauses -3..+8 ms (100%); coverage 100%; no caption < 
 TP -2.2 dBTP; A/V 5 ms; reference face clearance PASS (cap >= 170? worst cap 170 px, pill 124, logo 21). 45.17 s incl. CTA.
 PENDING: music bed. The series track (two-wheels-good-endelos-main-version-41481-03-04.mp3) is not in git/Drive and pixabay.com is
 blocked here: once attached -> raw/debtdoctor/music/two_wheels_good.mp3, music_bed.py ... 45.167, add A's music block, re-render.
+
+Round 2 (director review): m42650 -> m42649 (Free); hook until 3.85 so the pill (0.4 s blur) is gone before the 4.25 s B-roll cut. QC unchanged (0 warnings, sync -3..+8 ms 100%, coverage 100%, 0 unexpected/flash, -14.2 LUFS / TP -2.2, A/V 5 ms, clearance PASS cap 170 / pill 124 / logo 21).
