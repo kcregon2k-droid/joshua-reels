@@ -1,0 +1,99 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  @font-face { font-family: 'Anton'; src: url('ANTON_URL') format('woff2'); }
+  :root { --gold: #FBBC47; --gold2: #F6A928; --red: #E0393E; --ink: #0B0D12; }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+  .stage { position: absolute; inset: 0; overflow: hidden; }
+  .bg { position: absolute; inset: -40px; background: url('BG_URL') center/cover; transform-origin: 50% 45%; }
+  .shade { position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(7,9,13,.70) 0%, rgba(7,9,13,.50) 28%, rgba(7,9,13,.62) 55%, rgba(7,9,13,.92) 100%); }
+  .warm { position: absolute; inset: 0; background: radial-gradient(120% 70% at 20% 35%, rgba(251,188,71,.13), rgba(0,0,0,0) 60%); mix-blend-mode: screen; }
+  canvas.grain { position: absolute; inset: 0; width: 1080px; height: 1920px; opacity: .09; mix-blend-mode: overlay; }
+  .logo { position: absolute; left: 90px; top: 250px; width: 270px; }
+  .kicker { position: absolute; left: 92px; top: 455px; font: 600 30px/1 'Inter Display'; letter-spacing: .22em; color: rgba(255,255,255,.78); text-transform: uppercase; }
+  .kicker b { color: var(--gold); font-weight: 700; }
+  .head { position: absolute; left: 86px; top: 510px; font-family: 'Anton'; font-size: 156px; line-height: .96; text-transform: uppercase; color: #fff; letter-spacing: .5px; }
+  .line { overflow: hidden; height: 158px; }
+  .line span { display: inline-block; will-change: transform; text-shadow: 0 6px 24px rgba(0,0,0,.45); }
+  .gold { color: var(--gold); }
+  svg.ecg { position: absolute; left: 0; top: 1150px; width: 1080px; height: 120px; overflow: visible; }
+  .host { position: absolute; left: 90px; top: 1296px; display: flex; align-items: center; gap: 30px; }
+  .avatar { width: 132px; height: 132px; border-radius: 50%; background: url('AVATAR_URL') center/cover; box-shadow: 0 0 0 5px var(--gold), 0 10px 30px rgba(0,0,0,.5); }
+  .who .n { font: 800 50px/1.05 'Inter Display'; color: #fff; letter-spacing: -.01em; }
+  .who .r { font: 500 31px/1.3 'Inter Display'; color: rgba(255,255,255,.74); margin-top: 6px; }
+  .btn { position: absolute; left: 90px; top: 1478px; width: 900px; height: 118px; border-radius: 22px; overflow: hidden;
+    background: linear-gradient(180deg, #FFD27A 0%, var(--gold) 45%, var(--gold2) 100%);
+    box-shadow: 0 18px 40px rgba(251,188,71,.28), inset 0 2px 0 rgba(255,255,255,.55);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 44px 0 48px; box-sizing: border-box; }
+  .btn .t { font: 800 44px/1 'Inter Display'; color: var(--ink); letter-spacing: -.01em; }
+  .btn .a { width: 62px; height: 62px; border-radius: 50%; background: var(--ink); display: grid; place-items: center; }
+  .btn .a svg { width: 30px; height: 30px; }
+  .btn .shine { position: absolute; top: -20%; left: -40%; width: 30%; height: 140%; transform: skewX(-20deg);
+    background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.65), rgba(255,255,255,0)); }
+  .plat { position: absolute; left: 92px; top: 1626px; font: 600 30px/1 'Inter Display'; color: rgba(255,255,255,.80); display: flex; gap: 22px; align-items: center; }
+  .plat i { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); display: inline-block; }
+</style></head>
+<body><div class="stage">
+  <div class="bg" id="bg"></div><div class="shade"></div><div class="warm"></div>
+  <canvas class="grain" id="grain" width="540" height="960"></canvas>
+  <img class="logo" id="logo" src="LOGO_URL">
+  <div class="kicker" id="kick">The Debt Doctor <b>Podcast</b></div>
+  <div class="head">
+    <div class="line"><span id="l1">Distressed</span></div>
+    <div class="line"><span id="l1b">debt?</span></div>
+    <div class="line"><span id="l2">Get the</span></div>
+    <div class="line"><span id="l3" class="gold">prescription.</span></div>
+  </div>
+  <svg class="ecg" viewBox="0 0 1080 120">
+    <defs><filter id="glow" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <path id="ecg" d="M -10 60 L 300 60 L 330 60 L 352 22 L 380 104 L 404 6 L 428 86 L 448 60 L 560 60 L 590 60 L 606 40 L 624 78 L 640 60 L 1090 60"
+      fill="none" stroke="#E0393E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+    <circle id="dot" r="9" fill="#fff" filter="url(#glow)"/>
+  </svg>
+  <div class="host" id="host"><div class="avatar"></div>
+    <div class="who"><div class="n">Bill Bymel</div><div class="r">Host · New episodes every week</div></div></div>
+  <div class="btn" id="btn"><div class="t">Follow for the next deal</div>
+    <div class="a"><svg viewBox="0 0 24 24"><path d="M5 12h12M12 6l6 6-6 6" stroke="#FBBC47" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="shine" id="shine"></div></div>
+  <div class="plat" id="plat">YouTube <i></i> Apple Podcasts <i></i> Spotify</div>
+</div>
+<script>
+const E = 'cubic-bezier(.16,.84,.24,1)', E2 = 'cubic-bezier(.34,1.32,.5,1)';
+const anims = [];
+const A = (el, kf, o) => { const a = el.animate(kf, Object.assign({fill: 'both'}, o)); a.pause(); anims.push(a); };
+const $ = id => document.getElementById(id);
+// background: slow push-in, blur and darken in (picks up from the last frame of the conversation)
+A($('bg'), [{transform: 'scale(1.00)', filter: 'blur(0px) brightness(1)'}, {transform: 'scale(1.035)', filter: 'blur(16px) brightness(.85)', offset: .14}, {transform: 'scale(1.08)', filter: 'blur(18px) brightness(.8)'}], {duration: 4900, easing: 'linear'});
+A(document.querySelector('.shade'), [{opacity: 0}, {opacity: 1}], {duration: 450, easing: E});
+A(document.querySelector('.warm'), [{opacity: 0}, {opacity: 1}], {duration: 900, delay: 200, easing: E});
+// logo lands, kicker
+A($('logo'), [{opacity: 0, transform: 'translateY(-16px) scale(.94)', filter: 'blur(8px)'}, {opacity: 1, transform: 'none', filter: 'blur(0)'}], {duration: 520, delay: 250, easing: E});
+A($('kick'), [{opacity: 0, transform: 'translateX(-24px)', letterSpacing: '.32em'}, {opacity: 1, transform: 'none', letterSpacing: '.22em'}], {duration: 600, delay: 520, easing: E});
+// headline: masked line reveals
+[['l1', 600], ['l1b', 680], ['l2', 760], ['l3', 840]].forEach(([id, d]) =>
+  A($(id), [{transform: 'translateY(105%)'}, {transform: 'translateY(0)'}], {duration: 620, delay: d, easing: E}));
+A($('l3'), [{textShadow: '0 0 0 rgba(251,188,71,0)'}, {textShadow: '0 0 38px rgba(251,188,71,.55)', offset: .5}, {textShadow: '0 6px 24px rgba(0,0,0,.45)'}], {duration: 900, delay: 1250, easing: 'ease-out'});
+// heartbeat draws across, a bright dot rides it
+const path = $('ecg'), L = path.getTotalLength();
+path.style.strokeDasharray = L;
+A(path, [{strokeDashoffset: L}, {strokeDashoffset: 0}], {duration: 900, delay: 1150, easing: 'cubic-bezier(.5,0,.3,1)'});
+const dot = $('dot'), dotKF = [];
+for (let i = 0; i <= 40; i++) { const p = path.getPointAtLength(L * i / 40); dotKF.push({transform: `translate(${p.x}px, ${p.y}px)`, opacity: i < 38 ? 1 : 0}); }
+A(dot, dotKF, {duration: 900, delay: 1150, easing: 'cubic-bezier(.5,0,.3,1)'});
+// host row, button (with a little overshoot), shine sweep, platforms
+A($('host'), [{opacity: 0, transform: 'translateY(28px)'}, {opacity: 1, transform: 'none'}], {duration: 560, delay: 1700, easing: E});
+A($('btn'), [{opacity: 0, transform: 'translateY(30px) scale(.94)'}, {opacity: 1, transform: 'none'}], {duration: 620, delay: 2050, easing: E2});
+A($('shine'), [{left: '-40%'}, {left: '130%'}], {duration: 900, delay: 2900, easing: 'cubic-bezier(.4,0,.2,1)'});
+A($('plat'), [{opacity: 0, transform: 'translateY(16px)'}, {opacity: 1, transform: 'none'}], {duration: 520, delay: 2350, easing: E});
+// film grain (deterministic per frame)
+const g = $('grain'), gx = g.getContext('2d');
+window.setT = t => {
+  anims.forEach(a => a.currentTime = t);
+  let s = Math.floor(t / 41.6667) * 9301 + 49297;
+  const im = gx.createImageData(540, 960);
+  for (let i = 0; i < im.data.length; i += 4) { s = (s * 233280 + 49297) % 2147483647; const v = (s / 2147483647) * 255; im.data[i] = im.data[i+1] = im.data[i+2] = v; im.data[i+3] = 255; }
+  gx.putImageData(im, 0, 0);
+};
+</script></body></html>

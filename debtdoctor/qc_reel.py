@@ -9,18 +9,23 @@ def say(s): rep.append(s); print(s)
 # ---- decode rendered video (gray, full proxy res) and audio
 raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', video, '-f', 'rawvideo', '-pix_fmt', 'gray', '-'], capture_output=True).stdout
 V = np.frombuffer(raw, np.uint8).reshape(-1, OH, OW).astype(np.float32)
-araw = subprocess.run(['ffmpeg', '-v', 'error', '-i', video, '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], capture_output=True).stdout
+import os
+_stem = qcf.replace('.json', '.voice.wav')       # with music/SFX in the mix, pauses aren't silent: judge sync on the voice stem
+araw = subprocess.run(['ffmpeg', '-v', 'error', '-i', _stem if os.path.exists(_stem) else video, '-ac', '1', '-ar', '16000',
+                       '-f', 's16le', '-'], capture_output=True).stdout
 A = np.frombuffer(araw, np.int16).astype(np.float32) / 32768
 n10 = len(A) // 160
 env = 20 * np.log10(np.sqrt((A[:n10 * 160].reshape(n10, 160) ** 2).mean(1)) + 1e-6)
 say(f'Frames: {len(V)} ({len(V) / FPS:.3f} s video), audio {len(A) / 16000:.3f} s; main {N} frames + end card {Q["n_end"]}')
-say(f'A/V length difference: {abs(len(V) / FPS - len(A) / 16000) * 1000:.0f} ms')
+_ad = float(subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=duration', '-of', 'csv=p=0',
+                           video], capture_output=True, text=True).stdout.strip() or 0)
+say(f'A/V length difference: {abs(len(V) / FPS - _ad) * 1000:.0f} ms (delivered file)')
 
 # ---- 1. caption sync: caption start vs voice onset in the RENDERED audio, for captions that start after a pause
 offs = []
 for ci, c in enumerate(Q['chunks']):
     i = int(c['t0'] * 100)
-    if i < 20 or i >= n10: continue
+    if i < 20 or i >= n10 or c.get('at_cut'): continue      # captions placed ON a cut are reported below
     # pause before: at least 150 ms below -50 dB immediately before the first word
     w0 = int(c['w0'] * 100)
     prev = max([d['w1'] for d in Q['chunks'][:ci] if d['w1'] <= c['w0'] + 1e-3] or [0])
@@ -47,7 +52,22 @@ if offs:
     for o in offs:
         if not (-40 <= o[0] * 1000 <= 60): say(f'   outside: "{o[1]}" {o[0] * 1000:+.0f} ms (onset {o[2]})')
 # continuous-speech captions: aligned word start vs caption start
-dd = np.array([(c['t0'] - c['w0']) * 1000 for c in Q['chunks']])
+dd = np.array([(c['t0'] - c['w0']) * 1000 for c in Q['chunks'] if not c.get('at_cut')])
+oc = [(c['w0'] - c['t0']) * 1000 for c in Q['chunks'] if c.get('at_cut')]
+if oc: say(f'Captions switched ON a cut (client rule; word follows within {max(oc):.0f} ms): {len(oc)}')
+for c in Q['chunks']:
+    if c.get('at_cut') and c['w0'] - c['t0'] > 0.3: say(f'   dead air after the cut at {c["t0"]:.2f}: "{c["text"]}" starts {(c["w0"] - c["t0"]) * 1000:.0f} ms later; trim it')
+# text coverage: main-video time with no caption on screen (client: no shot without text)
+on = np.zeros(N, bool)
+for c in Q['chunks']: on[int(round(c['t0'] * FPS)):int(round(c['t1'] * FPS))] = True
+gaps, g0 = [], None
+for f in range(N + 1):
+    if f < N and not on[f]:
+        if g0 is None: g0 = f
+    elif g0 is not None:
+        if f - g0 > 3: gaps.append((round(g0 / FPS, 2), round((f - g0) / FPS, 2)))
+        g0 = None
+say(f'Caption coverage: {on.mean() * 100:.0f}% of main frames; gaps > 3 frames: {gaps if gaps else "none"}')
 say(f'All captions vs aligned word start: median {np.median(dd):+.0f} ms, max |{np.abs(dd).max():.0f}| ms; '
     f'gaps between consecutive captions of one speaker < 1 frame: OK')
 short = [c['text'] for c in Q['chunks'] if c['t1'] - c['t0'] < 0.2]
