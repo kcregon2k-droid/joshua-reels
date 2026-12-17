@@ -57,3 +57,9 @@
   end_fade, voice stem. A.json: trans_style mixed, cap_pull 0.15; every join start moved to <= 1 frame before the voice.
 - QC: A/V 6 ms; sync after pauses -2..+8 ms (100%); audit 93% <= 60 ms, 96% <= 90 ms; coverage 100%; 0 unexpected, 0 flash;
   -14.1 LUFS / TP -2.3; reference face clearance PASS (cap 72, pill 27, logo 14). Length 45.96 s incl. 4.92 s CTA.
+
+## CTA for other clips (F)
+`python3 debtdoctor/cta/make_cta.py debtdoctor/videoN/X.json` renders the caption-free last frame, the CTA card over it
+(`work/debtdoctor/cta/X_cta.mov`, 4.92 s, quiet SFX) and sets the clip's `endcard`. Needs `work/debtdoctor/cta/avatar.png`
+(Bill, cut from the episode at 336.5 s) and `work/debtdoctor/cta/fonts/Anton.woff2` (commands in the script's docstring).
+If the clip has music, re-cut the bed to main + 4.9167 s with `debtdoctor/music_bed.py`.

@@ -269,6 +269,6 @@
  ],
  "split_top_face_y": 0.44,
  "onset_voice_db": -50,
- "trans_style": "mixed",
- "cap_pull": 0.15
+ "cap_pull": 0.15,
+ "trans_style": "mixed"
 }
