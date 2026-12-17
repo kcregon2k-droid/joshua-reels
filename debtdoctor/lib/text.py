@@ -22,7 +22,7 @@ def text_layer(text, size, weight='Bold', color=(255, 255, 255), tracking=-0.03,
         x += adv + tr
     width = x - tr
     asc, desc = f.getmetrics()
-    pad = int(size * 0.35)
+    pad = int(size * 0.45)
     W, H = int(width + 2 * pad) + 2, int(asc + desc + 2 * pad)
     layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
@@ -33,10 +33,12 @@ def text_layer(text, size, weight='Bold', color=(255, 255, 255), tracking=-0.03,
     if shadow:
         a = layer.split()[3]
         sh = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-        sh.putalpha(a.point(lambda v: int(v * 0.55)))
-        sh = sh.filter(ImageFilter.GaussianBlur(size * 0.07))
+        # fitted to the reference caption halo (darkening vs distance from the glyph, below vs above):
+        # black, alpha 0.95, Gaussian sigma 0.086 x size, offset down 0.031 x size (mean error 7/255 on skin)
+        sh.putalpha(a.point(lambda v: int(v * 0.95)))
+        sh = sh.filter(ImageFilter.GaussianBlur(size * 0.086))
         out = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-        out.alpha_composite(sh, (0, int(round(size * 0.035))))
+        out.alpha_composite(sh, (0, int(round(size * 0.031))))
         out.alpha_composite(layer)
         layer = out
     return layer, cap_top, width

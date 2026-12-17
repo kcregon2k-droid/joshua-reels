@@ -18,8 +18,8 @@ Measured with ffprobe/ffmpeg on the downloaded file (kept out of git in raw/debt
   full-frame caption cap-top 1318, baseline 1390; logo box x 105-322, y 161-320.
 
 ## Captions
-- Bold geometric sans (Montserrat/Inter-Tight-like), ~64 px on a 720 px-wide frame (about 128 px native), tight tracking,
-  soft drop shadow, 2-3 words per caption, one line, centred.
+- Inter Display ExtraBold (glyph fit IoU 0.825, ink ratio 1.0; Bold is 12 % too thin), ~98 px at 1080 wide,
+  tracking -0.04 em, soft drop shadow, 2-3 words per caption, one line, centred. Measured gold core #F7B946..#FBBC47.
 - Colour by speaker: WHITE = Bill, GOLD #FBBC47 (measured core) = guest. Font: closest installed match Inter Display Bold, tight tracking. Colour-coding the speaker is the signature.
 - Position: at the seam, at the foot of the top (active) panel, y about 44% of frame height. Over the speaker's chest, under the chin.
   When a full-frame cutaway is on screen, captions drop lower (about y 71%) in white.
@@ -29,9 +29,17 @@ Measured with ffprobe/ffmpeg on the downloaded file (kept out of git in raw/debt
 - White rounded pill (radius ~24 px native), black Inter-Display-Bold-like text, one line with the episode title.
   Native box x 164-1275, y 865-1005 (just above the caption). Leaves at ~5 s with a soft blur-out.
 
-## Transitions
-- Everything is a hard cut except: hook pill blur-out, and the jump into the end card, which is a 3-frame RGB-split
-  smear glitch (64.6-64.7 s) into the card.
+## Transitions (re-measured frame by frame, 17 Dec; earlier note "everything is a hard cut" was wrong)
+- 0.00-0.27 s intro: frame 0 black + logo glitch strips; logo resolves by 0.17 s; pill opens from a thin line with
+  horizontal motion blur; first caption fades up in one frame.
+- 2.60-2.80 split->full: WASH (outgoing lifts to a cool milky white with a 2-3 % push, incoming starts washed/soft, clears in ~5 frames).
+- 7.30 cut into B-roll: hard cut with a 2-frame 3-4 % zoom settle. 9.97 B-roll->B-roll and 12.40 B-roll->host: hard.
+- 15.80-15.90 full->split: GHOST (RGB fringe on the outgoing; incoming double exposure of a 1.2x copy + RGB split + haze).
+- 31.03-31.37 split->full: PRISM (fringe+blur+zoom, 2 frames vertical rainbow streak smear, 1 clean flicker frame,
+  1 rainbow haze frame, 3-4 frames chromatic zoom blur settling). Logo stays crisp on top; captions smear.
+- 36.8 / 51.27 / 60.4 layout switches and 26.8 / 28.77 split swaps: hard cuts.
+- 64.53-64.73 into the end card: the same PRISM, then a cool haze over the first card frame.
+- Captions never animate between chunks (measured per frame: instant swaps, constant size).
 
 ## Branding
 - Top-left logo for the whole video: gold "DEBT DOCTOR" condensed type with a red heartbeat line; about 20% frame width,
@@ -60,5 +68,6 @@ Measured with ffprobe/ffmpeg on the downloaded file (kept out of git in raw/debt
   house rule (about 27 dB under speech). Level both speakers evenly, then master to -14 LUFS.
 
 ## Still open
-- Fonts not identified exactly; pick the closest free match and confirm with the client.
+- Fonts: captions matched to Inter Display ExtraBold, pill Inter Display Bold (tracking -0.02), by glyph fitting against
+  12 free grotesks (Inter, Inter Tight, Schibsted, Instrument Sans, Figtree, Geist, Archivo, TikTok Sans, Helvetica clones).
 - Drive folder has one file, same size as the sample, so the sample may be the finished edit; ask the client for raw footage.

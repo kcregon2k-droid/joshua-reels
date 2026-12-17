@@ -1,7 +1,23 @@
-# Clip A status (handed to its child session)
-- Words aligned (`A_words.json`), config `A.json`, stock m1459 / m28886 / m31375 / m31380.
-- The first proxy render failed QC on: true peak (+2.5 dBTP from one 3 ms transient at output 34.944 s; the limiter is now
-  4x oversampled at 0.75 plus a second pass), face clearance (chin into the caption in full: now `full_face_frac` 0.33; the pill in
-  full: the first split now runs to 296.50), 4 caption starts ~-190 ms early (now snapped forward when the aligned start is in silence),
-  and a framing jump at 35.75 s (a hidden source splice at frame 7972 = 332.167 s; the cutaway now ends exactly there).
-- These fixes are in the config and build_reel.py but NOT yet rendered/verified. Next: render the 360p proxy, run QC, iterate to pass.
+# Clip A status
+360p proxy rendered and QC-passed (2026-12-17); sent for review. Next after approval: HD master (`--height 1920`), 2 covers.
+
+## Round 2 (user: "caption lacks drop shadow, cut words and repetitive words"; director: bright finance B-roll)
+- Caption shadow fitted to the reference halo: black, alpha 0.95, blur sigma 0.086 x size, offset 0.031 x size (lib/text.py).
+  Caption weight Inter Display ExtraBold 98 px, tracking -0.04; pill tracking -0.02.
+- Cut words fixed: ending "So time" removed (ends on "...that risk is." at 342.458, 10 ms declick); "property" no longer clipped
+  (join moved to the -44 dB dip at 324.583). Words starting <= 40 ms before a segment snap into it (caption "that return" kept).
+- Repeats removed: "that impacts [that,] that return" (cut 319.167 -> 319.583), "[You just have,] you just have things happening"
+  (337.292 -> 337.833). New joins hidden under layout changes; no clicks (HF peak <= context).
+- B-roll (all bright, people/finance, literal): m18302 bills (cost), m1436 builders (doing this, doing that), m4806 woman planning
+  schedule (six months), m2847 calendar circled (30 days), m42648 presenter with charts (risk / vacant property), m49023 plumber at
+  copper pipes (steal the pipe, the copper; 720p source, only literal option).
+- QC: sync after pauses median +10 ms (range +1..+20, 100%); 15 hard changes all intended, 0 flash frames; -14.2 LUFS, TP -2.3 dBTP;
+  A/V 32 ms; face clearance min 28 px, 0 overlaps. Length 50.2 s incl. end card.
+
+## Round 3 (merged director engine 2466f82: reference intro/transitions, ExtraBold, auto full framing, reference-standard QC)
+- Conflicts resolved toward the director engine (onset, framing, QC); kept word_times, segment-start word snap, end declick,
+  lone-word merge, and full_cap_top/cut_cap_top hooks (defaults 1318, unused by A now).
+- Lean-in at 13.5-15.3 s covered by m4533 (woman working a calculator, "time in terms of a cost consideration in these deals",
+  306.083-310.1, ss 8, cx 0.6). Return to split at 339.04 forced `hard` so ghost (40.7 s) and prism don't fire 1.2 s apart.
+- QC (proxy): sync after pauses median +0 ms, range -28..+11 (n=9, 100%); 0 unexpected changes, 0 flash; -14.2 LUFS, TP -2.3;
+  A/V 32 ms; face clearance (reference standard) PASS: caption >= 44 px, pill 112, logo 66; no build warnings.
