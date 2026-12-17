@@ -26,9 +26,19 @@ for c in Q['chunks']:
     lo = max(0, w0 - 30)
     seg = env[lo:w0 + 25]
     # voice onset = first frame > -42 dB after the last quiet stretch before w0+0.25
-    quiet = np.where(seg < -50)[0]
-    if len(quiet) < 15: continue
-    k = quiet[-1] + 1
+    # a real pause = a run of >= 120 ms below -50 dB (a 20-40 ms dip inside a word is not a pause)
+    q = seg < -50
+    runs, j = [], 0
+    while j < len(q):
+        if q[j]:
+            k0 = j
+            while j < len(q) and q[j]: j += 1
+            runs.append((k0, j))
+        else: j += 1
+    runs = [r for r in runs if r[1] - r[0] >= 12]
+    if not runs: continue
+    k = runs[-1][1]
+    while k < len(seg) and seg[k] < -42: k += 1
     if k >= len(seg): continue
     onset = (lo + k) / 100
     offs.append((c['t0'] - onset, c['text'], round(onset, 2)))
@@ -95,7 +105,7 @@ for i in range(0, N, 3):
     if i not in boxes: continue
     for (x, y, w, h) in fs:
         x, y, w, h = x / 2, y / 2, w / 2, h / 2
-        if w < 25 * S * 3: continue           # ignore tiny false positives
+        if w < C.get('qc_min_face', 75) * S: continue   # ignore small false positives (shirt patterns, wall-sign art)
         fx0, fx1 = x - 0.08 * w, x + w + 0.08 * w
         fy0, fy1 = y - 0.10 * h, y + h + 0.15 * h
         for b in boxes[i][2]:
