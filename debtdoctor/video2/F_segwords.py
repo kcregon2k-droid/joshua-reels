@@ -30,9 +30,12 @@ for k, (a, b, txt) in enumerate(SEGS):
             w['s'], w['fixed'] = 1143.92, 'envelope'
         out.append(w)
 # 'cap rate' is one caption token (otherwise the 3-word grouping leaves a 0.18 s 'is the' flash)
+# and "no, I think" likewise (the 15-character caption limit would otherwise leave 'I think' on screen < 0.2 s)
 for i in range(len(out) - 1):
-    if out[i]['w'] == 'cap' and out[i + 1]['w'] == 'rate.':
-        out[i]['w'], out[i]['e'] = 'cap rate.', out[i + 1]['e']; out[i + 1]['w'] = None
+    for seq in (('cap', 'rate.'), ('no,', 'I', 'think')):
+        if i + len(seq) <= len(out) and tuple(w['w'] for w in out[i:i + len(seq)]) == seq:
+            out[i]['w'], out[i]['e'] = ' '.join(x.strip(',') for x in seq[:-1]) + ' ' + seq[-1], out[i + len(seq) - 1]['e']
+            for w in out[i + 1:i + len(seq)]: w['w'] = None
 out = [w for w in out if w['w'] is not None]
 json.dump(out, open(sys.argv[1], 'w'), indent=0)
 print(len(out), 'words')

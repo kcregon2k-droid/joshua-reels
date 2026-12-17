@@ -1,0 +1,42 @@
+# Clip F status: "Price It Right Day One" (source 1130.8-1189.75, v2_raw.mp4, 24 fps)
+
+## Edit — 40.7 s main + end card
+Kept (10 segments, every edge on a frame inside digital silence or a word-boundary dip, every join under a layout change):
+1131.500-1138.625 | 1139.333-1142.125 | 1143.875-1149.333 | 1150.042-1151.333 | 1152.125-1155.958 | 1156.292-1159.917 |
+1160.250-1162.083 | 1167.625-1172.542 | 1173.750-1175.167 | 1175.500-1180.292 | 1180.750-1184.083.
+Arc: guest hook ("When you're playing catch-up and price reductions, people start to think something's wrong… you're just not
+going to get there") -> Bill: "We've been guilty of that ourselves in our own portfolio. I've actually had real estate brokers
+argue with me when I wanted to list the property lower. And I was right. I ended up selling the property lower than what we would
+have originally, because we listed at $100K too high to begin with. And what was this broker out to prove?" -> guest: "I'm not
+saying they all do this… there are some. And we still have that experience today. I do a lot of commercial stuff that we'll buy
+for our own portfolio. Take the market, like, no, I think it's here. I think this is the cap rate. Like, dude, they don't count
+if they don't sell, my friend. What is the point?"
+Removed: "I think where you price it right…" lead-in (kept as the pill idea), "Now, when you," stutter, Bill's "Listen, we've been,"
+false start, "I'm constantly, I've had to,", the "and" blip after "lower", "I ended up," repeat, a 0.45 s pause, a breath + 0.3 s
+pause before "And what was", "you know, um, I've been a broker for 20-some-odd years, and, and" (text ambiguous), "And by the
+listing, yeah", one "we'll", 0.5 s pause after "like,". Ends on the guest's punchline (Bill's quiet "That's right" left out).
+The engine keeps segments in source order (word filter uses first/last segment), so no reordering.
+
+## Speakers (mouth motion on gallery frames + pitch)
+Guest (right tile, plaid shirt): 1125-1138.4 and 1163 onward. Bill (left, black shirt): 1138.7-1162.3 (incl. solo view
+1159.750-1161.833, frames 27834-27883). Bill sits ~4 dB under the guest here: gain_spans +4 dB.
+
+## Words / sync
+large-v3 + isolated window passes to settle text; each kept segment force-aligned on its own (F_segwords.py) so nothing drifts
+across a cut. Audit (F_audit.py): CTC vs hard onsets after silence within 0-60 ms; Whisper runs 0.15-0.4 s early (not used for
+timing). Hand fixes from the envelope: "I've" 1143.92, "argue" 1146.02, "I" 1173.77, "like" 1177.87; "Like," before the cut
+uncaptioned (filler). Tokens "cap rate." and "no I think" keep captions >= 0.2 s under the 15-character limit.
+"Take the market" (not "take it to market"): best CTC score and both large-v3 passes.
+
+## B-roll (men only, 1080p; licence pages: m30010, m4832 confirmed Free; m4605, m42650, m30008 pending — Mixkit 429)
+m30010 two men reviewing a document ("something's wrong") | m4605 two men in suits arguing ("brokers argue with me") |
+m42650 hand pointing at an income statement, right-edge crop ("listed at $100K too high") | m4832 man in suit facing a
+commercial block ("commercial stuff… our own portfolio") | m30008 handshake silhouette against bright sky ("they don't sell").
+Rejected: m4805 (smiling man on "something's wrong"), m4634 (melodramatic to-camera acting), m42650 centre crop (shows "Lorem
+ipsum"), m30016 (face under the logo at any crop), m30013 (handshake pumping reads as hard cuts), m39852/39854 (dark).
+Full on Bill at 1139-1142 fails logo clearance (lean): split there. Split crops: top_dx 0.12, face_frac 0.32.
+
+## QC (360p test on merged engine b46e71b, sample end card pending the CTA assets)
+0 warnings; sync after pauses +0..+3 ms (100%); caption coverage 100%; no caption < 0.2 s; 0 unexpected changes; 0 flash
+frames; -14.2 LUFS, TP -2.1 dBTP; A/V 27 ms; reference face clearance PASS (caption >= 72 px, pill 124, logo 20).
+Pending: music bed, SFX map, CTA card (asked director for assets), then final proxy.

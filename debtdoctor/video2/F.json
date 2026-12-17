@@ -93,14 +93,14 @@
   },
   {
    "from": 1143.875,
-   "to": 1147.042,
+   "to": 1147.2083,
    "mode": "cut",
    "clip": "work/debtdoctor/stock/m4605.mp4",
    "ss": 0.5,
    "cx": 0.47
   },
   {
-   "from": 1147.042,
+   "from": 1147.2083,
    "to": 1149.333,
    "mode": "split",
    "top": "host",
@@ -159,22 +159,22 @@
   },
   {
    "from": 1176.6,
-   "to": 1179.0,
+   "to": 1178.8333,
    "mode": "split",
    "top": "guest",
    "top_dx": 0.12,
    "split_top_face_frac": 0.32
   },
   {
-   "from": 1179.0,
-   "to": 1182.0,
+   "from": 1178.8333,
+   "to": 1181.9167,
    "mode": "cut",
    "clip": "work/debtdoctor/stock/m30008.mp4",
    "ss": 5.2,
    "cx": 0.5
   },
   {
-   "from": 1182.0,
+   "from": 1181.9167,
    "to": 1184.083,
    "mode": "split",
    "top": "guest",
@@ -215,5 +215,7 @@
    "like",
    1177.87
   ]
- ]
+ ],
+ "trans_style": "mixed",
+ "end_fade": 0.04
 }
