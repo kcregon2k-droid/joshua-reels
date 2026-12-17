@@ -146,8 +146,8 @@ text (case, stray words, overlap with the other speaker), frames (logo on face, 
 2. After the user approves: HD master from the approved commit, unchanged: `--height 1920`, crf ~16,
    `deliver/debtdoctor/DebtDoctor_X_HD.mp4`, then the client's "4K look" finish as a post-pass:
    `debtdoctor/finish_4k.sh` (nlmeans, CAS 0.7, wide unsharp, +3 % contrast, +4 % saturation, fine grain; x264 slow
-   crf 14, audio copied; ~7 min per 45 s; ~29 Mb/s; F used the lighter `video2/F_finish.sh`, crf 17, ~18 Mb/s, both
-   approved). Run the full QC on the FINISHED file itself; grain can lift a B-roll motion frame over the cut threshold
+   crf 14, audio copied; ~7 min per 45 s; ~29 Mb/s; the standard for every clip; F was re-finished with it
+   so both clips match). Run the full QC on the FINISHED file itself; grain can lift a B-roll motion frame over the cut threshold
    (one "unexpected" on F at 6.71 s): confirm against the plain HD's frame diffs before calling it a cut.
 3. Covers: template `debtdoctor/cover/cover.html`. 2 options, a sharp closed-mouth frame, a short headline (A: "The cost
    nobody budgets for") at y 1200-1620, inside the 4:5 grid crop (y 285-1635) and below the chin, no logo (it sits
