@@ -52,7 +52,10 @@ Candidates live in `debtdoctor/video2/cutouts.json`. Show 360p previews (`render
    Validate against true onsets after silences (target mean < +40 ms, max < 90 ms).
 The source has a noise gate, so pauses are digital silence. That makes onsets easy to measure; use it.
 The engine snaps each caption start to the real voice onset (forward if the aligned start is in silence, back up to
-0.25 s if the aligner placed it late), never across the previous word. Thresholds on the SOURCE envelope are -65 dB
+0.25 s if the aligner placed it late), never across the previous word. It uses the quiet run nearest the word that follows the
+previous word, ignores breaths (a further >= 40 ms silence before the aligned word keeps the aligned time), and judges
+Bill's quiet mic after the `gain_spans` lift. If the aligner put a word on a breath, fix it with
+`word_times: [[src_s, "word", new_src_s]]`. Thresholds on the SOURCE envelope are -65 dB
 quiet / -55 dB voice (`onset_quiet_db`, `onset_voice_db`): the guest mic can sit at -45 dB, so -50 would call him silent.
 
 ## 3. Views and splices
@@ -72,6 +75,9 @@ quiet / -55 dB voice (`onset_quiet_db`, `onset_voice_db`): the guest mic can sit
   height, centre ~38 %) against every tracked face position, so the chin clears the caption and the brow clears the
   logo. A build warning `full section N: overlay clearance short` means that shot can't be framed cleanly (usually a
   lean-in): shorten the full section or switch to split/B-roll there. Never ship with that warning.
+  The fit keeps a 65 px margin (`cap_clear`) so QC's 40 px holds on leans between scan samples. Keep captions at the
+  reference position (full/cut cap-top 1318); `full_cap_top`/`cut_cap_top` exist only as a last resort and are a
+  visible deviation from the reference. Per-section overrides: `face_frac`, `face_y`, `trans`.
 - `hook`: `{"text": "...", "until": ~4.4, "blur": 0.4}`. Title Case, ≤ 5 words. It must only appear while in split.
 - `speaker_overrides` / `gain_spans` lift Bill's lines (+18 dB) so both voices sit level.
 - `endcard`: sample 64.733-69.636 reused as is (prism transition into it is automatic).

@@ -21,3 +21,8 @@
   306.083-310.1, ss 8, cx 0.6). Return to split at 339.04 forced `hard` so ghost (40.7 s) and prism don't fire 1.2 s apart.
 - QC (proxy): sync after pauses median +0 ms, range -28..+11 (n=9, 100%); 0 unexpected changes, 0 flash; -14.2 LUFS, TP -2.3;
   A/V 32 ms; face clearance (reference standard) PASS: caption >= 44 px, pill 112, logo 66; no build warnings.
+
+## Round 4 (merged director 40e2856; captions at the reference position)
+- Re-added after the merge: segment-start word snap ("that return") and 10 ms end declick. Removed full_cap_top / glitch_frames.
+- QC: sync median +0 ms, range -9..+8 (n=10, 100%); 0 unexpected changes, 0 flash; -14.2 LUFS, TP -2.3; A/V 32 ms;
+  reference face clearance PASS (caption >= 75 px, pill 112, logo 54); zero build warnings.
