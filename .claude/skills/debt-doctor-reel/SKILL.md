@@ -127,4 +127,19 @@ Then a Drive upload when asked. Commit code and configs; media stays out of git.
   the face actually lands, so a guest who sits low gets a tighter crop at the ~38 % line (pushes wall signs out from
   behind the logo). A soft shade sits behind the logo (`logo_shade` 0.32).
 - B-roll: MALE-ONLY people actually doing the work, literal to the line; Free licence only.
-- End card: original CTA card (lib/endcard.py, being built), not the sample's.
+- End card: original CTA card, not the sample's. Liquid-glass card (debtdoctor/cta/cta.html, A round 10), no light
+  sweeps, no blurred-frame background, no dip to black; into it use `end_trans: soft_end` (the client dislikes the
+  rainbow prism; when softening one split<->full switch, set the next ones explicitly because auto_trans shifts prism on).
+
+## Client standards (17 Dec, later rounds; these win over the section above)
+- SFX STANDARD (client on clip F: "I like the SFXs used here, this will be the standard"): REGULAR sounds, not soft
+  or filtered ones. `debtdoctor/assets/sfx/whoosh_regular.wav` (gain -21, offset -0.24, on layout changes) plus
+  `camera_click.wav` (gain -15, offset -0.30, on B-roll entries), about 18 dB under the voice, on ~30% of transitions
+  (5 of 14-16), never into the end card. Template: F.json @ claude/debtdoctor-ep2-F 418335e. The soft whoosh/camera
+  sounds were rejected.
+- First caption always starts with a capital letter (word_fixes if Whisper gives lowercase); otherwise small words
+  ("because", "but", "and") stay lowercase mid-sentence.
+- Slow zooms: layout `zoom: [z0, z1]` (>= 1.0, eased) on some full shots and B-roll; full shots anchor at the face top
+  by default (keeps the logo clear); re-run face clearance after adding zooms.
+- Music: ducked bed, audible but never over the voice (A -13 dB, F -18 dB on its own track); each clip may have its own track.
+- Ending: the engine pads the voice before loudnorm and trims by sample count; check the last word ends whole and A/V <= 10 ms.
