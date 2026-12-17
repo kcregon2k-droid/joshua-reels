@@ -45,3 +45,18 @@ PENDING: music bed. The series track (two-wheels-good-endelos-main-version-41481
 blocked here: once attached -> raw/debtdoctor/music/two_wheels_good.mp3, music_bed.py ... 45.167, add A's music block, re-render.
 
 Round 2 (director review): m42650 -> m42649 (Free); hook until 3.85 so the pill (0.4 s blur) is gone before the 4.25 s B-roll cut. QC unchanged (0 warnings, sync -3..+8 ms 100%, coverage 100%, 0 unexpected/flash, -14.2 LUFS / TP -2.2, A/V 5 ms, clearance PASS cap 170 / pill 124 / logo 21).
+
+Round 3 (user review of the proxy):
+- 0:01 "catch-up and" -> "at" (user's ear; medium heard "and", large-v3 "at"). 0:33 "Take" -> "take".
+- 0:33 "whether": kept "like" (CTC like -1.2 vs whether -5.4; both large-v3 passes and medium hear "like"); told the user.
+- 0:03 split captions lifted 28 px (cap_top split 771) so descenders + shadow stay inside the speaker's panel, above the seam.
+- 0:15/0:16/0:20/0:44: no SFX ("sfx": {}), CTA re-muxed silent (work/debtdoctor/cta/F_cta_silent.mov).
+- 0:44 "point?" and "prove?" keep their "?" via word_fixes "point?\u200b" (zero-width space survives the engine's
+  punctuation strip and draws nothing; ink identical).
+- 0:33 m4832 -> m4170 (commercial office towers, ss 1.0); 0:37 m30008 -> m2065 (aerial of office/apartment blocks, ss 2.0).
+  Rejected m41185 (tablet listings: cut together from quick shots, strobes).
+- 0:41 CTA backdrop: navy gradient from the sample's colours + its skyline strip (debtdoctor/assets/cta_bg_navy.png) via
+  render_cta.py, instead of the blurred last frame.
+- m4605 ss 0.3 (hand pose read as a face beside the caption at ss 0.5 after the caption lift).
+QC: 0 warnings; sync -3..+8 ms (100%); coverage 100%; no caption < 0.2 s; 0 unexpected; 0 flash; -14.1 LUFS / TP -2.1;
+A/V 5 ms; reference clearance PASS (cap 136, pill 93, logo 22). Licence pages for m4170 / m2065 pending (Mixkit 429).

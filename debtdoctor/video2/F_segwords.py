@@ -5,7 +5,7 @@ import json, subprocess, sys
 SRC = 'raw/debtdoctor/v2_raw.mp4'
 SAY = {'$100K': 'a hundred thousand', 'catch-up': 'catch up'}
 SEGS = [
- (1131.500, 1138.625, "When you're playing catch-up and price reductions, people start to think something's wrong, something's wrong. Yeah, you're just not going to get there."),
+ (1131.500, 1138.625, "When you're playing catch-up at price reductions, people start to think something's wrong, something's wrong. Yeah, you're just not going to get there."),
  (1139.333, 1142.125, "We've been guilty of that ourselves in our own portfolio."),
  (1143.875, 1149.333, "I've actually had real estate brokers argue with me when I wanted to list the property lower."),
  (1150.042, 1151.333, "And I was right."),
@@ -13,7 +13,7 @@ SEGS = [
  (1156.292, 1162.083, "Because we listed at $100K too high to begin with. And what was this broker out to prove?"),
  (1167.625, 1172.542, "I'm not saying they all do this, because they certainly don't. But, yeah, there are some. And we still have that experience today."),
  (1173.750, 1175.167, "I do a lot of commercial stuff that"),
- (1175.500, 1180.292, "we'll buy for our own portfolio. Take the market, like, no, I think it's here. I think this is the cap rate. Like,"),
+ (1175.500, 1180.292, "we'll buy for our own portfolio. take the market, like, no, I think it's here. I think this is the cap rate. Like,"),
  (1180.750, 1184.083, "dude, they don't count if they don't sell, my friend. What is the point?"),
 ]
 out = []
