@@ -116,3 +116,14 @@ If the clip has music, re-cut the bed to main + 4.9167 s with `debtdoctor/music_
   0.235 s (button press at 0.08-0.20 s removed, 4 ms fade-in), offset -0.065 so the shutter lands on the cut, gain -15.
 - Pattern now matches clip F (series standard): whoosh on layout changes (4.9, 26.5, 31.4 s), camera on B-roll entries (12.4, 18.5 s).
 - QC unchanged: A/V 0 ms, sync -2..+8 ms, coverage 100%, 0 unexpected, 0 flash, -14.1 LUFS / TP -2.2, face clearance PASS.
+
+## HD master (approved 2026-12-17)
+- Engine HD render (--height 1920, crf 16) then the "4K look" finish (client request): debtdoctor/finish_4k.sh
+  (nlmeans denoise, CAS 0.7, wide low unsharp, +3 % contrast, fine temporal grain; x264 slow crf 14; audio copied).
+- deliver/debtdoctor/DebtDoctor_A_HD.mp4: 1080x1920, 24 fps, 45.583 s, 1094 frames, ~29 Mb/s, 168 MB.
+- QC on the delivered HD file: A/V 0 ms; sync after pauses -2..+8 ms (100 %); audit 93 % <= 60 ms; coverage 100 %;
+  0 unexpected changes, 0 flash; -14.1 LUFS, TP -2.2 dBTP; reference face clearance PASS (cap 78, pill 30, logo 14).
+- Covers (debtdoctor/cover/cover.html, Anton, gold last line, red rule, dark fade; frames rendered without logo/captions so
+  nothing is cut by the 4:5 grid crop y 285-1635; 4K-look finish applied):
+  option 1 = 26.67 s, "THE COST / NOBODY / BUDGETS FOR"; option 2 = 37.30 s, "TIME IS / THE REAL / COST".
+  Both closed-mouth, headline y 1200-1620 (inside the grid crop, below the chin).
