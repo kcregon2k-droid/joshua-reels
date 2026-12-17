@@ -110,3 +110,9 @@ If the clip has music, re-cut the bed to main + 4.9167 s with `debtdoctor/music_
   camera_click.wav (PREMIUM Foley Camera Shutter 2, unfiltered, -15 dB, click on the cut) at 12.4, 26.5 s. 5 of 16 transitions,
   each ~18 dB under the voice. No SFX into the end card. whoosh_soft / whoosh_smooth / cam_soft removed.
 - QC unchanged otherwise: A/V 0 ms, sync -2..+8 ms, coverage 100%, 0 unexpected, 0 flash, -14.1 LUFS / TP -2.2, face clearance PASS.
+
+## Round 12
+- Client: camera SFX must be the click only, without the initial button press. New camera_shutter.wav = camera_click.wav from
+  0.235 s (button press at 0.08-0.20 s removed, 4 ms fade-in), offset -0.065 so the shutter lands on the cut, gain -15.
+- Pattern now matches clip F (series standard): whoosh on layout changes (4.9, 26.5, 31.4 s), camera on B-roll entries (12.4, 18.5 s).
+- QC unchanged: A/V 0 ms, sync -2..+8 ms, coverage 100%, 0 unexpected, 0 flash, -14.1 LUFS / TP -2.2, face clearance PASS.

@@ -309,19 +309,19 @@
     -21
    ],
    [
-    12.075,
-    "debtdoctor/assets/sfx/camera_click.wav",
+    12.31,
+    "debtdoctor/assets/sfx/camera_shutter.wav",
     -15
    ],
    [
-    18.302,
+    18.477,
+    "debtdoctor/assets/sfx/camera_shutter.wav",
+    -15
+   ],
+   [
+    26.26,
     "debtdoctor/assets/sfx/whoosh_regular.wav",
     -21
-   ],
-   [
-    26.2,
-    "debtdoctor/assets/sfx/camera_click.wav",
-    -15
    ],
    [
     31.135,
