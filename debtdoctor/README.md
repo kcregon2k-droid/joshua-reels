@@ -21,7 +21,10 @@ Brand, fonts, palette, music taste and emoji style: TO BE DERIVED from the sampl
 ## Workflow
 1. Study the sample: DONE, see `style.md`.
 2. 360p proxy per video, review, then HD master, then covers.
-3. One child session per video, as for Joshua.
+3. One child session per video. THIS session is the Debt Doctor **director**: it holds the style spec, the
+   pipeline (`.claude/skills/debt-doctor-reel/SKILL.md`) and the cutout choices, and spawns and reviews the children.
+   Episode 2 ("How a Hard Money Lender Underwrites Your Flip", Drive id `1hAUu87h98niPxQx-HaUn0IX5Q4Q7kF_9`):
+   the client picked cutouts **A** ("Time is the real cost") and **E** ("The deal I killed at 220K") from `video2/cutouts.json`.
 
 ## Open items
 - Download works via `https://drive.usercontent.google.com/download?id=<id>&export=download&confirm=t` (connector is capped at 10 MB).

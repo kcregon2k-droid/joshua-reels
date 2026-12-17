@@ -1,7 +1,7 @@
 import json, sys
 from faster_whisper import WhisperModel
 src, out = sys.argv[1], sys.argv[2]
-m = WhisperModel("medium", device="cpu", compute_type="int8")
+m = WhisperModel(sys.argv[3] if len(sys.argv)>3 else "medium", device="cpu", compute_type="int8")
 import wave, numpy as np
 w=wave.open(src);a=np.frombuffer(w.readframes(w.getnframes()),dtype=np.int16).astype(np.float32)/32768
 segs, info = m.transcribe(a, word_timestamps=True, vad_filter=False, language="en")

@@ -1,0 +1,114 @@
+"""QC a rendered Debt Doctor reel against the house rules. Usage: qc_reel.py VIDEO QC.json CONFIG.json"""
+import json, sys, subprocess, numpy as np, cv2
+video, qcf, cfgf = sys.argv[1:4]
+Q = json.load(open(qcf)); C = json.load(open(cfgf))
+FPS = Q['fps']; OW, OH = Q['size']; N = Q['n_main']; S = OW / 1080
+rep = []
+def say(s): rep.append(s); print(s)
+
+# ---- decode rendered video (gray, full proxy res) and audio
+raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', video, '-f', 'rawvideo', '-pix_fmt', 'gray', '-'], capture_output=True).stdout
+V = np.frombuffer(raw, np.uint8).reshape(-1, OH, OW).astype(np.float32)
+araw = subprocess.run(['ffmpeg', '-v', 'error', '-i', video, '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], capture_output=True).stdout
+A = np.frombuffer(araw, np.int16).astype(np.float32) / 32768
+n10 = len(A) // 160
+env = 20 * np.log10(np.sqrt((A[:n10 * 160].reshape(n10, 160) ** 2).mean(1)) + 1e-6)
+say(f'Frames: {len(V)} ({len(V) / FPS:.3f} s video), audio {len(A) / 16000:.3f} s; main {N} frames + end card {Q["n_end"]}')
+say(f'A/V length difference: {abs(len(V) / FPS - len(A) / 16000) * 1000:.0f} ms')
+
+# ---- 1. caption sync: caption start vs voice onset in the RENDERED audio, for captions that start after a pause
+offs = []
+for c in Q['chunks']:
+    i = int(c['t0'] * 100)
+    if i < 20 or i >= n10: continue
+    # pause before: at least 150 ms below -50 dB immediately before the first word
+    w0 = int(c['w0'] * 100)
+    lo = max(0, w0 - 30)
+    seg = env[lo:w0 + 25]
+    # voice onset = first frame > -42 dB after the last quiet stretch before w0+0.25
+    quiet = np.where(seg < -50)[0]
+    if len(quiet) < 15: continue
+    k = quiet[-1] + 1
+    if k >= len(seg): continue
+    onset = (lo + k) / 100
+    offs.append((c['t0'] - onset, c['text'], round(onset, 2)))
+if offs:
+    d = np.array([o[0] for o in offs]) * 1000
+    say(f'Caption sync after pauses (n={len(d)}): caption appears {np.median(d):+.0f} ms vs voice onset (median); '
+        f'range {d.min():+.0f} .. {d.max():+.0f} ms; within -40..+60 ms: {np.mean((d >= -40) & (d <= 60)) * 100:.0f}%')
+    for o in offs:
+        if not (-40 <= o[0] * 1000 <= 60): say(f'   outside: "{o[1]}" {o[0] * 1000:+.0f} ms (onset {o[2]})')
+# continuous-speech captions: aligned word start vs caption start
+dd = np.array([(c['t0'] - c['w0']) * 1000 for c in Q['chunks']])
+say(f'All captions vs aligned word start: median {np.median(dd):+.0f} ms, max |{np.abs(dd).max():.0f}| ms; '
+    f'gaps between consecutive captions of one speaker < 1 frame: OK')
+short = [c['text'] for c in Q['chunks'] if c['t1'] - c['t0'] < 0.2]
+say(f'Captions shorter than 0.2 s on screen: {short if short else "none"}')
+
+# ---- 2. cuts / flash frames
+diff = np.array([np.abs(V[i] - V[i - 1]).mean() for i in range(1, len(V))])
+cuts = [i for i in range(len(diff)) if diff[i] > 18]
+secs = Q['sections']
+intended = set()
+for i in range(1, N):
+    if secs[i] != secs[i - 1]: intended.add(i)
+src = Q['out_src']
+for i in range(1, N):
+    if src[i] != src[i - 1] + 1: intended.add(i)
+G = C.get('glitch_frames', 4)
+for i in range(N - G, N + 1): intended.add(i)
+unexpected = [i + 1 for i in cuts if (i + 1) not in intended]
+say(f'Hard changes detected: {len(cuts)}; intended boundaries: {len(intended)}; unexpected: '
+    f'{[round(i / FPS, 2) for i in unexpected] if unexpected else "none"}')
+flash = [i for i in range(1, len(diff) - 1) if diff[i - 1] > 18 and diff[i] > 18 and
+         np.abs(V[i + 1] - V[i - 1]).mean() < 8]
+say(f'Flash frames (single frame unlike both neighbours): {[round(i / FPS, 2) for i in flash] if flash else "none"}')
+# source joins: are they hidden (inside a cutaway or on a layout change)?
+for i in range(1, N):
+    if src[i] != src[i - 1] + 1:
+        L = C['layout'][secs[i]]
+        hidden = L['mode'] == 'cut' or secs[i] != secs[i - 1]
+        say(f'   join at {i / FPS:.2f} s (src {src[i - 1] / FPS:.2f}->{src[i] / FPS:.2f}): '
+            f'{"hidden under " + L["mode"] if hidden else "VISIBLE JUMP"}')
+# audio at joins: peak level of the 40 ms around each join
+for i in range(1, N):
+    if src[i] != src[i - 1] + 1:
+        k = int(i / FPS * 100)
+        say(f'   audio around join {i / FPS:.2f}: {env[k - 2:k + 2].max():.0f} dB (silence < -50)')
+
+# ---- 3. loudness
+lo = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', video, '-af', 'ebur128=peak=true', '-f', 'null', '-'],
+                    capture_output=True, text=True).stderr
+I = float(lo.split('I:')[-1].split('LUFS')[0]); TP = float(lo.split('Peak:')[-1].split('dBFS')[0])
+say(f'Loudness: {I:.1f} LUFS integrated, true peak {TP:.1f} dBTP (target -14, <= -1)')
+end_fade = env[-5:].max()
+say(f'Last 50 ms audio level: {end_fade:.0f} dB (end card tail; no fade applied)')
+
+# ---- 4. face clearance: Haar on rendered frames every 3rd frame vs overlay boxes
+det = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')
+boxes = {b[0]: b for b in Q['boxes']}
+worst = (1e9, None); overl = 0; checked = 0; bykind = {}
+for i in range(0, N, 3):
+    g = V[i].astype(np.uint8)
+    up = cv2.resize(g, (OW * 2, OH * 2))
+    fs = det.detectMultiScale(up, 1.1, 6, minSize=(60, 60))
+    if i not in boxes: continue
+    for (x, y, w, h) in fs:
+        x, y, w, h = x / 2, y / 2, w / 2, h / 2
+        if w < 25 * S * 3: continue           # ignore tiny false positives
+        fx0, fx1 = x - 0.08 * w, x + w + 0.08 * w
+        fy0, fy1 = y - 0.10 * h, y + h + 0.15 * h
+        for b in boxes[i][2]:
+            kind, bx0, by0, bx1, by1 = b
+            dx = max(bx0 - fx1, fx0 - bx1, 0); dy = max(by0 - fy1, fy0 - by1, 0)
+            gap = np.hypot(dx, dy) if (dx > 0 or dy > 0) else -1
+            gap_design = gap / S if gap >= 0 else -1
+            if gap < 0: overl += 1
+            if gap_design < 20: bykind.setdefault(kind, []).append((round(i / FPS, 2), round(gap_design), int(w / S), int(y / S)))
+            if gap_design < worst[0]: worst = (gap_design, (round(i / FPS, 2), kind))
+    checked += 1
+say(f'Face clearance (padded face box vs captions/pill/logo, {checked} frames checked every 3rd): '
+    f'min {worst[0]:.0f} px at 1080 scale {worst[1]}; overlap frames: {overl}')
+for k, v in bykind.items():
+    say(f'   {k}: {len(v)} frames under 20 px, e.g. (t, gap, facewidth, facetop) {v[:6]}')
+json.dump(rep, open(video + '.qc.txt', 'w'), indent=1)

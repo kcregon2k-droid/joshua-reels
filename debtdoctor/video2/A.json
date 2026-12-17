@@ -1,0 +1,29 @@
+{
+ "name": "A - The Cost Nobody Budgets For",
+ "src": "raw/debtdoctor/v2_raw.mp4",
+ "fps": 24,
+ "words": "debtdoctor/video2/A_words.json",
+ "scan": "work/debtdoctor/A_scan.json",
+ "default_speaker": "guest",
+ "solo_who": "guest",
+ "full_face_frac": 0.33,
+ "speaker_overrides": [[310.45, 310.95, "host"]],
+ "gain_spans": [[310.45, 310.98, 18]],
+ "segments": [[291.583, 302.5], [303.958, 317.417], [318.125, 324.333], [326.625, 329.875], [330.25, 342.792]],
+ "layout": [
+  {"from": 291.583, "to": 296.50, "mode": "split", "top": "guest"},
+  {"from": 296.50, "to": 300.167, "mode": "full", "who": "guest"},
+  {"from": 300.167, "to": 304.083, "mode": "cut", "clip": "work/debtdoctor/stock/m1459.mp4", "ss": 1.5, "cx": 0.62},
+  {"from": 304.083, "to": 310.10, "mode": "full", "who": "guest"},
+  {"from": 310.10, "to": 314.40, "mode": "split", "top": "guest"},
+  {"from": 314.40, "to": 318.60, "mode": "cut", "clip": "work/debtdoctor/stock/m28886.mp4", "ss": 2.0, "cx": 0.6},
+  {"from": 318.60, "to": 326.625, "mode": "full", "who": "guest"},
+  {"from": 326.625, "to": 328.25, "mode": "cut", "clip": "work/debtdoctor/stock/m31375.mp4", "ss": 2.5, "cx": 0.45},
+  {"from": 328.25, "to": 332.167, "mode": "cut", "clip": "work/debtdoctor/stock/m31380.mp4", "ss": 3.0, "cx": 0.62},
+  {"from": 332.167, "to": 339.04, "mode": "full", "who": "guest"},
+  {"from": 339.04, "to": 342.80, "mode": "split", "top": "guest"}
+ ],
+ "hook": {"text": "The Cost Nobody Budgets For", "until": 4.4, "blur": 0.4},
+ "endcard": {"src": "raw/debtdoctor/sample.mp4", "from": 64.733, "to": 69.636},
+ "glitch_frames": 4
+}
