@@ -144,9 +144,12 @@ text (case, stray words, overlap with the other speaker), frames (logo on face, 
 ## 6. Delivery
 1. 360p proxy, then stop for review. Iterate per the user's notes (config/assets only where possible).
 2. After the user approves: HD master from the approved commit, unchanged: `--height 1920`, crf ~16,
-   `deliver/debtdoctor/DebtDoctor_X_HD.mp4`. Run the full QC on the HD file itself.
-3. Covers: 2 options, a sharp closed-mouth frame, text inside the 4:5 grid crop (y 285-1635), clear of face and logo,
-   each shown next to its grid crop. Then the HD cover of the chosen one.
+   `deliver/debtdoctor/DebtDoctor_X_HD.mp4`, then the client's "4K look" finish as a post-pass:
+   `debtdoctor/finish_4k.sh` (nlmeans, CAS 0.7, wide unsharp, +3 % contrast, +4 % saturation, fine grain; x264 slow
+   crf 14, audio copied; ~7 min per 45 s; ~29 Mb/s). Run the full QC on the FINISHED file itself.
+3. Covers: template `debtdoctor/cover/cover.html`. 2 options, a sharp closed-mouth frame, a short headline (A: "The cost
+   nobody budgets for") at y 1200-1620, inside the 4:5 grid crop (y 285-1635) and below the chin, no logo (it sits
+   above y 285). Show each next to its grid crop; then the HD cover of the chosen one.
 4. Drive upload only when asked. Commit code and configs; media stays out of git (small shared assets excepted).
 
 ## 7. Directing child sessions (one per clip)
