@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw, ImageFilter
 import cv2
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lib'))
-from text import text_layer, STYLE as TEXT_STYLE
+from text import text_layer
 import fx
 
 ap = argparse.ArgumentParser()
@@ -38,7 +38,6 @@ SW, SH = 1920, 1080
 SEAM_Y0, SEAM_Y1 = 900, 915
 CAP_SIZE = 98; CAP_TRACK = -0.04             # Inter Display ExtraBold: glyph-fit best match to the reference (IoU 0.825)
 CAP_WEIGHT = C.get('cap_weight', 'ExtraBold')
-TEXT_STYLE.update(C.get('caption_style', {}))     # e.g. stroke / heavier shadow on client request
 CAP_TOP = dict({'split': 799, 'full': C.get('full_cap_top', 1318), 'cut': C.get('cut_cap_top', 1318)},   # 1318 = reference
                **C.get('cap_top', {}))                       # per-clip override: last resort only (see skill)
 REACT_TOP = 1552
@@ -90,18 +89,21 @@ def add_fx(b, kind, n_total):
     for i, p in zip(idx, o + n):
         if 0 <= i < n_total: FX[i] = (p, kind == 'wash')
     FX_LOG.append((round(b / FPS, 3), kind)); return True
+SOFT = C.get('trans_style', 'soft') == 'soft'   # 'reference' = wash/ghost/prism/settle set
+MIXED = C.get('trans_style') == 'mixed'         # [A] reference set on split<->full switches + soft everywhere else
 def plan_transitions(n_total):
     auto = list(C.get('auto_trans', ['wash', 'ghost', 'prism']))
     for b in range(1, n_total):
         if out_sec[b] == out_sec[b - 1]: continue
         prev, new = layout[out_sec[b - 1]], layout[out_sec[b]]
         kind = new.get('trans')
+        if kind is None and SOFT: kind = 'soft'          # client: one minimal soft transition at every layout cut
         if kind is None:
-            if new['mode'] == 'cut' and prev['mode'] != 'cut': kind = C.get('broll_in_trans', 'settle')
+            if new['mode'] == 'cut' and prev['mode'] != 'cut': kind = 'soft' if MIXED else 'settle'
             elif new['mode'] != 'cut' and prev['mode'] != 'cut' and new['mode'] != prev['mode'] and auto: kind = auto[0]
-            else: kind = C.get('cut_trans')               # every other layout cut (B-roll out, B-roll->B-roll, ...)
+            elif MIXED: kind = 'soft'
         if kind in (None, 'cut', 'hard'): continue
-        if b / FPS < 0.5 or b > n_total - round(0.6 * FPS): continue      # keep clear of the intro and the end-card glitch
+        if b / FPS < (0.15 if SOFT else 0.5) or b > n_total - round((0.2 if SOFT else 0.6) * FPS): continue      # keep clear of the intro and the end-card glitch
         if add_fx(b, kind, n_total) and new.get('trans') is None and kind == (auto[0] if auto else None):
             auto.pop(0)
 
@@ -186,6 +188,22 @@ def crop_rect(face, reg, aspect, face_frac, face_y, dx=0.0):
     x0 = min(max(cx - w / 2 - dx * w, rx0), rx1 - w)
     y0 = min(max(cy - face_y * h, ry0), ry1 - h)
     return (x0, y0, w, h)
+def centred_rect(face, reg, aspect, frac, fy, dx=0.0, pts=None, panel_h=SEAM_Y0):
+    """client: speaker centred in the split panel. When the camera edge stops the crop from centring the face,
+    zoom in a little (up to +0.10 face fraction) until the face sits within 2 % of the panel centre, but never
+    so far that any tracked face position comes within logo_clear of the logo (reference standard)."""
+    P_ = pts if pts is not None and len(pts) else np.array([face])
+    lx1 = LOGO_BOX[0] + 217; ly1 = LOGO_BOX[1] + LOGO_BOX[2]; m = C.get('logo_clear', 10) + 70   # margin for leans between scan samples
+    best = None
+    for k in range(11):
+        r = crop_rect(face, reg, aspect, frac + 0.01 * k, fy, dx)
+        x0, y0, w, h = r
+        left = (P_[:, 0] - P_[:, 2] / 2 - x0) / w * 1080; top = (P_[:, 1] - P_[:, 2] / 2 - y0) / h * panel_h
+        if ((left - lx1 < m) & (top - ly1 < m)).any(): break      # zooming further would bring the face onto the logo
+        off = abs((face[0] - x0) / w - 0.5 - dx)
+        if best is None or off < best[0] - 1e-4: best = (off, r)
+        if off < 0.02: break
+    return best[1] if best else crop_rect(face, reg, aspect, frac, fy, dx)
 full_cache = {}
 def full_rect(sec, who, f):
     """Full-frame punch-in, framed like the reference (face centre ~38 % down, face 0.26-0.42 of frame height).
@@ -213,12 +231,15 @@ def full_rect(sec, who, f):
         return cap_line - chin, top_v - logo_y1
     best = None
     dx0 = Ls.get('dx', 0)
-    for fr in np.arange(0.26, 0.425, 0.005):
+    for fr in np.arange(0.26, 0.455, 0.005):
         for yy in (fy, fy - 0.02, fy - 0.04, fy + 0.02, fy - 0.06):
             for dx in (dx0, dx0 + 0.04, dx0 + 0.08):      # nudge the face right, off the logo, only if needed
                 r = crop_rect(f, reg, 9 / 16, fr, yy, dx)
                 cs, ls = slack(r)
-                pen = abs(fr - frac0) * 2 + abs(yy - fy) + abs(dx - dx0) * 1.5
+                # judge the framing by where the face actually lands (crops clamp at the camera edge): a guest who
+                # sits low needs a tighter crop to reach the reference's ~38 % face line (and push wall signs out)
+                ach = (f[1] - r[1]) / r[3]
+                pen = abs(fr - frac0) * 1.0 + abs(ach - fy) * 3 + abs(dx - dx0) * 1.5
                 # 1) both clear  2) logo clears, caption drops the least  3) most slack overall
                 score = (0, pen) if min(cs, ls) >= 0 else (1, -cs, pen) if ls >= 0 else (2, -min(cs, ls))
                 if best is None or score < best[0]: best = (score, r, cs, ls)
@@ -349,21 +370,22 @@ def _onset(t, prev_end=None):
     return ENV0 + (lo + k) / 100
 
 def refine_mid(t, lo_t):
-    """Mid-speech word boundary. The forced aligner often places a word 80-150 ms late inside running speech
-    (measured on clip A: "absolute", "is that", "happens", "You got", "steal"). If a clear dip (a local minimum
-    >= 12 dB under the speech just before it, rising >= 8 dB within 80 ms: unvoiced onsets like 'fr' rise slowly) sits within 0.3 s before t and after
-    lo_t, the word begins at that rise. Only ever moves a caption earlier."""
+    """[A] Mid-speech word boundary. The forced aligner often places a word 80-270 ms late inside running speech
+    (clip A, hand-measured: "absolute", "is that", "nobody", "happens", "You got", "frequent", "steal"). If a clear dip
+    (a local minimum >= 12 dB under the 0.3 s before it, or near-silence) that then rises into real speech (> -45 dB,
+    >= 8 dB within 80 ms) sits within 0.3 s before t and after lo_t, the word begins where it reaches voice level.
+    Only ever moves a caption earlier; the deepest qualifying dip is the boundary. Off: "refine_mid": false."""
     if not C.get('refine_mid', True): return t
     i = int(round((t - ENV0) * 100)); lo = max(int((lo_t - ENV0) * 100) + 1, i - 30, 2)
-    best = None                                   # the deepest qualifying dip is the word boundary
+    best = None
     for k in range(lo, min(i + 1, len(ENV) - 9)):
         if ENV[k] <= ENV[k - 1] and ENV[k] <= ENV[k + 1]:
-            deep = ENV[max(0, k - 30):k].max() - ENV[k] >= 12 or ENV[k] < QDB + 5     # relative dip, or near-silence
-            if deep and ENV[k + 1:k + 9].max() - ENV[k] >= 8 and ENV[k + 1:k + 9].max() > -45:   # rises into real speech
+            deep = ENV[max(0, k - 30):k].max() - ENV[k] >= 12 or ENV[k] < QDB + 5
+            if deep and ENV[k + 1:k + 9].max() - ENV[k] >= 8 and ENV[k + 1:k + 9].max() > -45:
                 if best is None or ENV[k] < ENV[best]: best = k
     if best is None: return t
     k = best
-    while k < i and ENV[k] < max(ENV[best] + 8, VDB): k += 1     # onset = where it reaches voice level
+    while k < i and ENV[k] < max(ENV[best] + 8, VDB): k += 1
     r = ENV0 + k / 100
     return r if r < t - 0.03 else t
 
@@ -416,7 +438,7 @@ for k, c in enumerate(chunks):
     if merged and nxt is not None and len(c['words']) == 1 and nxt['start'] - c['start'] < 0.3:
         p = merged[-1]
         fits = len(p['words']) + 1 <= 3 and len(p['text']) + 1 + len(c['text']) <= 15
-        if p['who'] == c['who'] and fits and c['start'] - p['end'] < 1.0 and p['words'][-1]['w'].rstrip()[-1:] not in '.?!':   # joins sit under layout changes / B-roll, so a comma merge may cross one
+        if p['who'] == c['who'] and fits and c['start'] - p['end'] < 1.0 and p['words'][-1]['w'].rstrip()[-1:] not in '.?!' and not any(p['end'] <= x <= c['start'] for x in cut_points):
             p['words'] += c['words']; p['text'] += ' ' + c['text']; p['end'] = c['end']; p['punct'] = c['punct']
             continue
     merged.append(c)
@@ -440,7 +462,7 @@ for c in chunks:
     pe = prev_end.get(id(c['words'][0]))
     st = onset(c['start'], pe)
     if pe is not None: st = max(st, min(c['start'], pe))
-    if abs(st - c['start']) < 0.012:           # no pause snap moved it: refine a late mid-speech start
+    if abs(st - c['start']) < 0.012:           # [A] no pause snap moved it: refine a late mid-speech start
         k0 = allw.index(c['words'][0])
         lo_t = allw[k0 - 1]['s'] + 0.08 if k0 > 0 else c['start'] - 0.2
         r = refine_mid(st, lo_t)
@@ -456,23 +478,31 @@ for c in chunks:
             acc += (b - a) / FPS
 MAIN_WHO = C.get('default_speaker', 'guest')
 joins_out = [src_t_to_out_t(b / FPS - 1e-6) for a, b in segs[:-1]]
-layout_cuts_out = [i / FPS for i in range(1, N_MAIN) if out_sec[i] != out_sec[i - 1]]
-for i, c in enumerate(chunks):
-    # a chunk is replaced by the next chunk of the same track (main speaker track vs other-speaker track);
-    # it holds through short pauses (< 0.6 s), otherwise clears 0.2 s after its last word.
-    same = [d for d in chunks[i + 1:] if (d['who'] == MAIN_WHO) == (c['who'] == MAIN_WHO)]
+# every picture change (source joins and layout switches): captions change exactly ON these, never ride across one
+cuts_out = sorted(set([round(j * FPS) / FPS for j in joins_out] + [b / FPS for b in range(1, N_MAIN) if out_sec[b] != out_sec[b - 1]]))
+HOLD = C.get('cap_hold', 2.5)        # client: hold captions through pauses, so no shot sits without text
+PULL = C.get('cap_pull', 0.6)        # a caption whose word starts <= this after a cut appears ON the cut
+for c in chunks: c['at_cut'] = False
+order = sorted(range(len(chunks)), key=lambda k: chunks[k]['t0'])
+for n, i in enumerate(order):
+    c = chunks[i]
+    same = [chunks[k] for k in order[n + 1:] if (chunks[k]['who'] == MAIN_WHO) == (c['who'] == MAIN_WHO)]
     nxt = same[0] if same else None
     end = c['t1w'] + 0.20
-    if nxt is not None and nxt['t0'] - c['t1w'] < C.get('cap_hold_gap', 0.6):
+    if nxt is not None and nxt['t0'] - c['t1w'] < HOLD:
         end = nxt['t0']
     if nxt is not None:
         end = min(end, nxt['t0'])
-    # a caption held through a pause never rides across a join (it would jump with the layout): clear it there
-    # never across a layout cut: the new shot starts with the new caption (source joins always sit on a layout cut
-    # or inside B-roll, where holding the caption is invisible and keeps text on screen)
-    for j in layout_cuts_out:
-        if c['t1w'] - 1e-6 <= j < end: end = max(j, c['t1w'])
-        elif c['t0'] < j - 0.25 and j < end: end = j          # last word runs a few ms past the cut: end on the cut
+    for j in cuts_out:                                  # first cut after the words end: stop there
+        if c['t1w'] - 1e-6 <= j < end - 1e-6:
+            end = max(j, c['t1w'])
+            # whoever speaks next (any track) within PULL after the cut appears on the cut itself
+            for k in order[n + 1:]:
+                d = chunks[k]
+                if j < d['t0'] <= j + PULL and not d['at_cut']:
+                    d['t0'] = j; d['at_cut'] = True
+                break
+            break
     c['t1'] = end
 def chunk_kind(c, sec):
     """'main' or 'react'"""
@@ -484,6 +514,17 @@ def chunk_kind(c, sec):
 # ---------------- static layers ----------------
 logo = Image.open(P(C.get('logo', 'debtdoctor/assets/logo.png'))).convert('RGBA')
 lh = round(LOGO_BOX[2] * S); logo = logo.resize((round(logo.width * lh / logo.height), lh), Image.LANCZOS)
+# soft dark shade behind the logo so it never fights busy backgrounds (wall signs, shelves, bright stock)
+def _logo_shade():
+    k = C.get('logo_shade', 0.32)
+    if not k: return None
+    W, H = OW, round(560 * S)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    cx, cy = (LOGO_BOX[0] + 108) * S, (LOGO_BOX[1] + LOGO_BOX[2] / 2) * S
+    d = np.sqrt(((xx - cx) / (330 * S)) ** 2 + ((yy - cy) / (230 * S)) ** 2)
+    a = np.clip(1 - d, 0, 1) ** 1.6 * k * 255
+    return Image.fromarray(np.dstack([np.zeros((H, W, 3), np.uint8), a.astype(np.uint8)]), 'RGBA')
+LOGO_SHADE = _logo_shade()
 cap_cache = {}
 def cap_img(text, color, weight):
     k = (text, color, weight)
@@ -546,7 +587,7 @@ def compose(i):
         y0, y1 = round(SEAM_Y0 * S), round(SEAM_Y1 * S)
         ft = face_for(sec, top); fb = face_for(sec, bot)
         g = lambda k, d: L.get(k, C.get(k, d))         # per-section override, then clip default
-        rt = crop_rect(ft, cam_region(sec, top), OW / y0, g('split_top_face_frac', 0.36), g('split_top_face_y', 0.36), L.get('top_dx', 0))
+        rt = centred_rect(ft, cam_region(sec, top), OW / y0, g('split_top_face_frac', 0.36), g('split_top_face_y', 0.36), L.get('top_dx', 0), face_pts.get((sec, top)))
         rb = crop_rect(fb, cam_region(sec, bot), OW / (OH - y1), g('split_bot_face_frac', 0.30), g('split_bot_face_y', 0.40))
         canvas[:y0] = crop_resize(frame, to_frame(rt, top, view), OW, y0)
         canvas[y0:y1] = 255
@@ -561,10 +602,10 @@ def compose(i):
     elif mode == 'cut':
         canvas[:] = stocks[sec].get(i - round(sec_out_start[sec] * FPS))
     t = i / FPS
-    if i == 0: canvas[:] = 0                      # reference opens on one black frame with the logo strips
+    if i == 0 and not SOFT: canvas[:] = 0         # reference opens on one black frame with the logo strips
     img = Image.fromarray(canvas).convert('RGBA')
     fxp, logo_under = FX.get(i, (None, False))
-    logo_now = logo if t >= 0.17 else Image.fromarray(fx.logo_reveal(np.array(logo), t, FPS))
+    logo_now = logo if (t >= 0.17 or SOFT) else Image.fromarray(fx.logo_reveal(np.array(logo), t, FPS))
     boxes = []
     for c in chunks:
         if c['t0'] - 1e-6 <= t < c['t1'] - 1e-6:
@@ -574,8 +615,8 @@ def compose(i):
             else:
                 layer, ct, w = cap_img(c['text'], COLOR[c['who']], CAP_WEIGHT); top_y = cap_top(sec, mode)
             x = round(OW / 2 - layer.width / 2); y = round(top_y * S - ct)
-            if i == 0: continue
-            if c['t0'] < 0.2 and i == max(1, math.ceil(c['t0'] * FPS - 1e-6)):     # first caption fades up over 1 frame
+            if i == 0 and not SOFT: continue
+            if not SOFT and c['t0'] < 0.2 and i == max(1, math.ceil(c['t0'] * FPS - 1e-6)):     # first caption fades up over 1 frame
                 layer = layer.copy(); layer.putalpha(layer.split()[3].point(lambda v: int(v * 0.6)))
             img.alpha_composite(layer, (x, y))
             bb = layer.getbbox(); boxes.append(('cap', x + bb[0], y + bb[1], x + bb[2], y + bb[3]))
@@ -602,12 +643,13 @@ def compose(i):
                 full[oy:oy + nh, ox:ox + nw] = sc
                 pl = Image.fromarray(np.clip(full, 0, 255).astype(np.uint8))
             x = round(OW / 2 - pl.width / 2); y = round((cap_top(sec, mode) - PILL['gap']) * S - pl.height / 2)
-            if i > 0: img.alpha_composite(pl, (x, y))
+            if i > 0 or SOFT: img.alpha_composite(pl, (x, y))
             bb = PILL_IMG.getbbox(); boxes.append(('pill', x + bb[0], y + bb[1], x + bb[2], y + bb[3]))
     lb = (round(LOGO_BOX[0] * S), round(LOGO_BOX[1] * S), round(LOGO_BOX[0] * S) + logo.width, round(LOGO_BOX[1] * S) + logo.height)
     boxes.append(('logo',) + lb)
     qc_boxes.append((i, mode, boxes))
     lpos = (round(LOGO_BOX[0] * S), round(LOGO_BOX[1] * S))
+    if LOGO_SHADE is not None: img.alpha_composite(LOGO_SHADE, (0, 0))
     if fxp is not None and logo_under: img.alpha_composite(logo_now, lpos)
     out = np.array(img.convert('RGB'))
     if fxp is not None: out = fx.apply(out, fxp, seed=i)      # effect hits picture + captions + pill (as in the reference)
@@ -626,7 +668,7 @@ def endcard_frames():
 # ---------------- run ----------------
 warn = set(); qc_faces = []; qc_boxes = []
 plan_transitions(N_MAIN)
-EC_O, EC_N = fx.sequence('endcard', FPS)
+EC_O, EC_N = fx.sequence('soft_end' if SOFT else 'endcard', FPS)
 for j, p in enumerate(EC_O):                    # prism into the end card on the last main frames
     FX[N_MAIN - len(EC_O) + j] = (p, False)
 FX_LOG.append((round((N_MAIN) / FPS, 3), 'endcard'))
@@ -678,12 +720,10 @@ fc2 = fc + [f'{pre},{ln2},aresample=192000,alimiter=limit=0.75:attack=2:release=
 E = C['endcard']
 fc2.append(f'[1:a]atrim={E["from"]}:{E["to"]},asetpts=PTS-STARTPTS,aresample=48000,volume={A.get("endcard_gain_db", 0)}dB[ec]')
 ins = ['-i', SRC, '-i', P(E['src'])]
-MU = C.get('music')
-SFXM = C.get('sfx', {})                         # {transition kind: [file, gain_db, offset_s]} + 'events': [[t, file, gain_db]]
-events = []
-for t_b, kind in FX_LOG:
-    if kind in SFXM: f, g, off = SFXM[kind]; events.append((t_b + off, f, g))
-for t_e, f, g in SFXM.get('events', []): events.append((t_e, f, g))
+MU = C.get('music')                             # [A] {src, start, gain_db, duck_threshold, duck_ratio}: bed ducked by the voice
+SFXM = C.get('sfx', {})                         # [A] {transition kind: [file, gain_db, offset_s]}, plus 'events': [[t, file, gain_db]]
+events = [(t_b + SFXM[kind][2], SFXM[kind][0], SFXM[kind][1]) for t_b, kind in FX_LOG if kind in SFXM]
+events += [(t_e, f, g) for t_e, f, g in SFXM.get('events', [])]
 if not MU and not events:
     fc2.append('[main][ec]concat=n=2:v=0:a=1[aout]')
 else:
@@ -693,9 +733,8 @@ else:
     mix = ['[vo1]']; k = 2
     if MU:
         ins += ['-i', P(MU['src'])]
-        # music under the voice: track gain, EQ dips where the voice lives, then ducked by the voice (sidechain)
         fc2.append(f'[vo]asplit=2[vo1][key];[{k}:a]atrim=start={MU.get("start", 0)}:duration={total:.3f},asetpts=PTS-STARTPTS,'
-                   f'aresample=48000,aformat=channel_layouts=stereo,volume={MU.get("gain_db", -18)}dB,'
+                   f'aresample=48000,aformat=channel_layouts=stereo,volume={MU.get("gain_db", -16)}dB,'
                    f'equalizer=f=1800:t=q:w=1:g=-6,equalizer=f=3500:t=q:w=1:g=-5[mu];'
                    f'[mu][key]sidechaincompress=threshold={MU.get("duck_threshold", 0.02)}:ratio={MU.get("duck_ratio", 6)}:'
                    f'attack=20:release=400:makeup=1[mud]')
@@ -703,18 +742,17 @@ else:
     else:
         fc2.append('[vo]anull[vo1]')
     for j, (t_e, f, g) in enumerate(events):
-        ins += ['-i', P(f)]
-        ms = max(0, int(round(t_e * 1000)))
+        ins += ['-i', P(f)]; ms = max(0, int(round(t_e * 1000)))
         fc2.append(f'[{k}:a]aresample=48000,aformat=channel_layouts=stereo,volume={g}dB,adelay={ms}|{ms}[sx{j}]')
         mix.append(f'[sx{j}]'); k += 1
     fc2.append(f'{"".join(mix)}amix=inputs={len(mix)}:normalize=0:duration=first,'
                'aresample=192000,alimiter=limit=0.75:attack=1:release=40:level=disabled,aresample=48000[aout]')
-    INFO.append(f'audio: music {"on" if MU else "off"}, sfx events {[(round(t, 2), f.split("/")[-1], g) for t, f, g in events]}')
+    INFO.append(f'audio: music {"on" if MU else "off"}, sfx {[(round(t, 2), f.split("/")[-1], g) for t, f, g in events]}')
 tmpa = args.out + '.a.wav'
 subprocess.run(['ffmpeg', '-v', 'error', '-y'] + ins + ['-filter_complex', ';'.join(fc2), '-map', '[aout]',
                 '-ac', '2', tmpa], check=True)
-if args.qc:                                     # voice-only stem (before music/SFX) so QC can measure sync on the voice
-    stem = fc2[:len(fc) + 2] + ['[main][ec]concat=n=2:v=0:a=1[vstem]']   # segment chains + voice master + end card
+if args.qc:                                     # [A] voice-only stem: with music in the mix, QC measures sync on the voice
+    stem = fc2[:len(fc) + 2] + ['[main][ec]concat=n=2:v=0:a=1[vstem]']
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', SRC, '-i', P(E['src']), '-filter_complex', ';'.join(stem),
                     '-map', '[vstem]', '-ac', '1', '-ar', '16000', args.qc.replace('.json', '.voice.wav')], check=True)
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmpv, '-i', tmpa, '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
@@ -724,7 +762,7 @@ os.remove(tmpv); os.remove(tmpa)
 if args.qc:
     json.dump({'fps': FPS, 'size': [OW, OH], 'n_main': N_MAIN, 'n_end': len(ec), 'warn': sorted(warn),
                'chunks': [{'text': c['text'], 'who': c['who'], 't0': round(c['t0'], 3), 't1': round(c['t1'], 3),
-                           'w0': round(src_t_to_out_t(c['start']), 3), 'w1': round(c['t1w'], 3)} for c in chunks],
+                           'w0': round(src_t_to_out_t(c['start']), 3), 'w1': round(c['t1w'], 3), 'at_cut': c['at_cut']} for c in chunks],
                'boxes': qc_boxes, 'faces': [(i, m, w, list(map(float, r)), list(map(float, f))) for i, m, w, r, f in qc_faces],
                'out_src': out_src, 'sections': out_sec,
                'fx_frames': sorted(set(FX) | {0}) + [N_MAIN + j for j in range(len(EC_N))], 'transitions': FX_LOG}, open(args.qc, 'w'))

@@ -66,25 +66,46 @@
   },
   {
    "from": 989.25,
-   "to": 993.4,
+   "to": 992.583,
    "mode": "full",
    "who": "guest",
    "dx": 0.08
   },
   {
-   "from": 993.4,
-   "to": 997.375,
+   "from": 992.583,
+   "to": 995.417,
    "mode": "cut",
-   "clip": "work/debtdoctor/stock/m18262.mp4",
-   "ss": 7.0,
-   "cx": 0.3
+   "clip": "work/debtdoctor/stock/m4813.mp4",
+   "ss": 2.0,
+   "cx": 0.62
+  },
+  {
+   "from": 995.417,
+   "to": 997.375,
+   "mode": "split",
+   "top": "guest",
+   "bottom_from": 1118.0,
+   "top_dx": 0.06,
+   "split_top_face_y": 0.32,
+   "split_top_face_frac": 0.42
   },
   {
    "from": 998.0,
+   "to": 1000.75,
+   "mode": "cut",
+   "clip": "work/debtdoctor/stock/m4526.mp4",
+   "ss": 7.45,
+   "cx": 0.32
+  },
+  {
+   "from": 1000.75,
    "to": 1003.917,
-   "mode": "full",
-   "who": "guest",
-   "dx": 0.08
+   "mode": "split",
+   "top": "guest",
+   "bottom_from": 1128.0,
+   "top_dx": 0.06,
+   "split_top_face_y": 0.32,
+   "split_top_face_frac": 0.42
   },
   {
    "from": 1004.583,
@@ -96,6 +117,21 @@
   },
   {
    "from": 1013.3,
+   "to": 1023.375,
+   "mode": "split",
+   "top": "guest",
+   "top_dx": 0.1
+  },
+  {
+   "from": 1023.375,
+   "to": 1026.25,
+   "mode": "cut",
+   "clip": "work/debtdoctor/stock/m313.mp4",
+   "ss": 9.5,
+   "cx": 0.24
+  },
+  {
+   "from": 1026.25,
    "to": 1028.667,
    "mode": "split",
    "top": "guest",
@@ -112,9 +148,9 @@
    "from": 1049.042,
    "to": 1051.792,
    "mode": "cut",
-   "clip": "work/debtdoctor/stock/m3417.mp4",
-   "ss": 2.0,
-   "cx": 0.5
+   "clip": "work/debtdoctor/stock/m8729.mp4",
+   "ss": 3.0,
+   "cx": 0.55
   },
   {
    "from": 1053.167,

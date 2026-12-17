@@ -110,3 +110,16 @@ Also eyeball stills at every section boundary (`--frames t1,t2,...`).
 ## 6. Delivery
 360p proxy, then stop for review. HD master: `--height 1920`, crf ~16. Then covers (2 options, closed mouth).
 Then a Drive upload when asked. Commit code and configs; media stays out of git.
+
+## Client overrides (17 Dec, after the clip A review; these win over the reference)
+- Captions: Inter Display ExtraBold + thin black stroke + deeper offset drop shadow on top of the reference halo
+  (`lib/text.py` STYLE). Captions hold through pauses (`cap_hold` 2.5 s) and change exactly ON every picture change
+  (source join or layout switch); the next caption appears on the cut when its word follows within `cap_pull` 0.6 s.
+  QC prints `Caption coverage` (target: 99%+, no gaps) and `dead air after the cut ... trim it`: trim those pauses.
+- Transitions: `trans_style: soft` (default): one minimal soft ease-in at every layout cut and into the end card; no
+  glitch/wash/ghost/prism, no black first frame. `trans_style: reference` brings the measured reference set back.
+- Framing: split speaker auto-centred (zooms in up to +0.10 while keeping the logo clear); full shots judged by where
+  the face actually lands, so a guest who sits low gets a tighter crop at the ~38 % line (pushes wall signs out from
+  behind the logo). A soft shade sits behind the logo (`logo_shade` 0.32).
+- B-roll: MALE-ONLY people actually doing the work, literal to the line; Free licence only.
+- End card: original CTA card (lib/endcard.py, being built), not the sample's.
