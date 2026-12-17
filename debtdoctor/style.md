@@ -28,22 +28,29 @@ Measured with ffprobe/ffmpeg on the downloaded file (kept out of git in raw/debt
 ## Branding
 - Top-left logo for the whole video: gold "DEBT DOCTOR" condensed type with a red heartbeat line; about 20% frame width,
   starts about 8% from the left edge at y about 8%. Sits on the active speaker's top-left corner, clear of the face.
-- End card (about 60.4 s to 69.6 s, about 9 s): navy night-sky gradient, city skyline silhouette at the bottom.
+- End card (about 64.9 s to 69.6 s, about 4.7 s; measured from frame colour, it starts right after the last word at 64.9 s): navy night-sky gradient, city skyline silhouette at the bottom.
   Logo animates in centre, then moves up with "BILL BYMEL / Host, New episodes weekly".
   Headline in condensed bold caps (Anton/Bebas-like): "DISTRESSED DEBT? GET THE" white + "PRESCRIPTION." gold.
   A red heartbeat line sweeps under it, then two outlined CTA pills: "WATCH ON YOUTUBE @billbymeldebtdoctor" and
   "LISTEN ON APPLE & SPOTIFY THE DEBT DOCTOR PODCAST", then "Distressed real estate and specialty finance, every week. Link in bio."
 
 ## Edit rhythm
-- Hard cuts only (scene detect at 7.3, 10.0, 12.4, 15.8, 26.8, 28.8, 31.1, 36.8, 51.3, 60.4 s) plus speaker swaps.
+- Hard cuts only (scene detect at 7.3, 10.0, 12.4, 15.8, 26.8, 28.8, 31.1, 36.8, 51.3, 60.4 s; end card at 64.9 s) plus speaker swaps.
 - Full-frame cutaways, about 2-4 s each, purely illustrative stock/film: bank counter queue (about 8-10 s),
   woman with a loan document (about 12-14 s, "private lenders... can kick the can"), a Wolf of Wall Street phone clip
   (about 30-36 s, "Wall Street... capital"). Voice continues, captions stay.
   Note: the film clip is third-party copyright; use licensed stock for our own cuts.
 
-## Not yet done (be honest)
-- No transcript (faster-whisper missing in the container: `pip install faster-whisper` first).
-- Music/SFX presence and level not checked.
+## Transcript and audio (faster-whisper medium, 242 words, `sample_words.json`, script `transcribe.py`)
+- Dialogue, both speakers, no pauses cut out: banks vs private lenders; "kick the can down the road"; Bill's credit/street-level
+  view vs the investment bankers who raise capital; "a disconnect ... I wish we were able to work better together". Speech runs 0.0 to 64.92 s.
+- Speech is continuous with a short caption per 2-3 words. No scripted voice-over.
+- NO music bed: the noise floor drops below -45 dB at every pause, with only 5 silences >= 0.25 s (all in the end card).
+  Level of speech is -28 to -38 dB RMS (unmastered, uneven between the two speakers).
+- End card audio: faint blips about -54 to -57 dB between 65.2 and 69.6 s (soft UI/whoosh-type SFX, near silent), no music.
+- Takeaway for our builds: the client sample uses no music, so ask Bill whether music is wanted; if yes keep it under the
+  house rule (about 27 dB under speech). Level both speakers evenly, then master to -14 LUFS.
+
+## Still open
 - Fonts not identified exactly; pick the closest free match and confirm with the client.
-- Only one source video (Drive folder has just "1. How Loans Actually Blow Up.mp4", same size as the sample, so likely the
-  same file; the "sample" may already be the finished edit and the raw may not be in the folder yet).
+- Drive folder has one file, same size as the sample, so the sample may be the finished edit; ask the client for raw footage.
