@@ -20,8 +20,10 @@ mkdir -p raw/debtdoctor work/debtdoctor/stock deliver/debtdoctor
 curl -L -o raw/debtdoctor/v2_raw.mp4 "https://drive.usercontent.google.com/download?id=1hAUu87h98niPxQx-HaUn0IX5Q4Q7kF_9&export=download&confirm=t"
 curl -L -o raw/debtdoctor/sample.mp4 "https://drive.usercontent.google.com/download?id=1GQX8EG644yYXZF0AGqw4M48F_3PdG5Wb&export=download&confirm=t"
 ```
-Stock: Mixkit (free licence), `https://assets.mixkit.co/videos/{id}/{id}-1080.mp4` (fallback `-720.mp4`) into
-`work/debtdoctor/stock/m{id}.mp4`. Find ids on the tag pages `https://mixkit.co/free-stock-video/<tag>/` (the search parameter is ignored).
+Stock: Mixkit, `https://assets.mixkit.co/videos/{id}/{id}-1080.mp4` into `work/debtdoctor/stock/m{id}.mp4`. Find ids on the
+tag pages `https://mixkit.co/free-stock-video/<tag>/` (the search parameter is ignored). **Licence check, every clip:** open its
+page and require `"copyrightNotice":"Mixkit Stock Video Free License"` (`curl -sL <page> | grep -o 'copyrightNotice":"[^"]*'`).
+Items marked "Mixkit Restricted License" (typically the 720p-only ones) are NOT cleared for this client's promo reels: never use them.
 Fonts: Inter Display at `/usr/share/fonts/opentype/inter/InterDisplay-*.otf`. Logo: `debtdoctor/assets/logo.png`.
 
 ## Reference look (measured 17 Dec, frame by frame; the engine implements all of it, don't override)
@@ -73,11 +75,18 @@ quiet / -55 dB voice (`onset_quiet_db`, `onset_voice_db`): the guest mic can sit
   hook pill has gone, then **full** punch-in, short **cut** stock cutaways (1.5-4 s, straight cut in and out), split again
   every 10-15 s, and end on split. Full-frame framing is fitted automatically per section (face 0.26-0.42 of frame
   height, centre ~38 %) against every tracked face position, so the chin clears the caption and the brow clears the
-  logo. A build warning `full section N: overlay clearance short` means that shot can't be framed cleanly (usually a
-  lean-in): shorten the full section or switch to split/B-roll there. Never ship with that warning.
-  The fit keeps a 65 px margin (`cap_clear`) so QC's 40 px holds on leans between scan samples. Keep captions at the
-  reference position (full/cut cap-top 1318); `full_cap_top`/`cut_cap_top` exist only as a last resort and are a
-  visible deviation from the reference. Per-section overrides: `face_frac`, `face_y`, `trans`.
+  logo. Stray detections (bill portraits, posters, hands) are dropped before fitting. When the camera itself makes 1318
+  unreachable (a guest who sits low in a full-height solo crop), the engine lowers THAT section's captions by the
+  measured shortfall only (`info: captions lowered N px`, capped by `max_cap_drop` 120) and nudges the face right off
+  the logo if needed. A build warning `full section N: overlay clearance short` means the shot can't be framed cleanly
+  even so: shorten the full section or switch to split/B-roll there. Never ship with that warning.
+  The fit keeps a 65 px margin (`cap_clear`) so QC's 40 px holds on leans between scan samples. Don't set clip-wide
+  `cap_top`/`full_cap_top`/`logo_box`: they move every caption off the reference position. Per-section overrides:
+  `face_frac`, `face_y`, `dx`, `trans`; splits: `split_top_face_frac/_y`, `top_dx`, `split_bot_face_frac/_y`.
+  A solo-view span can still be a split with `bottom_from: <src time>` (listener panel borrowed from a gallery span
+  where the other person is silently listening; it advances in real time).
+- Stock windows must not show a face/portrait in the caption band (Haar flags a $100-bill Franklin) and must not
+  strobe (fast bill-counting flips read as hard cuts in QC). People-in-finance shots, calm motion, like the reference.
 - `hook`: `{"text": "...", "until": ~4.4, "blur": 0.4}`. Title Case, ≤ 5 words. It must only appear while in split.
 - `speaker_overrides` / `gain_spans` lift Bill's lines (+18 dB) so both voices sit level.
 - `endcard`: sample 64.733-69.636 reused as is (prism transition into it is automatic).

@@ -38,9 +38,10 @@ SW, SH = 1920, 1080
 SEAM_Y0, SEAM_Y1 = 900, 915
 CAP_SIZE = 98; CAP_TRACK = -0.04             # Inter Display ExtraBold: glyph-fit best match to the reference (IoU 0.825)
 CAP_WEIGHT = C.get('cap_weight', 'ExtraBold')
-CAP_TOP = {'split': 799, 'full': C.get('full_cap_top', 1318), 'cut': C.get('cut_cap_top', 1318)}   # 1318 = reference
+CAP_TOP = dict({'split': 799, 'full': C.get('full_cap_top', 1318), 'cut': C.get('cut_cap_top', 1318)},   # 1318 = reference
+               **C.get('cap_top', {}))                       # per-clip override: last resort only (see skill)
 REACT_TOP = 1552
-LOGO_BOX = (105, 161, 159)                        # x, y, height
+LOGO_BOX = tuple(C.get('logo_box', (105, 161, 159)))   # x, y, height (reference); per-clip nudge allowed
 GOLD = tuple(int(C.get('guest_color', '#FBBC47')[i:i+2], 16) for i in (1, 3, 5))
 WHITE = (255, 255, 255)
 COLOR = {'guest': GOLD, 'host': WHITE}
@@ -67,11 +68,11 @@ def src_t_to_out_t(t):
 # layout sections in source time -> per output frame
 layout = C['layout']
 def section_for(sf):
-    t = sf / FPS
+    # compare on the frame grid: a 'from' typed as 1028.667 must still own frame 24688 (= 1028.6667 s)
     for i, L in enumerate(layout):
-        if L['from'] - 1e-6 <= t < L['to'] - 1e-6:
+        if fr(L['from']) <= sf < fr(L['to']):
             return i
-    return len(layout) - 1
+    raise ValueError(f'source frame {sf} ({sf / FPS:.3f} s) is in no layout section')
 out_sec = [section_for(s) for s in out_src]
 # output start time of each section
 sec_out_start = {}
@@ -133,11 +134,19 @@ def cam_shift(who, view):
 def views_in(sec):
     L = layout[sec]
     return {scan_view(x) for x in scan if L['from'] <= x['t'] <= L['to']}
+def borrowed(sec, who):
+    """split sections whose source is a solo view can take the LISTENER panel from another gallery span
+    ('bottom_from': source time). Returns that span (t0, t1) when it applies to `who`, else None."""
+    L = layout[sec]
+    if L['mode'] != 'split' or L.get('bottom_from') is None or who == L['top']: return None
+    n = sum(1 for s in out_sec if s == sec)
+    return (L['bottom_from'], L['bottom_from'] + n / FPS)
 def face_for(sec, who):
     """median face (cx, cy, size) in the speaker's CAMERA coordinates over the whole section (both views)."""
     k = (sec, who)
     if k in face_cache: return face_cache[k]
     L = layout[sec]
+    if borrowed(sec, who): L = {'from': borrowed(sec, who)[0], 'to': borrowed(sec, who)[1]}
     def collect(a, b):
         pts = []
         for x in scan:
@@ -148,24 +157,31 @@ def face_for(sec, who):
         return pts
     pts = collect(L['from'] - 0.3, L['to'] + 0.3) or collect(L['from'] - 5, L['to'] + 5) or collect(-1e9, 1e9)
     a = np.array(pts)
+    m = np.median(a, axis=0)
+    # drop stray detections (a $100-bill portrait, a poster, a hand) before they steer framing: size within
+    # 0.7-1.4x the section median and centre within 0.6 face-widths of the median centre
+    ok = (a[:, 2] > 0.7 * m[2]) & (a[:, 2] < 1.4 * m[2]) & (np.hypot(a[:, 0] - m[0], a[:, 1] - m[1]) < 0.6 * m[2])
+    if ok.sum() >= max(1, len(a) // 2): a = a[ok]
     face_cache[k] = tuple(np.median(a, axis=0))
     face_pts[k] = a
     return face_cache[k]
 face_pts = {}
 def cam_region(sec, who):
+    if borrowed(sec, who): return (TILE_OFF, 0, TILE_OFF + 960, 1080)
     vs = views_in(sec)
     if 'G' in vs:   # must stay inside the part of the camera that the gallery tile shows
         return (TILE_OFF, 0, TILE_OFF + 960, 1080)
     return (0, 0, 1920, 1080)
 
-def crop_rect(face, reg, aspect, face_frac, face_y):
-    """aspect = w/h of the panel. Returns (x0,y0,w,h) in camera pixels."""
+def crop_rect(face, reg, aspect, face_frac, face_y, dx=0.0):
+    """aspect = w/h of the panel; dx shifts the face right (+) by that fraction of the panel width.
+    Returns (x0,y0,w,h) in camera pixels."""
     cx, cy, fs = face
     rx0, ry0, rx1, ry1 = reg
     h = fs / face_frac
     h = min(h, ry1 - ry0, (rx1 - rx0) / aspect)
     w = h * aspect
-    x0 = min(max(cx - w / 2, rx0), rx1 - w)
+    x0 = min(max(cx - w / 2 - dx * w, rx0), rx1 - w)
     y0 = min(max(cy - face_y * h, ry0), ry1 - h)
     return (x0, y0, w, h)
 full_cache = {}
@@ -176,8 +192,9 @@ def full_rect(sec, who, f):
     Picks the framing closest to the configured one that satisfies both; otherwise the one with most slack + warning."""
     k = (sec, who)
     if k in full_cache: return full_cache[k]
-    reg = cam_region(sec, who); fy = layout[sec].get('face_y', C.get('full_face_y', 0.38))
-    frac0 = layout[sec].get('face_frac', C.get('full_face_frac', 0.33))
+    Ls = layout[sec]; reg = cam_region(sec, who)
+    fy = Ls.get('face_y', Ls.get('full_face_y', C.get('full_face_y', 0.38)))
+    frac0 = Ls.get('face_frac', Ls.get('full_face_frac', C.get('full_face_frac', 0.33)))
     # reference-measured clearances (sample full shots): caption cap-top >= 40 px below the raw face box (chin),
     # logo bottom >= 10 px above the raw face box (the reference sits the logo on the hair, ~14 px above the brow line)
     cap_line = (CAP_TOP['full'] - C.get('cap_clear', 65)) / 1920   # fit margin 65 (QC needs >= 40; scan misses some leans)
@@ -191,17 +208,32 @@ def full_rect(sec, who, f):
         top = cy - 0.5 * s
         near_logo = left < logo_x1
         top_v = top[near_logo].min() - 0.005 if near_logo.any() else 1.0
-        return min(cap_line - chin, top_v - logo_y1)
+        return cap_line - chin, top_v - logo_y1
     best = None
+    dx0 = Ls.get('dx', 0)
     for fr in np.arange(0.26, 0.425, 0.005):
         for yy in (fy, fy - 0.02, fy - 0.04, fy + 0.02, fy - 0.06):
-            r = crop_rect(f, reg, 9 / 16, fr, yy)
-            sl = slack(r)
-            score = (0 if sl >= 0 else 1, abs(fr - frac0) * 2 + abs(yy - fy) if sl >= 0 else -sl)
-            if best is None or score < best[0]: best = (score, r, sl, fr, yy)
-    if best[2] < 0: warn.add(f'full section {sec} ({who}): overlay clearance short by {-best[2] * 1920:.0f} px at best framing')
-    full_cache[k] = best[1]
-    return best[1]
+            for dx in (dx0, dx0 + 0.04, dx0 + 0.08):      # nudge the face right, off the logo, only if needed
+                r = crop_rect(f, reg, 9 / 16, fr, yy, dx)
+                cs, ls = slack(r)
+                pen = abs(fr - frac0) * 2 + abs(yy - fy) + abs(dx - dx0) * 1.5
+                # 1) both clear  2) logo clears, caption drops the least  3) most slack overall
+                score = (0, pen) if min(cs, ls) >= 0 else (1, -cs, pen) if ls >= 0 else (2, -min(cs, ls))
+                if best is None or score < best[0]: best = (score, r, cs, ls)
+    _, r, cs, ls = best
+    drop = 0 if cs >= 0 else int(np.ceil(-cs * 1920 / 2) * 2)
+    # the camera itself can make 1318 unreachable (guest sits low in a full-height crop): lower THIS section's
+    # captions by the shortfall only, never more than max_cap_drop, and never at the cost of the logo
+    if ls < 0 or drop > C.get('max_cap_drop', 120):
+        warn.add(f'full section {sec} ({who}): overlay clearance short (caption {min(cs, 0) * 1920:.0f} px, logo {min(ls, 0) * 1920:.0f} px) at best framing')
+    elif drop:
+        SEC_CAP[sec] = CAP_TOP['full'] + drop
+        INFO.append(f'full section {sec} ({who}): captions lowered {drop} px to {SEC_CAP[sec]} (camera geometry)')
+    full_cache[k] = r
+    return r
+SEC_CAP = {}; INFO = []
+def cap_top(sec, mode):
+    return SEC_CAP.get(sec, CAP_TOP[mode]) if mode == 'full' else CAP_TOP[mode]
 def to_frame(rect, who, view):
     x0, y0, w, h = rect
     return (x0 + cam_shift(who, view), y0, w, h)
@@ -281,7 +313,7 @@ def _onset(t, prev_end=None):
         while k > max(0, i - 25) and ENV[k - 1] > QDB: k -= 1
         q = k
         while q > max(0, k - 15) and ENV[q - 1] < QDB: q -= 1
-        if k < i and k - q >= 12 and (prev_end is None or ENV0 + q / 100 >= prev_end - 0.02):
+        if k < i and k - q >= 9 and (prev_end is None or ENV0 + q / 100 >= prev_end - 0.02):   # >= 90 ms gap
             while k < i and ENV[k] < VDB: k += 1
             return ENV0 + k / 100
     if ENV[i:i + 3].max() < QDB:      # aligned start still lies in silence: snap forward to the real onset (<= 0.4 s)
@@ -302,11 +334,16 @@ def _onset(t, prev_end=None):
     if not runs: return t
     k = min(runs, key=lambda e: abs(e - (i - lo)))
     while k < len(seg) and seg[k] < VDB: k += 1
-    # a further silence (>= 40 ms) between that onset and the aligned word means the onset was a breath: keep t
+    # a further silence (>= 40 ms) between that onset and the aligned word means the onset may be a breath: keep t,
+    # unless that earlier sound is as loud as speech (within 15 dB of the word): then it is the word itself
+    # (the aligner squeezed a short word like "He" late) and the caption must start with it
     q = 0
-    for v in seg[k:i - lo]:
+    for j, v in enumerate(seg[k:i - lo]):
         q = q + 1 if v < QDB else 0
-        if q >= 4: return t
+        if q >= 4:
+            blob = seg[k:k + j - 3]
+            if len(blob) == 0 or blob.max() < ENV[i:i + 25].max() - 15: return t
+            break
     return ENV0 + (lo + k) / 100
 
 def clean(w):
@@ -327,7 +364,8 @@ for w in words:
         w['s'] = nxt[0]
     brk = (cur is None or cur['who'] != who or len(cur['words']) >= 3
            or len(cur['text']) + 1 + len(txt) > 15
-           or w['s'] - cur['end'] > 0.30
+           or w['s'] - cur['end'] > C.get('cap_gap', 0.30)
+           or txt.lower() == clean(cur['words'][-1]['w']).lower()      # a repeat/stutter starts its own caption
            or cur['punct']
            or any(cur['end'] <= c <= w['s'] for c in cut_points))
     if brk:
@@ -345,7 +383,8 @@ for c in chunks:
         p = merged[-1]
         tight = c['start'] - p['words'][0]['s'] < 0.42 and len(p['words']) == 1
         fits = len(p['words']) + len(c['words']) <= 3 and len(p['text']) + 1 + len(c['text']) <= 16
-        if p['who'] == c['who'] and tight and fits and not any(p['end'] <= x <= c['start'] for x in cut_points):
+        sentence_end = p['words'][-1]['w'].rstrip()[-1:] in '.?!'
+        if p['who'] == c['who'] and tight and fits and not sentence_end and not any(p['end'] <= x <= c['start'] for x in cut_points):
             p['words'] += c['words']; p['text'] = p['text'] + ' ' + c['text']; p['end'] = c['end']; p['punct'] = c['punct']
             continue
     merged.append(c)
@@ -361,6 +400,17 @@ for k, c in enumerate(chunks):
             continue
     merged.append(c)
 chunks = merged
+# rebalance 3+1 -> 2+2 when the trailing single word would flash (< 0.3 s before the next caption)
+_aw = [w for w in words if clean(w['w'])]
+for a, b in zip(chunks, chunks[1:]):
+    if a['who'] == b['who'] and len(a['words']) == 3 and len(b['words']) == 1 and not any(a['end'] <= x <= b['start'] for x in cut_points):
+        nxt = [w['s'] for w in _aw if w['s'] > b['words'][-1]['s'] + 1e-3]
+        if nxt and nxt[0] - b['start'] < 0.3:
+            b['words'].insert(0, a['words'].pop())
+            for c in (a, b):
+                c['text'] = ' '.join(clean(w['w']) for w in c['words'])
+                c['start'], c['end'] = c['words'][0]['s'], c['words'][-1]['e']
+                c['punct'] = c['words'][-1]['w'].rstrip()[-1:] in '.?!'
 # timing in output seconds
 prev_end = {}
 allw = sorted(words, key=lambda w: w['s'])
@@ -379,6 +429,7 @@ for c in chunks:
                 c['t1w'] = acc + (b - a) / FPS; break
             acc += (b - a) / FPS
 MAIN_WHO = C.get('default_speaker', 'guest')
+joins_out = [src_t_to_out_t(b / FPS - 1e-6) for a, b in segs[:-1]]
 for i, c in enumerate(chunks):
     # a chunk is replaced by the next chunk of the same track (main speaker track vs other-speaker track);
     # it holds through short pauses (< 0.6 s), otherwise clears 0.2 s after its last word.
@@ -389,6 +440,9 @@ for i, c in enumerate(chunks):
         end = nxt['t0']
     if nxt is not None:
         end = min(end, nxt['t0'])
+    # a caption held through a pause never rides across a join (it would jump with the layout): clear it there
+    for j in joins_out:
+        if c['t1w'] - 1e-6 <= j < end: end = max(j, c['t1w'])
     c['t1'] = end
 def chunk_kind(c, sec):
     """'main' or 'react'"""
@@ -437,6 +491,7 @@ class SrcReader:
     def close(self):
         self.p.kill()
 reader = SrcReader(out_src[0])
+breaders = {}
 
 # ---------------- compose ----------------
 def compose(i):
@@ -445,7 +500,7 @@ def compose(i):
     view = classify(cv2.resize(frame, (480, 270), interpolation=cv2.INTER_AREA))
     mode = L['mode']
     canvas = np.zeros((OH, OW, 3), np.uint8)
-    if mode == 'split' and view != 'G':
+    if mode == 'split' and view != 'G' and not (L.get('bottom_from') is not None and L['top'] == SOLO_WHO):
         mode = 'full'; L = dict(L, who=L['top'])
         warn.add(f'split->full fallback at src {sf / FPS:.2f} (solo view)')
     if mode == 'full':
@@ -460,11 +515,18 @@ def compose(i):
         top, bot = L['top'], ('host' if L['top'] == 'guest' else 'guest')
         y0, y1 = round(SEAM_Y0 * S), round(SEAM_Y1 * S)
         ft = face_for(sec, top); fb = face_for(sec, bot)
-        rt = crop_rect(ft, cam_region(sec, top), OW / y0, C.get('split_top_face_frac', 0.36), C.get('split_top_face_y', 0.36))
-        rb = crop_rect(fb, cam_region(sec, bot), OW / (OH - y1), C.get('split_bot_face_frac', 0.30), C.get('split_bot_face_y', 0.40))
-        canvas[:y0] = crop_resize(frame, to_frame(rt, top, 'G'), OW, y0)
+        g = lambda k, d: L.get(k, C.get(k, d))         # per-section override, then clip default
+        rt = crop_rect(ft, cam_region(sec, top), OW / y0, g('split_top_face_frac', 0.36), g('split_top_face_y', 0.36), L.get('top_dx', 0))
+        rb = crop_rect(fb, cam_region(sec, bot), OW / (OH - y1), g('split_bot_face_frac', 0.30), g('split_bot_face_y', 0.40))
+        canvas[:y0] = crop_resize(frame, to_frame(rt, top, view), OW, y0)
         canvas[y0:y1] = 255
-        canvas[y1:] = crop_resize(frame, to_frame(rb, bot, 'G'), OW, OH - y1)
+        bframe = frame
+        if L.get('bottom_from') is not None:      # listener panel from another gallery span, advancing with output time
+            if sec not in breaders: breaders[sec] = SrcReader(fr(L['bottom_from']))
+            bframe = breaders[sec].get(fr(L['bottom_from']) + i - round(sec_out_start[sec] * FPS))
+            if classify(cv2.resize(bframe, (480, 270), interpolation=cv2.INTER_AREA)) != 'G':
+                warn.add(f'borrowed listener frame not gallery at src {L["bottom_from"]:.2f}')
+        canvas[y1:] = crop_resize(bframe, to_frame(rb, bot, 'G'), OW, OH - y1)
         qc_faces.append((i, 'split', top, rt, ft)); qc_faces.append((i, 'splitb', bot, rb, fb))
     elif mode == 'cut':
         canvas[:] = stocks[sec].get(i - round(sec_out_start[sec] * FPS))
@@ -480,7 +542,7 @@ def compose(i):
             if kind == 'react':
                 layer, ct, w = cap_img(c['text'], WHITE, 'Regular'); top_y = REACT_TOP
             else:
-                layer, ct, w = cap_img(c['text'], COLOR[c['who']], CAP_WEIGHT); top_y = CAP_TOP[mode]
+                layer, ct, w = cap_img(c['text'], COLOR[c['who']], CAP_WEIGHT); top_y = cap_top(sec, mode)
             x = round(OW / 2 - layer.width / 2); y = round(top_y * S - ct)
             if i == 0: continue
             if c['t0'] < 0.2 and i == max(1, math.ceil(c['t0'] * FPS - 1e-6)):     # first caption fades up over 1 frame
@@ -509,7 +571,7 @@ def compose(i):
                 ox, oy = (pl.width - nw) // 2, (pl.height - nh) // 2
                 full[oy:oy + nh, ox:ox + nw] = sc
                 pl = Image.fromarray(np.clip(full, 0, 255).astype(np.uint8))
-            x = round(OW / 2 - pl.width / 2); y = round((CAP_TOP[mode] - PILL['gap']) * S - pl.height / 2)
+            x = round(OW / 2 - pl.width / 2); y = round((cap_top(sec, mode) - PILL['gap']) * S - pl.height / 2)
             if i > 0: img.alpha_composite(pl, (x, y))
             bb = PILL_IMG.getbbox(); boxes.append(('pill', x + bb[0], y + bb[1], x + bb[2], y + bb[3]))
     lb = (round(LOGO_BOX[0] * S), round(LOGO_BOX[1] * S), round(LOGO_BOX[0] * S) + logo.width, round(LOGO_BOX[1] * S) + logo.height)
@@ -557,6 +619,7 @@ for i in range(N_MAIN):
 for f in ec:
     enc.stdin.write(f.tobytes())
 enc.stdin.close(); enc.wait(); reader.close()
+for r in breaders.values(): r.close()
 
 # ---------------- audio ----------------
 # segments: video exact, audio extended 10 ms either side, 20 ms crossfade at joins (inaudible declick)
@@ -600,3 +663,4 @@ if args.qc:
                'out_src': out_src, 'sections': out_sec,
                'fx_frames': sorted(set(FX) | {0}) + [N_MAIN + j for j in range(len(EC_N))], 'transitions': FX_LOG}, open(args.qc, 'w'))
 print('done', args.out, 'transitions:', FX_LOG, 'warnings:', sorted(warn))
+for m in INFO: print('info:', m)
