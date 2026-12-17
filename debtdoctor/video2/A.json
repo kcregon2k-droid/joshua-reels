@@ -6,7 +6,6 @@
  "scan": "work/debtdoctor/A_scan.json",
  "default_speaker": "guest",
  "solo_who": "guest",
- "full_face_frac": 0.36,
  "speaker_overrides": [
   [
    310.45,
@@ -62,8 +61,7 @@
    "from": 296.5,
    "to": 298.833,
    "mode": "full",
-   "who": "guest",
-   "face_frac": 0.345
+   "who": "guest"
   },
   {
    "from": 298.833,
@@ -83,9 +81,17 @@
   },
   {
    "from": 304.083,
-   "to": 310.1,
+   "to": 306.083,
    "mode": "full",
    "who": "guest"
+  },
+  {
+   "from": 306.083,
+   "to": 310.1,
+   "mode": "cut",
+   "clip": "work/debtdoctor/stock/m4533.mp4",
+   "ss": 8.0,
+   "cx": 0.6
   },
   {
    "from": 310.1,
@@ -153,7 +159,8 @@
    "from": 339.04,
    "to": 342.4583,
    "mode": "split",
-   "top": "guest"
+   "top": "guest",
+   "trans": "hard"
   }
  ],
  "hook": {
@@ -166,13 +173,11 @@
   "from": 64.733,
   "to": 69.636
  },
- "glitch_frames": 4,
  "word_times": [
   [
    316.179,
    "you",
    316.37
   ]
- ],
- "full_cap_top": 1420
+ ]
 }
