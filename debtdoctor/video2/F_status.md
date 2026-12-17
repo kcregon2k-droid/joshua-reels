@@ -100,3 +100,14 @@ TP -2.3; reference clearance PASS (cap 100, pill 98, logo 16).
 Round 5b (director relaying A's round-10 client rule): whoosh gain -12 -> -20 (effective -40.6 LUFS, in line with A's whoosh_soft -40.4); click already softer (-47.5). First caption capitalised; CTA has no sweeps. QC unchanged (A/V 1 ms, TP -2.4).
 Round 5c (A round 11 client rule, supersedes soft SFX): A's whoosh_regular.wav (-21, -0.24) at 4.25 / 15.38 / 25.88 and camera_click.wav (-15, -0.30) at 9.92 / 30.79 = 5 of 14 transitions, none into the end card. QC unchanged (A/V 1 ms, -14.2 LUFS / TP -2.4, clearance PASS).
 Round 5d: user 'no need to have price reductions' at 0:02 = clear the caption in the pause (user chose). cap_hold 2.0: only 'price reductions' changes (ends 2.20 s instead of overlapping Bill's line to 4.25). Coverage 99% (one 0.38 s real pause). User: these SFX (whoosh_regular + camera_click, 5 of 14, none into the end card) are the series standard.
+
+## HD + covers (user approved the proxy, 17 Dec)
+- Camera SFX -> A's camera_shutter.wav (shutter only, -15, offset -0.065), per A round-12 client rule; whooshes unchanged.
+- HD master deliver/debtdoctor/DebtDoctor_F_HD.mp4 (engine, --height 1920, crf 16). User asked for a "4K look":
+  F_finish.sh = hqdn3d 1.0 / unsharp 7x7 1.3 / CAS 0.5 / contrast 1.05 sat 1.06 / temporal grain 2, x264 slow crf 17,
+  maxrate 30M (first try at crf 14 + grain 3 was 68 Mbps, 385 MB: too heavy) -> DebtDoctor_F_HD_4Klook.mp4.
+  The sharpening made Haar read the m30010 man's head 1 px into the logo margin at 4.38 s: m30010 cx 0.22 -> 0.18.
+- Covers: user picked template A (two-line Anton headline, white/gold, bottom fade), "one guest one speaker", smiling and
+  centred. Smile scan over the whole episode (Haar smile cascade per tile) -> Bill 1821.0 s (zoom 1.2), guest 691.25 s
+  (zoom 1.1); F_cover_frame.py centres the face in the speaker's own tile and lifts it to y=600; F_covers.py --a-only renders
+  the template; same finishing (no grain). 360p proxies sent; HD of the chosen one after approval.

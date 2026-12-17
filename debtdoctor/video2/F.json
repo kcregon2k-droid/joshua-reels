@@ -92,7 +92,7 @@
    "mode": "cut",
    "clip": "work/debtdoctor/stock/m30010.mp4",
    "ss": 4.0,
-   "cx": 0.22
+   "cx": 0.18
   },
   {
    "from": 1139.333,
@@ -310,13 +310,13 @@
     -21
    ],
    [
-    9.617,
-    "debtdoctor/assets/sfx/camera_click.wav",
+    9.852,
+    "debtdoctor/assets/sfx/camera_shutter.wav",
     -15
    ],
    [
-    30.492,
-    "debtdoctor/assets/sfx/camera_click.wav",
+    30.727,
+    "debtdoctor/assets/sfx/camera_shutter.wav",
     -15
    ]
   ]
