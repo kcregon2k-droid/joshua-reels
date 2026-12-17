@@ -63,3 +63,15 @@
 (`work/debtdoctor/cta/X_cta.mov`, 4.92 s, quiet SFX) and sets the clip's `endcard`. Needs `work/debtdoctor/cta/avatar.png`
 (Bill, cut from the episode at 336.5 s) and `work/debtdoctor/cta/fonts/Anton.woff2` (commands in the script's docstring).
 If the clip has music, re-cut the bed to main + 4.9167 s with `debtdoctor/music_bed.py`.
+
+## Round 8 (user: remove SFX at 0:04/0:16/0:36/0:41; meaningful B-roll at 0:13/0:20; "risk is" fully; CTA without blurred bg)
+- All SFX removed (transitions and CTA ticks). B-roll: C -> m1437 builders reviewing the project plans ("time ... cost
+  consideration in these deals"), D1 -> m1442 site manager on the phone at his build ("It's going to take you six months");
+  both Free licence (checked), 1080p, men only.
+- "risk is": the "is" ends in a 120 ms hiss shared with "So" (342.47-342.59; the "o" starts 342.60). End moved to 342.583.
+  ENGINE BUG found + fixed: loudnorm dropped its final partial 100 ms block, clipping the last word of every clip.
+  Voice is now padded 0.25 s before loudnorm and trimmed back to the exact length. Second bug: `-shortest` dropped the last
+  4 video frames; the mux now uses `-t` = exact picture length.
+- CTA: solid charcoal card (no footage behind), no SFX (`render_cta.py --sfx off` is the default).
+- QC: 1105 frames, A/V 25 ms; sync after pauses -2..+8 ms; audit 93% <= 60 ms; coverage 100%; 0 unexpected, 0 flash;
+  -14.1 LUFS / TP -2.3; ref clearance PASS (cap 72, pill 27, logo 14).
