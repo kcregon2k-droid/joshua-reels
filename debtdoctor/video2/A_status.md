@@ -75,3 +75,9 @@ If the clip has music, re-cut the bed to main + 4.9167 s with `debtdoctor/music_
 - CTA: solid charcoal card (no footage behind), no SFX (`render_cta.py --sfx off` is the default).
 - QC: 1105 frames, A/V 25 ms; sync after pauses -2..+8 ms; audit 93% <= 60 ms; coverage 100%; 0 unexpected, 0 flash;
   -14.1 LUFS / TP -2.3; ref clearance PASS (cap 72, pill 27, logo 14).
+
+## Round 8b (director engine fix 0fb53fd merged)
+- Voice and end-card audio are now trimmed by sample count (a pts-based atrim after alimiter lost ~100 ms).
+- Re-rendered proxy: A/V 1 ms (was 25), 1105 frames; voice stem runs to the last main frame (41.125 s), "is" sibilant
+  energy present to 41.10 s; sync after pauses -2..+8 ms (100%); audit 93% <= 60 ms; coverage 100%; 0 unexpected cuts,
+  0 flash; -14.1 LUFS, TP -2.3; reference face clearance PASS (cap 72, pill 27, logo 14).
