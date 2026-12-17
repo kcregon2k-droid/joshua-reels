@@ -1,5 +1,5 @@
---- /home/user/joshua-reels/debtdoctor/build_reel.py	2026-12-17 14:13:53.288622013 +0000
-+++ build_reel.py	2026-12-17 15:12:03.103008321 +0000
+--- debtdoctor/build_reel.py	2026-12-17 15:20:17.349247705 +0000
++++ /tmp/claude-0/s/066308800344/scratchpad/zengine/build_reel.py	2026-12-17 15:20:17.449521389 +0000
 @@ -564,6 +564,22 @@
  reader = SrcReader(out_src[0])
  breaders = {}

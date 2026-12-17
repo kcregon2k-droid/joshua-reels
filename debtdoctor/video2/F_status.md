@@ -74,3 +74,9 @@ Round 4 (user: premium liquid-glass CTA; small zooms on full shots and some B-ro
   as sfx events (-10 dB, 0.18 s before the cut) on 4 B-roll entries: 9.92, 21.38, 30.79, 35.75 s. None at 0:15-0:20 / CTA.
 QC: 0 warnings; sync -3..+8 ms (100%); coverage 100%; 0 unexpected; 0 flash; -14.1 LUFS / TP -2.2; A/V 5 ms;
 reference clearance PASS (cap 136, pill 93, logo 16 at the tightest push-in).
+
+Round 4b: merged director engine 0fb53fd (voice padding before loudnorm, exact -t length, sample-exact trims); zoom patch
+re-based onto it (F_zoom.patch regenerated). Last segment end 1184.083 -> 1184.208: the source has the final "t" release of
+"point" ~40 ms after the old cut (-36 dB burst); now kept, cut lands in silence (-79..-90 dB). Glass CTA kept (user's latest).
+QC: frames 1087 = n_main 969 + n_end 118; A/V 1 ms; 0 warnings; sync -3..+8 ms (100%); coverage 100%; 0 unexpected; 0 flash;
+-14.1 LUFS / TP -2.2; reference clearance PASS (cap 136, pill 93, logo 16).
