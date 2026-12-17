@@ -122,7 +122,7 @@ for i in range(0, N, 3):
         fs = [f for f in fs if f[2] >= 0.4 * big]
     for (x, y, w, h) in fs:
         x, y, w, h = x / 2, y / 2, w / 2, h / 2
-        if w < 25 * S * 3: continue           # ignore tiny false positives
+        if w < C.get('qc_min_face', 75) * S: continue   # ignore small false positives (shirt patterns, wall-sign art)
         if i in exp and not any(abs(x + w / 2 - ex) < 0.6 * es and abs(y + h / 2 - ey) < 0.6 * es and 0.5 < w / es < 1.8 for ex, ey, es in exp[i]):
             ignored += 1; continue            # not a tracked speaker (size and position must match the tracked speaker; e.g. the cartoon on the guest's wall poster)
         for b in boxes[i][2]:                          # reference standard: raw face box

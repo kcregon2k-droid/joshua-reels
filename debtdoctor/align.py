@@ -2,6 +2,7 @@
 
 Usage: align.py WORDS.json SRC_VIDEO T0 T1 OUT.json
 WORDS.json: [{'w': surface word, 's':..., 'e':...}] (order = spoken order; times are only used as a fallback)
+            optional 'say': how it is actually pronounced (e.g. '220' said 'two twenty'); used for alignment only
 Output: same words with 's','e' replaced by aligned times (20 ms resolution) and 'score' (mean char log-prob).
 """
 import json, sys, re, subprocess, numpy as np
@@ -54,7 +55,7 @@ def spoken(w):
 W = json.load(open(words_f))
 tokens, owner = [], []          # token ids and which word they belong to; '|' between words
 for wi, w in enumerate(W):
-    parts = spoken(w['w'])
+    parts = spoken(w.get('say', w['w']))
     for pi, p in enumerate(parts):
         if tokens:
             tokens.append(vocab['|']); owner.append(-1)

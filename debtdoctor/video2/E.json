@@ -1,0 +1,156 @@
+{
+ "name": "E - The $220K Deal I Killed",
+ "src": "raw/debtdoctor/v2_raw.mp4",
+ "fps": 24,
+ "words": "debtdoctor/video2/E_words.json",
+ "scan": "work/debtdoctor/E_scan.json",
+ "default_speaker": "guest",
+ "solo_who": "guest",
+ "speaker_overrides": [
+  [
+   1017.7,
+   1018.55,
+   "host"
+  ],
+  [
+   1076.95,
+   1078.31,
+   "host"
+  ]
+ ],
+ "gain_spans": [],
+ "segments": [
+  [
+   985.458,
+   988.708
+  ],
+  [
+   989.25,
+   997.375
+  ],
+  [
+   998.0,
+   1003.917
+  ],
+  [
+   1004.583,
+   1005.708
+  ],
+  [
+   1011.042,
+   1034.083
+  ],
+  [
+   1049.042,
+   1051.792
+  ],
+  [
+   1053.167,
+   1070.667
+  ],
+  [
+   1075.833,
+   1082.083
+  ]
+ ],
+ "layout": [
+  {
+   "from": 985.458,
+   "to": 988.708,
+   "mode": "split",
+   "top": "guest",
+   "bottom_from": 960.0,
+   "top_dx": 0.06,
+   "split_top_face_y": 0.32,
+   "split_top_face_frac": 0.42
+  },
+  {
+   "from": 989.25,
+   "to": 993.4,
+   "mode": "full",
+   "who": "guest",
+   "dx": 0.08
+  },
+  {
+   "from": 993.4,
+   "to": 997.375,
+   "mode": "cut",
+   "clip": "work/debtdoctor/stock/m18262.mp4",
+   "ss": 7.0,
+   "cx": 0.3
+  },
+  {
+   "from": 998.0,
+   "to": 1003.917,
+   "mode": "full",
+   "who": "guest",
+   "dx": 0.08
+  },
+  {
+   "from": 1004.583,
+   "to": 1013.3,
+   "mode": "cut",
+   "clip": "work/debtdoctor/stock/m241.mp4",
+   "ss": 3.0,
+   "cx": 0.4
+  },
+  {
+   "from": 1013.3,
+   "to": 1028.667,
+   "mode": "split",
+   "top": "guest",
+   "top_dx": 0.1
+  },
+  {
+   "from": 1028.667,
+   "to": 1034.083,
+   "mode": "full",
+   "who": "guest",
+   "dx": 0.08
+  },
+  {
+   "from": 1049.042,
+   "to": 1051.792,
+   "mode": "cut",
+   "clip": "work/debtdoctor/stock/m3417.mp4",
+   "ss": 2.0,
+   "cx": 0.5
+  },
+  {
+   "from": 1053.167,
+   "to": 1067.958,
+   "mode": "split",
+   "top": "guest",
+   "top_dx": 0.1
+  },
+  {
+   "from": 1067.958,
+   "to": 1076.75,
+   "mode": "cut",
+   "clip": "work/debtdoctor/stock/m34431.mp4",
+   "ss": 2.4,
+   "cx": 0.42
+  },
+  {
+   "from": 1076.75,
+   "to": 1082.1,
+   "mode": "split",
+   "top": "guest",
+   "top_dx": 0.1
+  }
+ ],
+ "hook": {
+  "text": "The $220K Deal I Killed",
+  "until": 2.8,
+  "blur": 0.4
+ },
+ "endcard": {
+  "src": "raw/debtdoctor/sample.mp4",
+  "from": 64.733,
+  "to": 69.636
+ },
+ "split_bot_face_y": 0.38,
+ "qc_min_face": 180,
+ "split_bot_face_frac": 0.27,
+ "cap_gap": 0.35
+}
