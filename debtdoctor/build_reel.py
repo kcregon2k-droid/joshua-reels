@@ -35,7 +35,7 @@ SW, SH = 1920, 1080
 
 # ---------------- design constants (1080x1920 units, measured from the reference) ----------------
 SEAM_Y0, SEAM_Y1 = 900, 915
-CAP_SIZE = 99; CAP_TRACK = -0.04
+CAP_SIZE = 98; CAP_TRACK = -0.04; CAP_WEIGHT = 'ExtraBold'   # reference glyph fit: Inter Display ExtraBold
 CAP_TOP = {'split': 799, 'full': C.get('full_cap_top', 1318), 'cut': C.get('cut_cap_top', 1318)}
 REACT_TOP = 1552
 LOGO_BOX = (105, 161, 159)                        # x, y, height
@@ -243,7 +243,11 @@ for w in words:
     txt = clean(w['w'])
     if not txt or txt.lower().strip(',') in DROP or w['w'].lower() in DROP: continue
     who = speaker_at(w['s'])
-    if src_t_to_out_t(w['s']) is None: continue
+    if src_t_to_out_t(w['s']) is None:
+        # a word whose aligned start falls a few ms before a segment start is still spoken in the cut: snap it in
+        nxt = [a / FPS for a, b in segs if 0 < a / FPS - w['s'] <= 0.04]
+        if not nxt: continue
+        w['s'] = nxt[0]
     brk = (cur is None or cur['who'] != who or len(cur['words']) >= 3
            or len(cur['text']) + 1 + len(txt) > 15
            or w['s'] - cur['end'] > 0.30
@@ -326,7 +330,7 @@ def cap_img(text, color, weight):
         cap_cache[k] = text_layer(text, CAP_SIZE, weight, color, CAP_TRACK, True, S)
     return cap_cache[k]
 def pill_img():
-    L, ct, w = text_layer(C['hook']['text'], PILL['size'], 'Bold', (20, 20, 20), -0.03, False, S)
+    L, ct, w = text_layer(C['hook']['text'], PILL['size'], 'Bold', (20, 20, 20), -0.02, False, S)
     pw = w + 2 * PILL['pad'] * S; ph = PILL['h'] * S
     W, H = int(pw + 40 * S), int(ph + 40 * S)
     img = Image.new('RGBA', (W, H), (0, 0, 0, 0))
@@ -397,7 +401,7 @@ def compose(i):
             if kind == 'react':
                 layer, ct, w = cap_img(c['text'], WHITE, 'Regular'); top_y = REACT_TOP
             else:
-                layer, ct, w = cap_img(c['text'], COLOR[c['who']], 'Bold'); top_y = CAP_TOP[mode]
+                layer, ct, w = cap_img(c['text'], COLOR[c['who']], CAP_WEIGHT); top_y = CAP_TOP[mode]
             x = round(OW / 2 - layer.width / 2); y = round(top_y * S - ct)
             img.alpha_composite(layer, (x, y))
             bb = layer.getbbox(); boxes.append(('cap', x + bb[0], y + bb[1], x + bb[2], y + bb[3]))
@@ -491,7 +495,7 @@ m = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', SRC, '-filter_co
 LN = json.loads(m[m.rindex('{'):m.rindex('}') + 1])
 ln2 = (f"loudnorm=I=-14:TP=-2:LRA=11:linear=true:measured_I={LN['input_i']}:measured_TP={LN['input_tp']}:"
        f"measured_LRA={LN['input_lra']}:measured_thresh={LN['input_thresh']}:offset={LN['target_offset']}")
-fc2 = fc + [f'{pre},{ln2},aresample=192000,alimiter=limit=0.75:attack=2:release=60:level=disabled,aresample=48000,alimiter=limit=0.75:attack=1:release=40:level=disabled[main]']
+fc2 = fc + [f'{pre},{ln2},aresample=192000,alimiter=limit=0.75:attack=2:release=60:level=disabled,aresample=48000,alimiter=limit=0.75:attack=1:release=40:level=disabled,afade=t=out:st={N_MAIN / FPS - 0.01:.4f}:d=0.01[main]']
 E = C['endcard']
 fc2.append(f'[1:a]atrim={E["from"]}:{E["to"]},asetpts=PTS-STARTPTS,aresample=48000,volume={A.get("endcard_gain_db", 0)}dB[ec]')
 fc2.append('[main][ec]concat=n=2:v=0:a=1[aout]')
