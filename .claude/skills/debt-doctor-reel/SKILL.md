@@ -146,12 +146,16 @@ text (case, stray words, overlap with the other speaker), frames (logo on face, 
 2. After the user approves: HD master from the approved commit, unchanged: `--height 1920`, crf ~16,
    `deliver/debtdoctor/DebtDoctor_X_HD.mp4`, then the client's "4K look" finish as a post-pass:
    `debtdoctor/finish_4k.sh` (nlmeans, CAS 0.7, wide unsharp, +3 % contrast, +4 % saturation, fine grain; x264 slow
-   crf 14, audio copied; ~7 min per 45 s; ~29 Mb/s). Run the full QC on the FINISHED file itself.
+   crf 14, audio copied; ~7 min per 45 s; ~29 Mb/s; F used the lighter `video2/F_finish.sh`, crf 17, ~18 Mb/s, both
+   approved). Run the full QC on the FINISHED file itself; grain can lift a B-roll motion frame over the cut threshold
+   (one "unexpected" on F at 6.71 s): confirm against the plain HD's frame diffs before calling it a cut.
 3. Covers: template `debtdoctor/cover/cover.html`. 2 options, a sharp closed-mouth frame, a short headline (A: "The cost
    nobody budgets for") at y 1200-1620, inside the 4:5 grid crop (y 285-1635) and below the chin, no logo (it sits
    above y 285). Show each next to its grid crop; then the HD cover of the chosen one. Client-chosen style (A):
    two-line ALL-CAPS headline in Anton ~124 px, line 1 white, line 2 gold ("THE COST NOBODY" / "BUDGETS FOR"),
    ~75 px below the chin; deliver PNG + JPG (`DebtDoctor_X_cover_HD.*`) plus a grid-crop preview.
+   Frame choice (client on F): composed and professional, centred; an engaged half-smile reads best (laughing =
+   "too much emotion", neutral = "bored"). F's cover pairs guest and host (`video2/F_cover_frame.py`, `F_covers.py`).
 4. Drive upload only when asked. Commit code and configs; media stays out of git (small shared assets excepted).
 
 ## 7. Directing child sessions (one per clip)
