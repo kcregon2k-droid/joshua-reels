@@ -332,5 +332,6 @@
   "gain_db": -18,
   "duck_threshold": 0.02,
   "duck_ratio": 6
- }
+ },
+ "cap_hold": 2.0
 }
