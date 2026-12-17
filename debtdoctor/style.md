@@ -7,28 +7,36 @@ Measured with ffprobe/ffmpeg on the downloaded file (kept out of git in raw/debt
 - Audio: -28.6 LUFS integrated, true peak -8.3 dBFS, LRA 9.4 LU. Very quiet vs the -14 LUFS target. The sample is not
   loudness-mastered, so master ours to -14 LUFS / TP <= -1 dB. Music not yet verified by ear/spectrum (open item).
 
-## Layout: stacked two-person split screen
-- Frame is split at about y = 47% (seam around y 1200/2560, thin white gap). Each half is a 9:8-ish crop of one speaker.
-- The ACTIVE speaker sits in the TOP half, the listener in the BOTTOM half. They swap when the speaker changes.
-  - Bill Bymel (host): bald, dark polo, beach painting behind, boom mic at right.
-  - Guest: white beard, glasses, brick/shelf wall behind, mic at lower right.
-- Both halves are punched in; the guest half is sometimes pushed in harder (face fills the panel) for emphasis.
+## Layout (measured per second from the white seam; corrected)
+- Timeline of the sample: split 0-3 s (hook), FULL 3-16 s (host + two stock cutaways), split 16-31 s, FULL 31-37 s
+  (guest + film cutaway), split 37-51 s, FULL 51-60 s (guest), split 60-64.7 s, end card 64.7-69.6 s.
+  So it alternates full-frame and split every ~10-15 s; cutaways only happen inside FULL sections.
+- FULL: 9:16 punch-in on whoever is talking, face in the upper third, logo top-left.
+- SPLIT: white seam y 1201-1220 of 2560 (20 px). Top panel 0-1200 = the TALKER, bottom panel 1221-2560 = the LISTENER
+  (reactions). They swap when the talker changes.
+- Geometry at 1080x1920 (x0.75): seam y 900-915; split caption cap-top 799, baseline 873;
+  full-frame caption cap-top 1318, baseline 1390; logo box x 105-322, y 161-320.
 
 ## Captions
 - Bold geometric sans (Montserrat/Inter-Tight-like), ~64 px on a 720 px-wide frame (about 128 px native), tight tracking,
   soft drop shadow, 2-3 words per caption, one line, centred.
-- Colour by speaker: WHITE = Bill, GOLD (about #E8B83D) = guest. Colour-coding the speaker is the signature.
+- Colour by speaker: WHITE = Bill, GOLD #FBBC47 (measured core) = guest. Font: closest installed match Inter Display Bold, tight tracking. Colour-coding the speaker is the signature.
 - Position: at the seam, at the foot of the top (active) panel, y about 44% of frame height. Over the speaker's chest, under the chin.
   When a full-frame cutaway is on screen, captions drop lower (about y 71%) in white.
 - Reaction words ("Yes", "100%") appear in thin white at the lower half where the listener reacts.
 
-## Hook title (first ~6 s)
-- White rounded pill, black bold sans, one line "How Loans Actually Blow Up", at the seam just above the first caption. Gone after about 6 s.
+## Hook title (first ~5 s)
+- White rounded pill (radius ~24 px native), black Inter-Display-Bold-like text, one line with the episode title.
+  Native box x 164-1275, y 865-1005 (just above the caption). Leaves at ~5 s with a soft blur-out.
+
+## Transitions
+- Everything is a hard cut except: hook pill blur-out, and the jump into the end card, which is a 3-frame RGB-split
+  smear glitch (64.6-64.7 s) into the card.
 
 ## Branding
 - Top-left logo for the whole video: gold "DEBT DOCTOR" condensed type with a red heartbeat line; about 20% frame width,
   starts about 8% from the left edge at y about 8%. Sits on the active speaker's top-left corner, clear of the face.
-- End card (about 64.9 s to 69.6 s, about 4.7 s; measured from frame colour, it starts right after the last word at 64.9 s): navy night-sky gradient, city skyline silhouette at the bottom.
+- End card 64.7-69.64 s (4.9 s; first clean navy frame at 64.733 s). Reuse this exact client segment for our reels.: navy night-sky gradient, city skyline silhouette at the bottom.
   Logo animates in centre, then moves up with "BILL BYMEL / Host, New episodes weekly".
   Headline in condensed bold caps (Anton/Bebas-like): "DISTRESSED DEBT? GET THE" white + "PRESCRIPTION." gold.
   A red heartbeat line sweeps under it, then two outlined CTA pills: "WATCH ON YOUTUBE @billbymeldebtdoctor" and
