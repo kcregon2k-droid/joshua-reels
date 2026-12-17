@@ -22,7 +22,8 @@ curl -L -o raw/debtdoctor/sample.mp4 "https://drive.usercontent.google.com/downl
 ```
 Stock: Mixkit, `https://assets.mixkit.co/videos/{id}/{id}-1080.mp4` into `work/debtdoctor/stock/m{id}.mp4`. Find ids on the
 tag pages `https://mixkit.co/free-stock-video/<tag>/` (the search parameter is ignored). **Licence check, every clip:** open its
-page and require `"copyrightNotice":"Mixkit Stock Video Free License"` (`curl -sL <page> | grep -o 'copyrightNotice":"[^"]*'`).
+page and require the copyrightNotice to read Free (`curl -sL <page> | grep -o 'copyrightNotice":"[^"]*'`; the page may show just
+`"Free"` or `"Mixkit Stock Video Free License"`).
 Items marked "Mixkit Restricted License" (typically the 720p-only ones) are NOT cleared for this client's promo reels: never use them.
 Fonts: Inter Display at `/usr/share/fonts/opentype/inter/InterDisplay-*.otf`. Logo: `debtdoctor/assets/logo.png`.
 
@@ -115,9 +116,14 @@ Then a Drive upload when asked. Commit code and configs; media stays out of git.
 - Captions: Inter Display ExtraBold + thin black stroke + deeper offset drop shadow on top of the reference halo
   (`lib/text.py` STYLE). Captions hold through pauses (`cap_hold` 2.5 s) and change exactly ON every picture change
   (source join or layout switch); the next caption appears on the cut when its word follows within `cap_pull` 0.6 s.
-  QC prints `Caption coverage` (target: 99%+, no gaps) and `dead air after the cut ... trim it`: trim those pauses.
-- Transitions: `trans_style: soft` (default): one minimal soft ease-in at every layout cut and into the end card; no
-  glitch/wash/ghost/prism, no black first frame. `trans_style: reference` brings the measured reference set back.
+  Captions clear only at LAYOUT cuts (a join under B-roll is invisible). QC prints `Caption coverage` (target 99%+)
+  and `dead air after the cut ... trim it`: trim those pauses. Mid-speech starts are snapped by refine_mid().
+- Transitions (client, round 6: "exact transitions and SFX like the reference"): reference set on split<->full
+  (`auto_trans` wash/ghost/prism) and into the end card, `soft` on B-roll in/out and every other cut
+  (`broll_in_trans: soft`, `cut_trans: soft`), SFX keyed per transition kind (`sfx` map). `trans_style: soft` forces
+  soft everywhere. Music bed: `music` block (music_bed.py makes a bar-aligned bed; ducked under the voice).
+  End card: original CTA from debtdoctor/cta/ (render_cta.py -> work/debtdoctor/cta/X_cta.mov). Clip A's A.json is
+  the template for all of these keys.
 - Framing: split speaker auto-centred (zooms in up to +0.10 while keeping the logo clear); full shots judged by where
   the face actually lands, so a guest who sits low gets a tighter crop at the ~38 % line (pushes wall signs out from
   behind the logo). A soft shade sits behind the logo (`logo_shade` 0.32).
