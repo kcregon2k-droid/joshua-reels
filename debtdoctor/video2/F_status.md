@@ -83,3 +83,5 @@ QC: frames 1087 = n_main 969 + n_end 118; A/V 1 ms; 0 warnings; sync -3..+8 ms (
 
 Round 4c: merged director engine a3940e6 (0fb53fd + the [F] zoom patch + zoom >= 1.0 clamp); F_zoom.patch removed. Re-rendered
 from the repo engine: decoded output md5-identical to the delivered proxy (ece2616). Frames 1087 = 969 + 118, A/V 1 ms, QC as above.
+Round 4d: merged unified engine 2d99185 (A's zoom implementation); "zoom_anchor": "face" on the three zoomed full shots.
+Render md5-identical (decoded) to the delivered proxy. Frames 1087 = 969 + 118, A/V 1 ms, QC unchanged, last word whole.
