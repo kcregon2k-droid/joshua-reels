@@ -1,0 +1,28 @@
+# Debt Doctor Podcast reels (Bill Bymel)
+
+Separate client from Joshua Da Costa. Do NOT apply Joshua's brand rules (BlackHealthMaxxing, dark-skin emoji,
+Tinos/Nunito styling, hip-hop music taste). Reuse only the technical pipeline in `template/`.
+
+## Sources (Google Drive)
+- Client folder "Bill Bymel · Debt Doctor Podcast": id `1VeBtYKMWRo8Ajwer9notQ9HM64daFRIh`
+  - `1. How Loans Actually Blow Up.mp4` (id `16UBP4iTQ_VB9Bz2CyB4b0PWJISoDmDzV`, 131,530,894 bytes)
+- Style reference: "The Debt Doctor Reel Sample.mp4" (id `1GQX8EG644yYXZF0AGqw4M48F_3PdG5Wb`, 131,530,894 bytes,
+  same byte size as video 1, so likely the same file; confirm by hashing after download).
+- The connector can only read ~10 MB inline; large files must be fetched another way (see Open items).
+
+## Working layout (heavy media stays out of git)
+`/home/user/joshua-reels/{raw,work}/debtdoctor/`, scripts in `debtdoctor/videoN/`.
+
+## House rules carried over (technical, client-neutral)
+Word-synced captions (faster-whisper medium), plain cuts with 20 ms audio crossfade, no end fade,
+overlays >= 20 px from the face on final frames, music well under the voice, -14 LUFS / TP <= -1 dB.
+Brand, fonts, palette, music taste and emoji style: TO BE DERIVED from the sample reel, then confirmed with the client.
+
+## Workflow
+1. Study the sample (frames, caption style, pacing, music) and write the style spec in `style.md`.
+2. 360p proxy per video, review, then HD master, then covers.
+3. One child session per video, as for Joshua.
+
+## Open items
+- Get the video bytes into the container (connector download limit).
+- Confirm brand spelling, fonts and colours with the client.
