@@ -79,7 +79,7 @@
   ],
   [
    337.875,
-   342.5
+   342.5833
   ]
  ],
  "layout": [
@@ -123,9 +123,9 @@
    "from": 306.25,
    "to": 310.5,
    "mode": "cut",
-   "clip": "work/debtdoctor/stock/m39779.mp4",
-   "ss": 3.0,
-   "cx": 0.42,
+   "clip": "work/debtdoctor/stock/m1437.mp4",
+   "ss": 1.0,
+   "cx": 0.38,
    "slot": "C"
   },
   {
@@ -146,9 +146,9 @@
    "from": 313.3333,
    "to": 316.4583,
    "mode": "cut",
-   "clip": "work/debtdoctor/stock/m39824.mp4",
-   "ss": 0.0,
-   "cx": 0.5,
+   "clip": "work/debtdoctor/stock/m1442.mp4",
+   "ss": 4.0,
+   "cx": 0.72,
    "slot": "D1"
   },
   {
@@ -230,28 +230,6 @@
   "gain_db": -16,
   "duck_threshold": 0.02,
   "duck_ratio": 6
- },
- "sfx": {
-  "wash": [
-   "work/debtdoctor/sfx/ghost_sfx.wav",
-   -8,
-   -0.41
-  ],
-  "ghost": [
-   "work/debtdoctor/sfx/ghost_sfx.wav",
-   -8,
-   -0.41
-  ],
-  "prism": [
-   "work/debtdoctor/sfx/prism_glitch.wav",
-   -15,
-   -0.05
-  ],
-  "endcard": [
-   "work/debtdoctor/sfx/prism_glitch.wav",
-   -15,
-   -0.1
-  ]
  },
  "word_fixes": [
   [
