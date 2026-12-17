@@ -134,7 +134,7 @@ Then a Drive upload when asked. Commit code and configs; media stays out of git.
 ## Client standards (17 Dec, later rounds; these win over the section above)
 - SFX STANDARD (client on clip F: "I like the SFXs used here, this will be the standard"): REGULAR sounds, not soft
   or filtered ones. `debtdoctor/assets/sfx/whoosh_regular.wav` (gain -21, offset -0.24, on layout changes) plus
-  `camera_click.wav` (gain -15, offset -0.30, on B-roll entries), about 18 dB under the voice, on ~30% of transitions
+  `camera_shutter.wav` (shutter click ONLY, no button press; gain -15, offset -0.065, on B-roll entries; client, A round 12), about 18 dB under the voice, on ~30% of transitions
   (5 of 14-16), never into the end card. Template: F.json @ claude/debtdoctor-ep2-F 418335e. The soft whoosh/camera
   sounds were rejected.
 - First caption always starts with a capital letter (word_fixes if Whisper gives lowercase); otherwise small words
