@@ -295,34 +295,29 @@
  "sfx": {
   "events": [
    [
-    3.983,
-    "work/debtdoctor/sfx/whoosh.wav",
-    -20
+    4.01,
+    "debtdoctor/assets/sfx/whoosh_regular.wav",
+    -21
    ],
    [
-    15.108,
-    "work/debtdoctor/sfx/whoosh.wav",
-    -20
+    15.135,
+    "debtdoctor/assets/sfx/whoosh_regular.wav",
+    -21
    ],
    [
-    25.608,
-    "work/debtdoctor/sfx/whoosh.wav",
-    -20
+    25.635,
+    "debtdoctor/assets/sfx/whoosh_regular.wav",
+    -21
    ],
    [
-    35.483,
-    "work/debtdoctor/sfx/whoosh.wav",
-    -20
+    9.617,
+    "debtdoctor/assets/sfx/camera_click.wav",
+    -15
    ],
    [
-    9.834,
-    "work/debtdoctor/sfx/cam_click.wav",
-    -14
-   ],
-   [
-    30.709,
-    "work/debtdoctor/sfx/cam_click.wav",
-    -14
+    30.492,
+    "debtdoctor/assets/sfx/camera_click.wav",
+    -15
    ]
   ]
  },

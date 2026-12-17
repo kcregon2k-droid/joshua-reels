@@ -98,3 +98,4 @@ measured ~20 dB under the speaking level in pauses, ducked further under speech.
 QC: frames 1087 = 969 + 118; A/V 1 ms; 0 warnings; sync -3..+8 ms (100%); coverage 100%; 0 unexpected; 0 flash; -14.2 LUFS /
 TP -2.3; reference clearance PASS (cap 100, pill 98, logo 16).
 Round 5b (director relaying A's round-10 client rule): whoosh gain -12 -> -20 (effective -40.6 LUFS, in line with A's whoosh_soft -40.4); click already softer (-47.5). First caption capitalised; CTA has no sweeps. QC unchanged (A/V 1 ms, TP -2.4).
+Round 5c (A round 11 client rule, supersedes soft SFX): A's whoosh_regular.wav (-21, -0.24) at 4.25 / 15.38 / 25.88 and camera_click.wav (-15, -0.30) at 9.92 / 30.79 = 5 of 14 transitions, none into the end card. QC unchanged (A/V 1 ms, -14.2 LUFS / TP -2.4, clearance PASS).
