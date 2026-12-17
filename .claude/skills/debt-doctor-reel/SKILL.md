@@ -149,7 +149,9 @@ text (case, stray words, overlap with the other speaker), frames (logo on face, 
    crf 14, audio copied; ~7 min per 45 s; ~29 Mb/s). Run the full QC on the FINISHED file itself.
 3. Covers: template `debtdoctor/cover/cover.html`. 2 options, a sharp closed-mouth frame, a short headline (A: "The cost
    nobody budgets for") at y 1200-1620, inside the 4:5 grid crop (y 285-1635) and below the chin, no logo (it sits
-   above y 285). Show each next to its grid crop; then the HD cover of the chosen one.
+   above y 285). Show each next to its grid crop; then the HD cover of the chosen one. Client-chosen style (A):
+   two-line ALL-CAPS headline in Anton ~124 px, line 1 white, line 2 gold ("THE COST NOBODY" / "BUDGETS FOR"),
+   ~75 px below the chin; deliver PNG + JPG (`DebtDoctor_X_cover_HD.*`) plus a grid-crop preview.
 4. Drive upload only when asked. Commit code and configs; media stays out of git (small shared assets excepted).
 
 ## 7. Directing child sessions (one per clip)
