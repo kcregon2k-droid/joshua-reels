@@ -1,0 +1,219 @@
+{
+ "name": "F - Price It Right Day One",
+ "src": "raw/debtdoctor/v2_raw.mp4",
+ "fps": 24,
+ "words": "debtdoctor/video2/F_words.json",
+ "scan": "work/debtdoctor/F_scan.json",
+ "default_speaker": "guest",
+ "solo_who": "host",
+ "speaker_overrides": [
+  [
+   1138.7,
+   1162.3,
+   "host"
+  ]
+ ],
+ "gain_spans": [
+  [
+   1139.34,
+   1162.08,
+   4
+  ]
+ ],
+ "segments": [
+  [
+   1131.5,
+   1138.625
+  ],
+  [
+   1139.333,
+   1142.125
+  ],
+  [
+   1143.875,
+   1149.333
+  ],
+  [
+   1150.042,
+   1151.333
+  ],
+  [
+   1152.125,
+   1155.958
+  ],
+  [
+   1156.292,
+   1159.917
+  ],
+  [
+   1160.25,
+   1162.083
+  ],
+  [
+   1167.625,
+   1172.542
+  ],
+  [
+   1173.75,
+   1175.167
+  ],
+  [
+   1175.5,
+   1180.292
+  ],
+  [
+   1180.75,
+   1184.083
+  ]
+ ],
+ "layout": [
+  {
+   "from": 1131.5,
+   "to": 1135.75,
+   "mode": "split",
+   "top": "guest",
+   "top_dx": 0.12,
+   "split_top_face_frac": 0.32
+  },
+  {
+   "from": 1135.75,
+   "to": 1138.625,
+   "mode": "cut",
+   "clip": "work/debtdoctor/stock/m30010.mp4",
+   "ss": 4.0,
+   "cx": 0.22
+  },
+  {
+   "from": 1139.333,
+   "to": 1142.125,
+   "mode": "split",
+   "top": "host",
+   "top_dx": 0.12,
+   "split_top_face_frac": 0.32
+  },
+  {
+   "from": 1143.875,
+   "to": 1147.042,
+   "mode": "cut",
+   "clip": "work/debtdoctor/stock/m4605.mp4",
+   "ss": 0.5,
+   "cx": 0.47
+  },
+  {
+   "from": 1147.042,
+   "to": 1149.333,
+   "mode": "split",
+   "top": "host",
+   "top_dx": 0.12,
+   "split_top_face_frac": 0.32
+  },
+  {
+   "from": 1150.042,
+   "to": 1151.333,
+   "mode": "full",
+   "who": "host"
+  },
+  {
+   "from": 1152.125,
+   "to": 1155.958,
+   "mode": "split",
+   "top": "host",
+   "top_dx": 0.12,
+   "split_top_face_frac": 0.32
+  },
+  {
+   "from": 1156.292,
+   "to": 1157.25,
+   "mode": "full",
+   "who": "host"
+  },
+  {
+   "from": 1157.25,
+   "to": 1159.917,
+   "mode": "cut",
+   "clip": "work/debtdoctor/stock/m42650.mp4",
+   "ss": 1.5,
+   "cx": 1.0
+  },
+  {
+   "from": 1160.25,
+   "to": 1162.083,
+   "mode": "full",
+   "who": "host"
+  },
+  {
+   "from": 1167.625,
+   "to": 1172.542,
+   "mode": "split",
+   "top": "guest",
+   "top_dx": 0.12,
+   "split_top_face_frac": 0.32
+  },
+  {
+   "from": 1173.75,
+   "to": 1176.6,
+   "mode": "cut",
+   "clip": "work/debtdoctor/stock/m4832.mp4",
+   "ss": 3.0,
+   "cx": 0.5
+  },
+  {
+   "from": 1176.6,
+   "to": 1179.0,
+   "mode": "split",
+   "top": "guest",
+   "top_dx": 0.12,
+   "split_top_face_frac": 0.32
+  },
+  {
+   "from": 1179.0,
+   "to": 1182.0,
+   "mode": "cut",
+   "clip": "work/debtdoctor/stock/m30008.mp4",
+   "ss": 5.2,
+   "cx": 0.5
+  },
+  {
+   "from": 1182.0,
+   "to": 1184.083,
+   "mode": "split",
+   "top": "guest",
+   "top_dx": 0.12,
+   "split_top_face_frac": 0.32
+  }
+ ],
+ "hook": {
+  "text": "Price It Right Day One",
+  "until": 4.2,
+  "blur": 0.4
+ },
+ "endcard": {
+  "src": "raw/debtdoctor/sample.mp4",
+  "from": 64.733,
+  "to": 69.636
+ },
+ "word_fixes": [
+  [
+   1180.11,
+   "Like,",
+   ""
+  ]
+ ],
+ "word_times": [
+  [
+   1146.16,
+   "argue",
+   1146.02
+  ],
+  [
+   1173.89,
+   "I",
+   1173.77
+  ],
+  [
+   1177.99,
+   "like",
+   1177.87
+  ]
+ ]
+}
