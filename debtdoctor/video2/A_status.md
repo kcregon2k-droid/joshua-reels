@@ -21,3 +21,15 @@
   306.083-310.1, ss 8, cx 0.6). Return to split at 339.04 forced `hard` so ghost (40.7 s) and prism don't fire 1.2 s apart.
 - QC (proxy): sync after pauses median +0 ms, range -28..+11 (n=9, 100%); 0 unexpected changes, 0 flash; -14.2 LUFS, TP -2.3;
   A/V 32 ms; face clearance (reference standard) PASS: caption >= 44 px, pill 112, logo 66; no build warnings.
+
+## Round 4 (merged director 40e2856; captions at the reference position)
+- Re-added after the merge: segment-start word snap ("that return") and 10 ms end declick. Removed full_cap_top / glitch_frames.
+- QC: sync median +0 ms, range -9..+8 (n=10, 100%); 0 unexpected changes, 0 flash; -14.2 LUFS, TP -2.3; A/V 32 ms;
+  reference face clearance PASS (caption >= 75 px, pill 112, logo 54); zero build warnings.
+
+## Round 5 (licence swap)
+- m49023 (plumber) is "Mixkit Restricted License" -> replaced by m4648 (developers in hard hats reviewing a tablet on site;
+  Free licence, 1080p, ss 7.5 cx 0.35 = calmest 3.6 s window with no face in the caption band). All other clips verified Free.
+  Rejected: m41280 (arm sweeps across the lens), m31372 (CCTV burglars: literal but creepy). Staying on the speaker isn't
+  clean there (source join 33.7 s, hidden splice 35.6 s, biggest lean right after).
+- QC unchanged: sync -9..+8 ms (100%); 0 unexpected, 0 flash; -14.2 LUFS / TP -2.3; A/V 32 ms; ref clearance cap 75, pill 112, logo 66; 0 warnings.
