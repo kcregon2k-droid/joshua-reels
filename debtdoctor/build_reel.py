@@ -320,7 +320,11 @@ for w in words:
     txt = clean(w['w'])
     if not txt or txt.lower().strip(',') in DROP or w['w'].lower() in DROP: continue
     who = speaker_at(w['s'])
-    if src_t_to_out_t(w['s']) is None: continue
+    if src_t_to_out_t(w['s']) is None:
+        # a word whose aligned start falls a few ms before a segment start is still spoken in the cut: snap it in
+        nxt = [a / FPS for a, b in segs if 0 < a / FPS - w['s'] <= 0.04]
+        if not nxt: continue
+        w['s'] = nxt[0]
     brk = (cur is None or cur['who'] != who or len(cur['words']) >= 3
            or len(cur['text']) + 1 + len(txt) > 15
            or w['s'] - cur['end'] > 0.30
@@ -577,7 +581,7 @@ m = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', SRC, '-filter_co
 LN = json.loads(m[m.rindex('{'):m.rindex('}') + 1])
 ln2 = (f"loudnorm=I=-14:TP=-2:LRA=11:linear=true:measured_I={LN['input_i']}:measured_TP={LN['input_tp']}:"
        f"measured_LRA={LN['input_lra']}:measured_thresh={LN['input_thresh']}:offset={LN['target_offset']}")
-fc2 = fc + [f'{pre},{ln2},aresample=192000,alimiter=limit=0.75:attack=2:release=60:level=disabled,aresample=48000,alimiter=limit=0.75:attack=1:release=40:level=disabled[main]']
+fc2 = fc + [f'{pre},{ln2},aresample=192000,alimiter=limit=0.75:attack=2:release=60:level=disabled,aresample=48000,alimiter=limit=0.75:attack=1:release=40:level=disabled,afade=t=out:st={N_MAIN / FPS - 0.01:.4f}:d=0.01[main]']
 E = C['endcard']
 fc2.append(f'[1:a]atrim={E["from"]}:{E["to"]},asetpts=PTS-STARTPTS,aresample=48000,volume={A.get("endcard_gain_db", 0)}dB[ec]')
 fc2.append('[main][ec]concat=n=2:v=0:a=1[aout]')

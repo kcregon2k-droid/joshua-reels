@@ -32,7 +32,11 @@
   ],
   [
    318.125,
-   324.333
+   319.1667
+  ],
+  [
+   319.5833,
+   324.5833
   ],
   [
    326.625,
@@ -40,7 +44,11 @@
   ],
   [
    330.25,
-   342.792
+   337.2917
+  ],
+  [
+   337.8333,
+   342.4583
   ]
  ],
  "layout": [
@@ -59,11 +67,19 @@
   },
   {
    "from": 298.833,
+   "to": 300.875,
+   "mode": "cut",
+   "clip": "work/debtdoctor/stock/m18302.mp4",
+   "ss": 14.0,
+   "cx": 0.72
+  },
+  {
+   "from": 300.875,
    "to": 304.083,
    "mode": "cut",
-   "clip": "work/debtdoctor/stock/m1459.mp4",
-   "ss": 1.0,
-   "cx": 0.62
+   "clip": "work/debtdoctor/stock/m1436.mp4",
+   "ss": 2.0,
+   "cx": 0.35
   },
   {
    "from": 304.083,
@@ -79,14 +95,22 @@
   },
   {
    "from": 314.4,
-   "to": 318.6,
+   "to": 316.5,
    "mode": "cut",
-   "clip": "work/debtdoctor/stock/m28886.mp4",
-   "ss": 2.0,
-   "cx": 0.6
+   "clip": "work/debtdoctor/stock/m4806.mp4",
+   "ss": 3.0,
+   "cx": 0.72
   },
   {
-   "from": 318.6,
+   "from": 316.5,
+   "to": 319.1667,
+   "mode": "cut",
+   "clip": "work/debtdoctor/stock/m2847.mp4",
+   "ss": 3.0,
+   "cx": 0.5
+  },
+  {
+   "from": 319.5833,
    "to": 320.875,
    "mode": "full",
    "who": "guest"
@@ -95,9 +119,9 @@
    "from": 320.875,
    "to": 326.625,
    "mode": "cut",
-   "clip": "work/debtdoctor/stock/m31375.mp4",
-   "ss": 1.6,
-   "cx": 0.38
+   "clip": "work/debtdoctor/stock/m42648.mp4",
+   "ss": 1.0,
+   "cx": 0.33
   },
   {
    "from": 326.625,
@@ -109,13 +133,25 @@
    "from": 328.25,
    "to": 332.167,
    "mode": "cut",
-   "clip": "work/debtdoctor/stock/m31380.mp4",
-   "ss": 3.0,
-   "cx": 0.62
+   "clip": "work/debtdoctor/stock/m49023.mp4",
+   "ss": 2.0,
+   "cx": 0.72
   },
   {
    "from": 332.167,
-   "to": 342.8,
+   "to": 337.2917,
+   "mode": "split",
+   "top": "guest"
+  },
+  {
+   "from": 337.8333,
+   "to": 339.04,
+   "mode": "full",
+   "who": "guest"
+  },
+  {
+   "from": 339.04,
+   "to": 342.4583,
    "mode": "split",
    "top": "guest"
   }
@@ -138,5 +174,5 @@
    316.37
   ]
  ],
- "full_cap_top": 1410
+ "full_cap_top": 1420
 }
