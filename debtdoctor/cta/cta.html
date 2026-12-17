@@ -1,89 +1,130 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
+<!-- Debt Doctor end card, "liquid glass" (client round 9: SaaS-like, premium). Dark stage, slow drifting light
+     behind frosted glass panels with specular rims; every animation is created paused and seeked by setT(ms). -->
 <style>
   @font-face { font-family: 'Anton'; src: url('ANTON_URL') format('woff2'); }
   :root { --gold: #FBBC47; --gold2: #F6A928; --red: #E0393E; --ink: #0B0D12; }
   html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; }
-  .stage { position: absolute; inset: 0; overflow: hidden; }
-  .bg { position: absolute; inset: 0; background: linear-gradient(180deg, #0E1118 0%, #0A0C11 55%, #07080B 100%); }  /* client: solid dark card, no footage behind */
-  .shade { position: absolute; inset: 0;
-    background: linear-gradient(180deg, rgba(7,9,13,.70) 0%, rgba(7,9,13,.50) 28%, rgba(7,9,13,.62) 55%, rgba(7,9,13,.92) 100%); }
-  .warm { position: absolute; inset: 0; background: radial-gradient(120% 70% at 20% 35%, rgba(251,188,71,.13), rgba(0,0,0,0) 60%); mix-blend-mode: screen; }
-  canvas.grain { position: absolute; inset: 0; width: 1080px; height: 1920px; opacity: .09; mix-blend-mode: overlay; }
-  .logo { position: absolute; left: 90px; top: 250px; width: 270px; }
-  .kicker { position: absolute; left: 92px; top: 455px; font: 600 30px/1 'Inter Display'; letter-spacing: .22em; color: rgba(255,255,255,.78); text-transform: uppercase; }
-  .kicker b { color: var(--gold); font-weight: 700; }
-  .head { position: absolute; left: 86px; top: 510px; font-family: 'Anton'; font-size: 156px; line-height: .96; text-transform: uppercase; color: #fff; letter-spacing: .5px; }
-  .line { overflow: hidden; height: 158px; }
-  .line span { display: inline-block; will-change: transform; text-shadow: 0 6px 24px rgba(0,0,0,.45); }
-  .gold { color: var(--gold); }
-  svg.ecg { position: absolute; left: 0; top: 1150px; width: 1080px; height: 120px; overflow: visible; }
-  .host { position: absolute; left: 90px; top: 1296px; display: flex; align-items: center; gap: 30px; }
-  .avatar { width: 132px; height: 132px; border-radius: 50%; background: url('AVATAR_URL') center/cover; box-shadow: 0 0 0 5px var(--gold), 0 10px 30px rgba(0,0,0,.5); }
-  .who .n { font: 800 50px/1.05 'Inter Display'; color: #fff; letter-spacing: -.01em; }
-  .who .r { font: 500 31px/1.3 'Inter Display'; color: rgba(255,255,255,.74); margin-top: 6px; }
-  .btn { position: absolute; left: 90px; top: 1478px; width: 900px; height: 118px; border-radius: 22px; overflow: hidden;
-    background: linear-gradient(180deg, #FFD27A 0%, var(--gold) 45%, var(--gold2) 100%);
-    box-shadow: 0 18px 40px rgba(251,188,71,.28), inset 0 2px 0 rgba(255,255,255,.55);
-    display: flex; align-items: center; justify-content: space-between; padding: 0 44px 0 48px; box-sizing: border-box; }
-  .btn .t { font: 800 44px/1 'Inter Display'; color: var(--ink); letter-spacing: -.01em; }
-  .btn .a { width: 62px; height: 62px; border-radius: 50%; background: var(--ink); display: grid; place-items: center; }
-  .btn .a svg { width: 30px; height: 30px; }
-  .btn .shine { position: absolute; top: -20%; left: -40%; width: 30%; height: 140%; transform: skewX(-20deg);
-    background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.65), rgba(255,255,255,0)); }
-  .plat { position: absolute; left: 92px; top: 1626px; font: 600 30px/1 'Inter Display'; color: rgba(255,255,255,.80); display: flex; gap: 22px; align-items: center; }
-  .plat i { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); display: inline-block; }
+  .stage { position: absolute; inset: 0; overflow: hidden; background: #05060A; }
+
+  /* light field behind the glass: soft orbs that drift slowly, so the frosted panels visibly breathe */
+  .orb { position: absolute; border-radius: 50%; filter: blur(90px); will-change: transform; }
+  .o1 { width: 760px; height: 760px; left: -210px; top: 250px; background: radial-gradient(circle, rgba(251,188,71,.62), rgba(246,169,40,.0) 68%); }
+  .o2 { width: 700px; height: 700px; left: 560px; top: 820px; background: radial-gradient(circle, rgba(224,57,62,.55), rgba(224,57,62,0) 68%); }
+  .o3 { width: 820px; height: 820px; left: 120px; top: 1330px; background: radial-gradient(circle, rgba(70,92,210,.40), rgba(70,92,210,0) 68%); }
+  .o4 { width: 420px; height: 420px; left: 700px; top: 150px; background: radial-gradient(circle, rgba(255,226,170,.30), rgba(255,226,170,0) 70%); }
+  .vignette { position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 45%, rgba(0,0,0,0) 45%, rgba(0,0,0,.55) 100%); }
+  canvas.grain { position: absolute; inset: 0; width: 1080px; height: 1920px; opacity: .06; mix-blend-mode: overlay; }
+
+  /* liquid glass: frosted + saturated backdrop, light rim, top specular, soft inner and outer shadow */
+  .glass { position: absolute; box-sizing: border-box; overflow: hidden;
+    background: linear-gradient(160deg, rgba(255,255,255,.13) 0%, rgba(255,255,255,.05) 38%, rgba(255,255,255,.035) 70%, rgba(255,255,255,.08) 100%);
+    backdrop-filter: blur(42px) saturate(190%) brightness(1.06); -webkit-backdrop-filter: blur(42px) saturate(190%) brightness(1.06);
+    border: 1.5px solid rgba(255,255,255,.20);
+    box-shadow: inset 0 1.5px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(255,255,255,.08),
+                inset 0 0 60px rgba(255,255,255,.05), 0 40px 90px rgba(0,0,0,.55), 0 8px 24px rgba(0,0,0,.35); }
+  .glass::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(140% 60% at 30% -12%, rgba(255,255,255,.28), rgba(255,255,255,0) 55%); }
+  .sheen { position: absolute; top: -30%; left: -60%; width: 34%; height: 160%; transform: rotate(18deg); pointer-events: none;
+    background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.20), rgba(255,255,255,0)); }
+
+  .card { left: 64px; top: 172px; width: 952px; height: 1590px; border-radius: 72px; }
+  .logo { position: absolute; left: 70px; top: 74px; width: 250px; }
+  .chip { position: absolute; left: 70px; top: 262px; height: 64px; padding: 0 28px 0 22px; border-radius: 32px; display: flex; align-items: center; gap: 14px;
+    font: 600 26px/1 'Inter Display'; letter-spacing: .2em; color: rgba(255,255,255,.86); text-transform: uppercase; }
+  .chip b { color: var(--gold); font-weight: 700; }
+  .chip .live { width: 14px; height: 14px; border-radius: 50%; background: var(--red); box-shadow: 0 0 14px rgba(224,57,62,.9); }
+  .head { position: absolute; left: 66px; top: 370px; font-family: 'Anton'; font-size: 150px; line-height: .97; text-transform: uppercase; color: #fff; letter-spacing: .5px; }
+  .line { overflow: hidden; height: 150px; }
+  .line span { display: inline-block; will-change: transform; text-shadow: 0 6px 28px rgba(0,0,0,.35); }
+  .gold { background: linear-gradient(180deg, #FFE2A6 0%, #FBBC47 45%, #F29E1F 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none !important;
+    filter: drop-shadow(0 6px 22px rgba(251,188,71,.28)); }
+  svg.ecg { position: absolute; left: 0; top: 990px; width: 952px; height: 110px; overflow: visible; }
+  .host { left: 66px; top: 1124px; width: 820px; height: 150px; border-radius: 75px; display: flex; align-items: center; gap: 26px; padding: 0 24px; }
+  .avatar { width: 112px; height: 112px; border-radius: 50%; background: url('AVATAR_URL') center/cover; flex: none;
+    box-shadow: 0 0 0 4px rgba(251,188,71,.95), 0 0 0 9px rgba(251,188,71,.18), 0 10px 26px rgba(0,0,0,.45); }
+  .who .n { font: 800 46px/1.05 'Inter Display'; color: #fff; letter-spacing: -.01em; }
+  .who .r { font: 500 28px/1.3 'Inter Display'; color: rgba(255,255,255,.72); margin-top: 6px; }
+  .btn { position: absolute; left: 66px; top: 1300px; width: 820px; height: 120px; border-radius: 60px; overflow: hidden; box-sizing: border-box;
+    background: linear-gradient(180deg, rgba(255,214,128,.96) 0%, rgba(251,188,71,.93) 48%, rgba(242,158,31,.92) 100%);
+    backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border: 1.5px solid rgba(255,240,205,.75);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.75), inset 0 -6px 18px rgba(170,95,0,.30), 0 22px 50px rgba(251,188,71,.30), 0 6px 16px rgba(0,0,0,.35);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 22px 0 52px; }
+  .btn::before { content: ''; position: absolute; left: 12px; right: 12px; top: 6px; height: 46%; border-radius: 60px 60px 40px 40px;
+    background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0)); pointer-events: none; }
+  .btn .t { position: relative; font: 800 44px/1 'Inter Display'; color: var(--ink); letter-spacing: -.01em; }
+  .btn .a { position: relative; width: 82px; height: 82px; border-radius: 50%; background: rgba(11,13,18,.92); display: grid; place-items: center;
+    box-shadow: inset 0 1.5px 0 rgba(255,255,255,.22), 0 4px 12px rgba(0,0,0,.25); }
+  .btn .a svg { width: 34px; height: 34px; }
+  .btn .shine { position: absolute; top: -20%; left: -40%; width: 26%; height: 140%; transform: skewX(-20deg);
+    background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.7), rgba(255,255,255,0)); }
+  .plat { position: absolute; left: 66px; top: 1452px; display: flex; gap: 14px; }
+  .pchip { position: relative; height: 58px; padding: 0 26px; border-radius: 29px; display: flex; align-items: center;
+    font: 600 26px/1 'Inter Display'; color: rgba(255,255,255,.86); }
 </style></head>
-<body><div class="stage">
-  <div class="bg" id="bg"></div><div class="shade"></div><div class="warm"></div>
-  <canvas class="grain" id="grain" width="540" height="960"></canvas>
-  <img class="logo" id="logo" src="LOGO_URL">
-  <div class="kicker" id="kick">The Debt Doctor <b>Podcast</b></div>
-  <div class="head">
-    <div class="line"><span id="l1">Distressed</span></div>
-    <div class="line"><span id="l1b">debt?</span></div>
-    <div class="line"><span id="l2">Get the</span></div>
-    <div class="line"><span id="l3" class="gold">prescription.</span></div>
+<body><div class="stage" id="stage">
+  <div class="orb o1" id="o1"></div><div class="orb o2" id="o2"></div><div class="orb o3" id="o3"></div><div class="orb o4" id="o4"></div>
+  <div class="vignette"></div>
+  <div class="glass card" id="card">
+    <div class="sheen" id="sheen"></div>
+    <img class="logo" id="logo" src="LOGO_URL">
+    <div class="glass chip" id="kick"><i class="live"></i>The Debt Doctor <b>Podcast</b></div>
+    <div class="head">
+      <div class="line"><span id="l1">Distressed</span></div>
+      <div class="line"><span id="l1b">debt?</span></div>
+      <div class="line"><span id="l2">Get the</span></div>
+      <div class="line"><span id="l3" class="gold">prescription.</span></div>
+    </div>
+    <svg class="ecg" viewBox="0 0 952 110">
+      <defs><filter id="glow" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="5" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <linearGradient id="fade" x1="0" x2="1"><stop offset="0" stop-color="#E0393E" stop-opacity="0"/><stop offset=".12" stop-color="#E0393E"/>
+          <stop offset=".88" stop-color="#E0393E"/><stop offset="1" stop-color="#E0393E" stop-opacity="0"/></linearGradient></defs>
+      <path id="ecg" d="M 0 55 L 250 55 L 280 55 L 302 18 L 330 98 L 354 4 L 378 80 L 398 55 L 510 55 L 540 55 L 556 36 L 574 72 L 590 55 L 952 55"
+        fill="none" stroke="url(#fade)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+      <circle id="dot" r="8" fill="#fff" filter="url(#glow)"/>
+    </svg>
+    <div class="glass host" id="host"><div class="avatar"></div>
+      <div class="who"><div class="n">Bill Bymel</div><div class="r">Host · New episodes every week</div></div></div>
+    <div class="btn" id="btn"><div class="t">Follow for the next deal</div>
+      <div class="a"><svg viewBox="0 0 24 24"><path d="M5 12h12M12 6l6 6-6 6" stroke="#FBBC47" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="shine" id="shine"></div></div>
+    <div class="plat" id="plat"><div class="glass pchip">YouTube</div><div class="glass pchip">Apple Podcasts</div><div class="glass pchip">Spotify</div></div>
   </div>
-  <svg class="ecg" viewBox="0 0 1080 120">
-    <defs><filter id="glow" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="5" result="b"/>
-      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-    <path id="ecg" d="M -10 60 L 300 60 L 330 60 L 352 22 L 380 104 L 404 6 L 428 86 L 448 60 L 560 60 L 590 60 L 606 40 L 624 78 L 640 60 L 1090 60"
-      fill="none" stroke="#E0393E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
-    <circle id="dot" r="9" fill="#fff" filter="url(#glow)"/>
-  </svg>
-  <div class="host" id="host"><div class="avatar"></div>
-    <div class="who"><div class="n">Bill Bymel</div><div class="r">Host · New episodes every week</div></div></div>
-  <div class="btn" id="btn"><div class="t">Follow for the next deal</div>
-    <div class="a"><svg viewBox="0 0 24 24"><path d="M5 12h12M12 6l6 6-6 6" stroke="#FBBC47" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-    <div class="shine" id="shine"></div></div>
-  <div class="plat" id="plat">YouTube <i></i> Apple Podcasts <i></i> Spotify</div>
+  <canvas class="grain" id="grain" width="540" height="960"></canvas>
 </div>
 <script>
 const E = 'cubic-bezier(.16,.84,.24,1)', E2 = 'cubic-bezier(.34,1.32,.5,1)';
 const anims = [];
 const A = (el, kf, o) => { const a = el.animate(kf, Object.assign({fill: 'both'}, o)); a.pause(); anims.push(a); };
 const $ = id => document.getElementById(id);
-// background: slow push-in, blur and darken in (picks up from the last frame of the conversation)
-A($('bg'), [{opacity: 0}, {opacity: 1}], {duration: 200, easing: 'ease-out'});
-A(document.querySelector('.shade'), [{opacity: 0}, {opacity: 1}], {duration: 450, easing: E});
-A(document.querySelector('.warm'), [{opacity: 0}, {opacity: 1}], {duration: 900, delay: 200, easing: E});
-// logo lands, kicker
-A($('logo'), [{opacity: 0, transform: 'translateY(-16px) scale(.94)', filter: 'blur(8px)'}, {opacity: 1, transform: 'none', filter: 'blur(0)'}], {duration: 520, delay: 250, easing: E});
-A($('kick'), [{opacity: 0, transform: 'translateX(-24px)', letterSpacing: '.32em'}, {opacity: 1, transform: 'none', letterSpacing: '.22em'}], {duration: 600, delay: 520, easing: E});
+const D = 4900;
+// light field: on from the first frame (no dip to black), drifts slowly for the whole card (the glass breathes with it)
+A($('o1'), [{transform: 'translate(0,0) scale(1)'}, {transform: 'translate(120px,60px) scale(1.12)'}], {duration: D, easing: 'ease-in-out'});
+A($('o2'), [{transform: 'translate(0,0) scale(1.05)'}, {transform: 'translate(-150px,-90px) scale(.95)'}], {duration: D, easing: 'ease-in-out'});
+A($('o3'), [{transform: 'translate(0,0)'}, {transform: 'translate(110px,-70px)'}], {duration: D, easing: 'ease-in-out'});
+A($('o4'), [{transform: 'translate(0,0)', opacity: .6}, {transform: 'translate(-180px,120px)', opacity: 1}], {duration: D, easing: 'ease-in-out'});
+// glass card settles in: rises, scales from 0.96, defocuses into place
+A($('card'), [{opacity: 0, transform: 'translateY(60px) scale(.96)', filter: 'blur(14px)'}, {opacity: 1, transform: 'none', filter: 'blur(0)'}],
+  {duration: 760, delay: 140, easing: E});
+A($('sheen'), [{left: '-60%'}, {left: '140%'}], {duration: 1300, delay: 1350, easing: 'cubic-bezier(.4,0,.2,1)'});
+// logo, chip
+A($('logo'), [{opacity: 0, transform: 'translateY(-14px) scale(.95)', filter: 'blur(8px)'}, {opacity: 1, transform: 'none', filter: 'blur(0)'}], {duration: 520, delay: 420, easing: E});
+A($('kick'), [{opacity: 0, transform: 'translateX(-24px)'}, {opacity: 1, transform: 'none'}], {duration: 560, delay: 620, easing: E});
 // headline: masked line reveals
-[['l1', 600], ['l1b', 680], ['l2', 760], ['l3', 840]].forEach(([id, d]) =>
+[['l1', 680], ['l1b', 760], ['l2', 840], ['l3', 920]].forEach(([id, d]) =>
   A($(id), [{transform: 'translateY(105%)'}, {transform: 'translateY(0)'}], {duration: 620, delay: d, easing: E}));
-A($('l3'), [{textShadow: '0 0 0 rgba(251,188,71,0)'}, {textShadow: '0 0 38px rgba(251,188,71,.55)', offset: .5}, {textShadow: '0 6px 24px rgba(0,0,0,.45)'}], {duration: 900, delay: 1250, easing: 'ease-out'});
 // heartbeat draws across, a bright dot rides it
 const path = $('ecg'), L = path.getTotalLength();
 path.style.strokeDasharray = L;
-A(path, [{strokeDashoffset: L}, {strokeDashoffset: 0}], {duration: 900, delay: 1150, easing: 'cubic-bezier(.5,0,.3,1)'});
+A(path, [{strokeDashoffset: L}, {strokeDashoffset: 0}], {duration: 900, delay: 1250, easing: 'cubic-bezier(.5,0,.3,1)'});
 const dot = $('dot'), dotKF = [];
-for (let i = 0; i <= 40; i++) { const p = path.getPointAtLength(L * i / 40); dotKF.push({transform: `translate(${p.x}px, ${p.y}px)`, opacity: i < 38 ? 1 : 0}); }
-A(dot, dotKF, {duration: 900, delay: 1150, easing: 'cubic-bezier(.5,0,.3,1)'});
-// host row, button (with a little overshoot), shine sweep, platforms
-A($('host'), [{opacity: 0, transform: 'translateY(28px)'}, {opacity: 1, transform: 'none'}], {duration: 560, delay: 1700, easing: E});
+for (let i = 0; i <= 40; i++) { const p = path.getPointAtLength(L * i / 40); dotKF.push({transform: `translate(${p.x}px, ${p.y}px)`, opacity: i === 0 || i >= 37 ? 0 : 1}); }
+A(dot, dotKF, {duration: 900, delay: 1250, easing: 'cubic-bezier(.5,0,.3,1)'});
+// host capsule, button (small overshoot), shine sweep, platform chips
+A($('host'), [{opacity: 0, transform: 'translateY(28px)'}, {opacity: 1, transform: 'none'}], {duration: 560, delay: 1750, easing: E});
 A($('btn'), [{opacity: 0, transform: 'translateY(30px) scale(.94)'}, {opacity: 1, transform: 'none'}], {duration: 620, delay: 2050, easing: E2});
 A($('shine'), [{left: '-40%'}, {left: '130%'}], {duration: 900, delay: 2900, easing: 'cubic-bezier(.4,0,.2,1)'});
 A($('plat'), [{opacity: 0, transform: 'translateY(16px)'}, {opacity: 1, transform: 'none'}], {duration: 520, delay: 2350, easing: E});

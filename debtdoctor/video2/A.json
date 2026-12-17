@@ -79,6 +79,10 @@
   ],
   [
    337.875,
+   339.5
+  ],
+  [
+   339.9583,
    342.5833
   ]
  ],
@@ -93,7 +97,11 @@
    "from": 297.2083,
    "to": 298.875,
    "mode": "full",
-   "who": "guest"
+   "who": "guest",
+   "zoom": [
+    1.0,
+    1.06
+   ]
   },
   {
    "from": 298.875,
@@ -102,7 +110,11 @@
    "clip": "work/debtdoctor/stock/m778.mp4",
    "ss": 3.0,
    "cx": 0.6,
-   "slot": "A"
+   "slot": "A",
+   "zoom": [
+    1.06,
+    1.0
+   ]
   },
   {
    "from": 300.875,
@@ -117,7 +129,11 @@
    "from": 304.0417,
    "to": 306.25,
    "mode": "full",
-   "who": "guest"
+   "who": "guest",
+   "zoom": [
+    1.06,
+    1.0
+   ]
   },
   {
    "from": 306.25,
@@ -140,7 +156,11 @@
    "from": 311.6667,
    "to": 313.3333,
    "mode": "full",
-   "who": "guest"
+   "who": "guest",
+   "zoom": [
+    1.0,
+    1.07
+   ]
   },
   {
    "from": 313.3333,
@@ -158,13 +178,21 @@
    "clip": "work/debtdoctor/stock/m1587.mp4",
    "ss": 0.0,
    "cx": 0.3,
-   "slot": "D2"
+   "slot": "D2",
+   "zoom": [
+    1.0,
+    1.06
+   ]
   },
   {
    "from": 319.5833,
    "to": 320.9167,
    "mode": "full",
-   "who": "guest"
+   "who": "guest",
+   "zoom": [
+    1.06,
+    1.0
+   ]
   },
   {
    "from": 320.9167,
@@ -173,13 +201,21 @@
    "clip": "work/debtdoctor/stock/m5291.mp4",
    "ss": 1.2,
    "cx": 0.4,
-   "slot": "E"
+   "slot": "E",
+   "zoom": [
+    1.0,
+    1.08
+   ]
   },
   {
    "from": 326.625,
    "to": 328.1667,
    "mode": "full",
-   "who": "guest"
+   "who": "guest",
+   "zoom": [
+    1.0,
+    1.06
+   ]
   },
   {
    "from": 328.1667,
@@ -200,16 +236,22 @@
   },
   {
    "from": 337.875,
-   "to": 339.5417,
+   "to": 339.5,
    "mode": "full",
-   "who": "guest"
+   "who": "guest",
+   "trans": "soft",
+   "zoom": [
+    1.06,
+    1.0
+   ]
   },
   {
-   "from": 339.5417,
+   "from": 339.9583,
    "to": 342.6,
    "mode": "split",
    "top": "guest",
-   "split_top_face_y": 0.47
+   "split_top_face_y": 0.47,
+   "trans": "soft"
   }
  ],
  "hook": {
@@ -233,20 +275,45 @@
  },
  "word_fixes": [
   [
-   311.8,
-   "And",
+   342.579,
+   "So",
    ""
   ]
  ],
  "word_times": [
   [
-   311.96,
+   311.796,
+   "And",
+   311.7
+  ],
+  [
+   311.956,
    "it",
-   311.71
+   311.86
   ]
  ],
  "split_top_face_y": 0.44,
  "onset_voice_db": -50,
  "cap_pull": 0.15,
- "trans_style": "mixed"
+ "trans_style": "mixed",
+ "sfx": {
+  "events": [
+   [
+    10.107,
+    "debtdoctor/assets/sfx/cam_soft.wav",
+    -14
+   ],
+   [
+    22.023,
+    "debtdoctor/assets/sfx/cam_soft.wav",
+    -14
+   ],
+   [
+    26.44,
+    "debtdoctor/assets/sfx/cam_soft.wav",
+    -14
+   ]
+  ]
+ },
+ "end_trans": "soft_end"
 }
