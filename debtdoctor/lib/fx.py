@@ -39,6 +39,12 @@ RECIPES = {
                 ('o', dict(prism=0.9, zoom=1.06)), ('o', dict()), ('o', dict(prism=1.0, rainbow=1.0, zoom=1.10)),
                 ('n', dict(wash=0.45)), ('n', dict(wash=0.15))],
     'settle': [('n', dict(zoom=1.035)), ('n', dict(zoom=1.012))],
+    # client (17 Dec): "minimal soft transition" at every layout cut instead of the reference's glitch set:
+    # a breath of softness on the outgoing frame, the new shot eases in from a 2.5 % push with blur clearing
+    'soft': [('o', dict(blur=0.002)),
+             ('n', dict(blur=0.004, zoom=1.025)), ('n', dict(blur=0.0015, zoom=1.010)), ('n', dict(zoom=1.003))],
+    'soft_end': [('o', dict(blur=0.003, zoom=1.01)), ('o', dict(blur=0.006, zoom=1.02)),
+                 ('n', dict(blur=0.004, zoom=1.02)), ('n', dict(blur=0.0015, zoom=1.008))],
 }
 
 

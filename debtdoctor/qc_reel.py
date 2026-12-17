@@ -20,7 +20,7 @@ say(f'A/V length difference: {abs(len(V) / FPS - len(A) / 16000) * 1000:.0f} ms'
 offs = []
 for ci, c in enumerate(Q['chunks']):
     i = int(c['t0'] * 100)
-    if i < 20 or i >= n10: continue
+    if i < 20 or i >= n10 or c.get('at_cut'): continue      # captions placed ON a cut are reported below
     # pause before: at least 150 ms below -50 dB immediately before the first word
     w0 = int(c['w0'] * 100)
     prev = max([d['w1'] for d in Q['chunks'][:ci] if d['w1'] <= c['w0'] + 1e-3] or [0])
@@ -47,7 +47,22 @@ if offs:
     for o in offs:
         if not (-40 <= o[0] * 1000 <= 60): say(f'   outside: "{o[1]}" {o[0] * 1000:+.0f} ms (onset {o[2]})')
 # continuous-speech captions: aligned word start vs caption start
-dd = np.array([(c['t0'] - c['w0']) * 1000 for c in Q['chunks']])
+dd = np.array([(c['t0'] - c['w0']) * 1000 for c in Q['chunks'] if not c.get('at_cut')])
+oc = [(c['w0'] - c['t0']) * 1000 for c in Q['chunks'] if c.get('at_cut')]
+if oc: say(f'Captions switched ON a cut (client rule; word follows within {max(oc):.0f} ms): {len(oc)}')
+for c in Q['chunks']:
+    if c.get('at_cut') and c['w0'] - c['t0'] > 0.3: say(f'   dead air after the cut at {c["t0"]:.2f}: "{c["text"]}" starts {(c["w0"] - c["t0"]) * 1000:.0f} ms later; trim it')
+# text coverage: main-video time with no caption on screen (client: no shot without text)
+on = np.zeros(N, bool)
+for c in Q['chunks']: on[int(round(c['t0'] * FPS)):int(round(c['t1'] * FPS))] = True
+gaps, g0 = [], None
+for f in range(N + 1):
+    if f < N and not on[f]:
+        if g0 is None: g0 = f
+    elif g0 is not None:
+        if f - g0 > 3: gaps.append((round(g0 / FPS, 2), round((f - g0) / FPS, 2)))
+        g0 = None
+say(f'Caption coverage: {on.mean() * 100:.0f}% of main frames; gaps > 3 frames: {gaps if gaps else "none"}')
 say(f'All captions vs aligned word start: median {np.median(dd):+.0f} ms, max |{np.abs(dd).max():.0f}| ms; '
     f'gaps between consecutive captions of one speaker < 1 frame: OK')
 short = [c['text'] for c in Q['chunks'] if c['t1'] - c['t0'] < 0.2]
