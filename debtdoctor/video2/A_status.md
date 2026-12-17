@@ -127,3 +127,5 @@ If the clip has music, re-cut the bed to main + 4.9167 s with `debtdoctor/music_
   nothing is cut by the 4:5 grid crop y 285-1635; 4K-look finish applied):
   option 1 = 26.67 s, "THE COST / NOBODY / BUDGETS FOR"; option 2 = 37.30 s, "TIME IS / THE REAL / COST".
   Both closed-mouth, headline y 1200-1620 (inside the grid crop, below the chin).
+- Client chose cover picture 1 with a TWO-line headline: "THE COST NOBODY" / "BUDGETS FOR" (gold), Anton 124 px, text y 1197-1506,
+  ~75 px below the chin, inside the grid crop. deliver/debtdoctor/DebtDoctor_A_cover_HD.png (+ .jpg, + grid-crop preview).
