@@ -270,6 +270,5 @@
  "split_top_face_y": 0.44,
  "onset_voice_db": -50,
  "cap_pull": 0.15,
- "broll_in_trans": "soft",
- "cut_trans": "soft"
+ "trans_style": "mixed"
 }
