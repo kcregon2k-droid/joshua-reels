@@ -24,11 +24,14 @@ for c in Q['chunks']:
     # pause before: at least 150 ms below -50 dB immediately before the first word
     w0 = int(c['w0'] * 100)
     lo = max(0, w0 - 30)
-    seg = env[lo:w0 + 25]
-    # voice onset = first frame > -42 dB after the last quiet stretch before w0+0.25
-    quiet = np.where(seg < -50)[0]
+    # the pause must PRECEDE the word: look for quiet frames up to 80 ms after the aligned start only
+    # (a later mid-chunk pause, e.g. between two words of the caption, is not this caption's onset)
+    pre = env[lo:w0 + 8]
+    quiet = np.where(pre < -50)[0]
     if len(quiet) < 15: continue
     k = quiet[-1] + 1
+    seg = env[lo:w0 + 25]
+    while k < len(seg) and seg[k] < -42: k += 1          # voice onset = first frame above -42 dB after that pause
     if k >= len(seg): continue
     onset = (lo + k) / 100
     offs.append((c['t0'] - onset, c['text'], round(onset, 2)))
@@ -55,13 +58,17 @@ for i in range(1, N):
 src = Q['out_src']
 for i in range(1, N):
     if src[i] != src[i - 1] + 1: intended.add(i)
-G = C.get('glitch_frames', 4)
-for i in range(N - G, N + 1): intended.add(i)
+FXF = set(Q.get('fx_frames', []))                # reference-matched transition frames (wash/ghost/prism/settle/end card)
+if not FXF:
+    G = C.get('glitch_frames', 4)
+    FXF = set(range(N - G, N + 1))
+for i in FXF: intended.update((i, i + 1))
+say(f'Designed transitions: {Q.get("transitions", "n/a")}')
 unexpected = [i + 1 for i in cuts if (i + 1) not in intended]
 say(f'Hard changes detected: {len(cuts)}; intended boundaries: {len(intended)}; unexpected: '
     f'{[round(i / FPS, 2) for i in unexpected] if unexpected else "none"}')
 flash = [i for i in range(1, len(diff) - 1) if diff[i - 1] > 18 and diff[i] > 18 and
-         np.abs(V[i + 1] - V[i - 1]).mean() < 8]
+         np.abs(V[i + 1] - V[i - 1]).mean() < 8 and i not in FXF]
 say(f'Flash frames (single frame unlike both neighbours): {[round(i / FPS, 2) for i in flash] if flash else "none"}')
 # source joins: are they hidden (inside a cutaway or on a layout change)?
 for i in range(1, N):
@@ -88,14 +95,25 @@ say(f'Last 50 ms audio level: {end_fade:.0f} dB (end card tail; no fade applied)
 det = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')
 boxes = {b[0]: b for b in Q['boxes']}
 worst = (1e9, None); overl = 0; checked = 0; bykind = {}
+REF = {'cap': 40, 'react': 40, 'pill': 20, 'logo': 10}   # reference-measured minimum gaps to the RAW face box (1080 units)
+rworst = {}; rfail = {}
 for i in range(0, N, 3):
     g = V[i].astype(np.uint8)
     up = cv2.resize(g, (OW * 2, OH * 2))
     fs = det.detectMultiScale(up, 1.1, 6, minSize=(60, 60))
-    if i not in boxes: continue
+    if i not in boxes or i in FXF: continue          # designed transition frames are intentionally distorted
+    if len(fs):                                       # drop small secondary hits (e.g. a cartoon face on a backdrop banner)
+        big = max(w for (x, y, w, h) in fs)
+        fs = [f for f in fs if f[2] >= 0.4 * big]
     for (x, y, w, h) in fs:
         x, y, w, h = x / 2, y / 2, w / 2, h / 2
         if w < 25 * S * 3: continue           # ignore tiny false positives
+        for b in boxes[i][2]:                          # reference standard: raw face box
+            kind, bx0, by0, bx1, by1 = b
+            dx = max(bx0 - (x + w), x - bx1, 0); dy = max(by0 - (y + h), y - by1, 0)
+            g = (np.hypot(dx, dy) if (dx > 0 or dy > 0) else -1) / S
+            if g < rworst.get(kind, (1e9,))[0]: rworst[kind] = (round(g), round(i / FPS, 2))
+            if g < REF.get(kind, 20): rfail.setdefault(kind, []).append((round(i / FPS, 2), round(g)))
         fx0, fx1 = x - 0.08 * w, x + w + 0.08 * w
         fy0, fy1 = y - 0.10 * h, y + h + 0.15 * h
         for b in boxes[i][2]:
@@ -107,7 +125,11 @@ for i in range(0, N, 3):
             if gap_design < 20: bykind.setdefault(kind, []).append((round(i / FPS, 2), round(gap_design), int(w / S), int(y / S)))
             if gap_design < worst[0]: worst = (gap_design, (round(i / FPS, 2), kind))
     checked += 1
-say(f'Face clearance (padded face box vs captions/pill/logo, {checked} frames checked every 3rd): '
+say(f'Face clearance, REFERENCE standard (raw face box; caption >= 40, pill >= 20, logo >= 10 px; {checked} frames, every 3rd): '
+    f'worst per overlay {rworst}; failing frames: {sum(len(v) for v in rfail.values())} '
+    f'{"PASS" if not rfail else "FAIL " + str({k: v[:5] for k, v in rfail.items()})}')
+say(f'(info) strict padded-box clearance (Joshua house rule, not used for Debt Doctor) '
+    f'-> {checked} frames checked every 3rd: '
     f'min {worst[0]:.0f} px at 1080 scale {worst[1]}; overlap frames: {overl}')
 for k, v in bykind.items():
     say(f'   {k}: {len(v)} frames under 20 px, e.g. (t, gap, facewidth, facetop) {v[:6]}')

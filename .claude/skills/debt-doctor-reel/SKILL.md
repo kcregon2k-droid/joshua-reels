@@ -9,7 +9,8 @@ Client: Bill Bymel, "The Debt Doctor Podcast". **Not** Joshua Da Costa: none of 
 (no music, no emoji, no Tinos/Nunito, no push-in or emphasis zooms). The single source of truth for the look is
 `debtdoctor/style.md` (measured from `The Debt Doctor Reel Sample.mp4`). **Match the reference; add nothing it doesn't have.**
 
-User's bar: "No out of sync caption, no weird frames, no shit SFX, just match the reference."
+User's bar: "No out of sync caption, no weird frames, no shit SFX, just match the reference." and (17 Dec)
+"The caption, b-roll, font everything needs to match."
 
 ## 0. Setup (fresh container)
 ```bash
@@ -23,6 +24,22 @@ Stock: Mixkit (free licence), `https://assets.mixkit.co/videos/{id}/{id}-1080.mp
 `work/debtdoctor/stock/m{id}.mp4`. Find ids on the tag pages `https://mixkit.co/free-stock-video/<tag>/` (the search parameter is ignored).
 Fonts: Inter Display at `/usr/share/fonts/opentype/inter/InterDisplay-*.otf`. Logo: `debtdoctor/assets/logo.png`.
 
+## Reference look (measured 17 Dec, frame by frame; the engine implements all of it, don't override)
+- **Captions: Inter Display ExtraBold** (glyph fit vs the reference: IoU 0.825; Bold 0.805 is visibly too thin), 98 px,
+  tracking -0.04 em, soft shadow, host white / guest gold. Captions swap instantly (no pop/scale animation).
+  Hook pill text: Inter Display **Bold**, tracking -0.02. Logo has no shadow (matches the reference).
+- **Intro**: frame 0 black with the logo as glitch strips; logo resolves by 0.17 s; pill opens from a thin line with
+  horizontal motion blur (0.27 s); the first caption fades up over one frame. Pill blurs out at ~4.4 s.
+- **Transitions** (`lib/fx.py`, applied to picture + captions + pill; the logo stays crisp except in the wash):
+  the reference uses `wash` (milky flash, 2.6 s), `ghost` (RGB double exposure, 15.8 s) and `prism` (vertical rainbow
+  streaks, one clean flicker frame, rainbow haze, chromatic blur settle, 31.0 s) on its first three split/full switches,
+  hard cuts after that. The engine assigns them automatically in that order (`auto_trans`); override per section with
+  `"trans": "wash|ghost|prism|settle|hard"`. B-roll entry gets a 2-frame `settle` zoom; B-roll exit and B-roll-to-B-roll are hard.
+  The end card is entered with the same prism (rainbow frame last) plus a cool haze on the card's first frames.
+- **B-roll**: bright, warm, polished, people in real finance / real-estate situations, *literal* to the spoken line
+  (reference: bank counter queue on "regulated entity/bank", lender handing over a loan document on "private lenders").
+  2.5-3 s each, often two back to back, centre-crop on the subject. Never dark, moody, empty or creepy shots.
+
 ## 1. Cutout
 Pick 45-60 s self-contained stories from `debtdoctor/v2_words.json` (full-episode medium transcript).
 Candidates live in `debtdoctor/video2/cutouts.json`. Show 360p previews (`render_cutouts.py`) and let the user pick.
@@ -34,6 +51,9 @@ Candidates live in `debtdoctor/video2/cutouts.json`. Show 360p previews (`render
 3. `python3 debtdoctor/align.py X_words_in.json SRC T0 T1 videoN/X_words.json` forced-aligns the text (wav2vec2 CTC, 20 ms).
    Validate against true onsets after silences (target mean < +40 ms, max < 90 ms).
 The source has a noise gate, so pauses are digital silence. That makes onsets easy to measure; use it.
+The engine snaps each caption start to the real voice onset (forward if the aligned start is in silence, back up to
+0.25 s if the aligner placed it late), never across the previous word. Thresholds on the SOURCE envelope are -65 dB
+quiet / -55 dB voice (`onset_quiet_db`, `onset_voice_db`): the guest mic can sit at -45 dB, so -50 would call him silent.
 
 ## 3. Views and splices
 - `python3 debtdoctor/scan_views.py SRC T0 T1 work/debtdoctor/X_scan.json 12` classifies each frame as gallery
@@ -48,10 +68,13 @@ The source has a noise gate, so pauses are digital silence. That makes onsets ea
   pauses, stumbles and repeats. Plain cuts. Joins should fall under a layout change where possible.
 - `layout`: alternate as the reference does: open on **split** (guest top, host bottom, white seam), keep split until the
   hook pill has gone, then **full** punch-in, short **cut** stock cutaways (1.5-4 s, straight cut in and out), split again
-  every 10-15 s, and end on split. `full_face_frac` 0.33 keeps the chin clear of the caption.
+  every 10-15 s, and end on split. Full-frame framing is fitted automatically per section (face 0.26-0.42 of frame
+  height, centre ~38 %) against every tracked face position, so the chin clears the caption and the brow clears the
+  logo. A build warning `full section N: overlay clearance short` means that shot can't be framed cleanly (usually a
+  lean-in): shorten the full section or switch to split/B-roll there. Never ship with that warning.
 - `hook`: `{"text": "...", "until": ~4.4, "blur": 0.4}`. Title Case, ≤ 5 words. It must only appear while in split.
 - `speaker_overrides` / `gain_spans` lift Bill's lines (+18 dB) so both voices sit level.
-- `endcard`: sample 64.733-69.636 reused as is; `glitch_frames` 4.
+- `endcard`: sample 64.733-69.636 reused as is (prism transition into it is automatic).
 
 ## 5. Build and QC
 ```bash
@@ -60,10 +83,12 @@ python3 debtdoctor/qc_reel.py deliver/debtdoctor/DebtDoctor_X_proxy_360p.mp4 wor
 ```
 QC must pass before anything is sent. Report the numbers:
 - caption start vs voice onset after pauses: median ≈ 0, every one within -40…+80 ms; no caption < 0.2 s
-- no unexpected hard changes, no flash frames, joins hidden or inaudible
+- no unexpected hard changes, no flash frames, joins hidden or inaudible (designed transition frames are exempt)
 - -14 LUFS integrated, **true peak ≤ -1 dBTP on the final AAC file** (limiter runs 4x oversampled at 0.75; if a
   transient still overs, lower the limit; never leave it)
-- face clearance ≥ 20 px, 0 overlap frames, for captions, pill and logo (logo may sit over the guest's wall sign, as in the reference)
+- face clearance, **reference standard** (raw face box, measured from the sample's own shots): caption ≥ 40 px below the
+  chin, pill ≥ 20 px, logo ≥ 10 px (the reference rests the logo on the hair just above the brow). PASS required, every
+  checked frame. The padded-box line is printed for info only (it's Joshua's house rule, stricter than this reference).
 - A/V length difference < 1 frame
 Also eyeball stills at every section boundary (`--frames t1,t2,...`).
 
