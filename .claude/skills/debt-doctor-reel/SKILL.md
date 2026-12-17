@@ -120,7 +120,7 @@ Then a Drive upload when asked. Commit code and configs; media stays out of git.
   and `dead air after the cut ... trim it`: trim those pauses. Mid-speech starts are snapped by refine_mid().
 - Transitions (client, round 6: "exact transitions and SFX like the reference"): reference set on split<->full
   (`auto_trans` wash/ghost/prism) and into the end card, `soft` on B-roll in/out and every other cut
-  (A.json is the template). SFX keyed per transition kind (`sfx` map). Music bed: `music` block (music_bed.py makes a bar-aligned bed; ducked under the voice).
+  = `trans_style: mixed` (A.json is the template; default `soft` = soft everywhere). SFX keyed per transition kind (`sfx` map). Music bed: `music` block (music_bed.py makes a bar-aligned bed; ducked under the voice).
   End card: original CTA from debtdoctor/cta/ (render_cta.py -> work/debtdoctor/cta/X_cta.mov). Clip A's A.json is
   the template for all of these keys.
 - Framing: split speaker auto-centred (zooms in up to +0.10 while keeping the logo clear); full shots judged by where
