@@ -94,3 +94,12 @@ If the clip has music, re-cut the bed to main + 4.9167 s with `debtdoctor/music_
   gold glass button with shine, platform chips. No dip to black.
 - QC: 1094 frames (45.583 s), A/V 0 ms; sync after pauses -2..+8 ms (100%); audit 93% <= 60 ms; coverage 100%; 0 unexpected, 0 flash;
   -14.1 LUFS, TP -2.3; reference face clearance PASS (cap 72, pill 27, logo 14); voice runs to the last main frame ("is" whole).
+
+## Round 10 (client: "almost perfect")
+- First caption starts uppercase ("Three of the") via word_fixes (client: always start the first caption with a capital).
+- CTA: light sweeps removed (card sheen and button shine).
+- Transition SFX, soft and faded: whoosh_soft.wav (Whoosh Light Short, 120 Hz-7 kHz, 80 ms in / 220 ms out fades, -24 dB,
+  peak on the cut) at 4.9, 6.5, 12.4, 18.5, 23.2, 28.0 s; whoosh_smooth.wav (Smooth Woosh, -21 dB) into the end card;
+  cam_soft.wav at 10.2, 22.1, 26.5, 31.4 s. Each ~23-25 dB under the voice.
+- Music +3 dB (gain -16 -> -13): about 24 dB under the voice in speech and ~18 dB under in pauses (from the -16 measurement + 3 dB).
+- QC: 1094 frames, A/V 0 ms; sync after pauses -2..+8 ms; coverage 100%; 0 unexpected, 0 flash; -14.1 LUFS, TP -2.2; face clearance PASS.
