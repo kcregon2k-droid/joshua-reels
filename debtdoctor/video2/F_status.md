@@ -28,7 +28,7 @@ timing). Hand fixes from the envelope: "I've" 1143.92, "argue" 1146.02, "I" 1173
 uncaptioned (filler). Tokens "cap rate." and "no I think" keep captions >= 0.2 s under the 15-character limit.
 "Take the market" (not "take it to market"): best CTC score and both large-v3 passes.
 
-## B-roll (men only, 1080p; licence pages: m30010, m4832 confirmed Free; m4605, m42650, m30008 pending — Mixkit 429)
+## B-roll (men only, 1080p; all 5 licence pages: copyrightNotice "Free")
 m30010 two men reviewing a document ("something's wrong") | m4605 two men in suits arguing ("brokers argue with me") |
 m42650 hand pointing at an income statement, right-edge crop ("listed at $100K too high") | m4832 man in suit facing a
 commercial block ("commercial stuff… our own portfolio") | m30008 handshake silhouette against bright sky ("they don't sell").
@@ -36,7 +36,10 @@ Rejected: m4805 (smiling man on "something's wrong"), m4634 (melodramatic to-cam
 ipsum"), m30016 (face under the logo at any crop), m30013 (handshake pumping reads as hard cuts), m39852/39854 (dark).
 Full on Bill at 1139-1142 fails logo clearance (lean): split there. Split crops: top_dx 0.12, face_frac 0.32.
 
-## QC (360p test on merged engine b46e71b, sample end card pending the CTA assets)
-0 warnings; sync after pauses +0..+3 ms (100%); caption coverage 100%; no caption < 0.2 s; 0 unexpected changes; 0 flash
-frames; -14.2 LUFS, TP -2.1 dBTP; A/V 27 ms; reference face clearance PASS (caption >= 72 px, pill 124, logo 20).
-Pending: music bed, SFX map, CTA card (asked director for assets), then final proxy.
+## Proxy (17 Dec) — deliver/debtdoctor/DebtDoctor_F_proxy_360p.mp4, engine frozen a064213 (= A 66b86ee)
+A.json keys: trans_style mixed, cap_pull 0.15, end_fade 0.04, sfx map (assets from claude/debtdoctor-ep2-A e648b24).
+CTA: make_cta.py -> work/debtdoctor/cta/F_cta.mov. Join starts tightened to <= 1 frame before the voice (1150.083, 1156.333, 1180.833).
+QC: 0 warnings; sync after pauses -3..+8 ms (100%); coverage 100%; no caption < 0.2 s; 0 unexpected; 0 flash; -14.2 LUFS,
+TP -2.2 dBTP; A/V 5 ms; reference face clearance PASS (cap >= 170? worst cap 170 px, pill 124, logo 21). 45.17 s incl. CTA.
+PENDING: music bed. The series track (two-wheels-good-endelos-main-version-41481-03-04.mp3) is not in git/Drive and pixabay.com is
+blocked here: once attached -> raw/debtdoctor/music/two_wheels_good.mp3, music_bed.py ... 45.167, add A's music block, re-render.

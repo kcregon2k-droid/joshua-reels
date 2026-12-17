@@ -34,7 +34,7 @@
    1149.333
   ],
   [
-   1150.042,
+   1150.083,
    1151.333
   ],
   [
@@ -42,7 +42,7 @@
    1155.958
   ],
   [
-   1156.292,
+   1156.333,
    1159.917
   ],
   [
@@ -62,7 +62,7 @@
    1180.292
   ],
   [
-   1180.75,
+   1180.833,
    1184.083
   ]
  ],
@@ -108,7 +108,7 @@
    "split_top_face_frac": 0.32
   },
   {
-   "from": 1150.042,
+   "from": 1150.083,
    "to": 1151.333,
    "mode": "full",
    "who": "host"
@@ -122,7 +122,7 @@
    "split_top_face_frac": 0.32
   },
   {
-   "from": 1156.292,
+   "from": 1156.333,
    "to": 1157.25,
    "mode": "full",
    "who": "host"
@@ -159,14 +159,14 @@
   },
   {
    "from": 1176.6,
-   "to": 1178.8333,
+   "to": 1179.0417,
    "mode": "split",
    "top": "guest",
    "top_dx": 0.12,
    "split_top_face_frac": 0.32
   },
   {
-   "from": 1178.8333,
+   "from": 1179.0417,
    "to": 1181.9167,
    "mode": "cut",
    "clip": "work/debtdoctor/stock/m30008.mp4",
@@ -188,9 +188,9 @@
   "blur": 0.4
  },
  "endcard": {
-  "src": "raw/debtdoctor/sample.mp4",
-  "from": 64.733,
-  "to": 69.636
+  "src": "work/debtdoctor/cta/F_cta.mov",
+  "from": 0.0,
+  "to": 4.9167
  },
  "word_fixes": [
   [
@@ -217,5 +217,28 @@
   ]
  ],
  "trans_style": "mixed",
- "end_fade": 0.04
+ "end_fade": 0.04,
+ "sfx": {
+  "wash": [
+   "work/debtdoctor/sfx/ghost_sfx.wav",
+   -8,
+   -0.41
+  ],
+  "ghost": [
+   "work/debtdoctor/sfx/ghost_sfx.wav",
+   -8,
+   -0.41
+  ],
+  "prism": [
+   "work/debtdoctor/sfx/prism_glitch.wav",
+   -15,
+   -0.05
+  ],
+  "endcard": [
+   "work/debtdoctor/sfx/prism_glitch.wav",
+   -15,
+   -0.1
+  ]
+ },
+ "cap_pull": 0.15
 }
