@@ -80,3 +80,6 @@ re-based onto it (F_zoom.patch regenerated). Last segment end 1184.083 -> 1184.2
 "point" ~40 ms after the old cut (-36 dB burst); now kept, cut lands in silence (-79..-90 dB). Glass CTA kept (user's latest).
 QC: frames 1087 = n_main 969 + n_end 118; A/V 1 ms; 0 warnings; sync -3..+8 ms (100%); coverage 100%; 0 unexpected; 0 flash;
 -14.1 LUFS / TP -2.2; reference clearance PASS (cap 136, pill 93, logo 16).
+
+Round 4c: merged director engine a3940e6 (0fb53fd + the [F] zoom patch + zoom >= 1.0 clamp); F_zoom.patch removed. Re-rendered
+from the repo engine: decoded output md5-identical to the delivered proxy (ece2616). Frames 1087 = 969 + 118, A/V 1 ms, QC as above.
