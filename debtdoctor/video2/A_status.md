@@ -33,3 +33,21 @@
   Rejected: m41280 (arm sweeps across the lens), m31372 (CCTV burglars: literal but creepy). Staying on the speaker isn't
   clean there (source join 33.7 s, hidden splice 35.6 s, biggest lean right after).
 - QC unchanged: sync -9..+8 ms (100%); 0 unexpected, 0 flash; -14.2 LUFS / TP -2.3; A/V 32 ms; ref clearance cap 75, pill 112, logo 66; 0 warnings.
+
+## Round 6 (user review: 18 notes + music + "exact transitions and SFX like the reference")
+- Edits: "you know" (0:05) cut; pause before "So true" trimmed; extra "And" cut; dead space + inaudible "you" before "30 days"
+  cut; "risk is" kept whole (ends 342.50, 40 ms fade); five 0.4-0.5 s pauses tightened to ~0.22 s (all inside B-roll/at cuts).
+- Sync: forced alignment was 90-270 ms late at mid-speech word boundaries. New engine `refine_mid` snaps caption starts to
+  the measured dip->rise (voice level), bounded. Verified by hand on 9 words: -28..+22 ms. Audit (independent, voicing/energy
+  on the voice stem): 93% of captions within 60 ms, 96% within 90 ms; after pauses 100% in window.
+- Captions: stroke 0.035 x size + heavier shadow (alpha 1.6, sigma 0.10, offset 0.05); held through pauses; never across a cut;
+  shot cuts snapped onto caption starts (`snap_layout.py`); minimal `soft` transition on all plain cuts.
+- B-roll (Free licence, 1080p, men only): m778 carpenter marking, m39698 mitre saw, m39779 watch, m39824 clock, m1587 build
+  sunset, m5291 derelict vacant house, m31380 lock pick (literal break-in, user asked). No free pipe/copper-theft clip exists.
+- Guest framing in split centred (54/50/59/58 % vs 60-62 % before); limited by the gallery tile + logo/caption clearance.
+- Music: user track "Two Wheels Good", cut by `music_bed.py` (bar-aligned splice into the recorded outro, no fade), gain -16,
+  EQ dips, voice-ducked: ~27 dB under the voice in speech, ~21 dB in pauses.
+- SFX: reference fingerprint -> swish (Glitch(1) + airy whoosh, band fit 3.4 dB) on wash/ghost, glitch tick on prism/end card;
+  plain cuts silent (as in the reference). CTA: new card `debtdoctor/cta/` (real last frame, Bill portrait, Anton headline,
+  ECG line, gold button), soft thumps/ticks.
+- QC: A/V 13 ms; -14.2 LUFS, TP -2.3; 0 unexpected changes, 0 flash; reference face clearance PASS (cap 69, pill 28, logo 16).

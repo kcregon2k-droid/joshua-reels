@@ -39,6 +39,10 @@ RECIPES = {
                 ('o', dict(prism=0.9, zoom=1.06)), ('o', dict()), ('o', dict(prism=1.0, rainbow=1.0, zoom=1.10)),
                 ('n', dict(wash=0.45)), ('n', dict(wash=0.15))],
     'settle': [('n', dict(zoom=1.035)), ('n', dict(zoom=1.012))],
+    # minimal soft cut (client request): outgoing softens, incoming arrives with a light blur + 3 % push that settles
+    'soft': [('o', dict(blur=0.003, zoom=1.01)), ('o', dict(blur=0.006, zoom=1.02, wash=0.04)),
+             ('n', dict(blur=0.006, zoom=1.035, wash=0.04)), ('n', dict(blur=0.003, zoom=1.02)),
+             ('n', dict(blur=0.0012, zoom=1.008))],
 }
 
 

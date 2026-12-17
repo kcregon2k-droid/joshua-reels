@@ -9,12 +9,17 @@ def say(s): rep.append(s); print(s)
 # ---- decode rendered video (gray, full proxy res) and audio
 raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', video, '-f', 'rawvideo', '-pix_fmt', 'gray', '-'], capture_output=True).stdout
 V = np.frombuffer(raw, np.uint8).reshape(-1, OH, OW).astype(np.float32)
-araw = subprocess.run(['ffmpeg', '-v', 'error', '-i', video, '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], capture_output=True).stdout
+import os
+_stem = qcf.replace('.json', '.voice.wav')       # with music/SFX in the mix, pauses aren't silent: judge sync on the voice stem
+araw = subprocess.run(['ffmpeg', '-v', 'error', '-i', _stem if os.path.exists(_stem) else video, '-ac', '1', '-ar', '16000',
+                       '-f', 's16le', '-'], capture_output=True).stdout
 A = np.frombuffer(araw, np.int16).astype(np.float32) / 32768
 n10 = len(A) // 160
 env = 20 * np.log10(np.sqrt((A[:n10 * 160].reshape(n10, 160) ** 2).mean(1)) + 1e-6)
 say(f'Frames: {len(V)} ({len(V) / FPS:.3f} s video), audio {len(A) / 16000:.3f} s; main {N} frames + end card {Q["n_end"]}')
-say(f'A/V length difference: {abs(len(V) / FPS - len(A) / 16000) * 1000:.0f} ms')
+_ad = float(subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=duration', '-of', 'csv=p=0',
+                           video], capture_output=True, text=True).stdout.strip() or 0)
+say(f'A/V length difference: {abs(len(V) / FPS - _ad) * 1000:.0f} ms (delivered file)')
 
 # ---- 1. caption sync: caption start vs voice onset in the RENDERED audio, for captions that start after a pause
 offs = []
