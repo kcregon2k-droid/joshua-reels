@@ -66,36 +66,50 @@
   },
   {
    "from": 989.25,
-   "to": 993.4,
-   "mode": "full",
-   "who": "guest",
-   "dx": 0.08
+   "to": 992.083,
+   "mode": "cut",
+   "clip": "work/debtdoctor/stock/m4813.mp4",
+   "ss": 2.0,
+   "cx": 0.62
   },
   {
-   "from": 993.4,
+   "from": 992.083,
    "to": 997.375,
-   "mode": "cut",
-   "clip": "work/debtdoctor/stock/m18262.mp4",
-   "ss": 7.0,
-   "cx": 0.3
+   "mode": "split",
+   "top": "guest",
+   "bottom_from": 1118.0,
+   "top_dx": 0.06,
+   "split_top_face_y": 0.32,
+   "split_top_face_frac": 0.42
   },
   {
    "from": 998.0,
+   "to": 1000.75,
+   "mode": "cut",
+   "clip": "work/debtdoctor/stock/m4526.mp4",
+   "ss": 7.45,
+   "cx": 0.32
+  },
+  {
+   "from": 1000.75,
    "to": 1003.917,
-   "mode": "full",
-   "who": "guest",
-   "dx": 0.08
+   "mode": "split",
+   "top": "guest",
+   "bottom_from": 1128.0,
+   "top_dx": 0.06,
+   "split_top_face_y": 0.32,
+   "split_top_face_frac": 0.42
   },
   {
    "from": 1004.583,
-   "to": 1013.3,
+   "to": 1012.917,
    "mode": "cut",
    "clip": "work/debtdoctor/stock/m241.mp4",
    "ss": 3.0,
    "cx": 0.4
   },
   {
-   "from": 1013.3,
+   "from": 1012.917,
    "to": 1028.667,
    "mode": "split",
    "top": "guest",
@@ -103,10 +117,21 @@
   },
   {
    "from": 1028.667,
+   "to": 1031.583,
+   "mode": "cut",
+   "clip": "work/debtdoctor/stock/m4547.mp4",
+   "ss": 2.0,
+   "cx": 0.7
+  },
+  {
+   "from": 1031.583,
    "to": 1034.083,
-   "mode": "full",
-   "who": "guest",
-   "dx": 0.08
+   "mode": "split",
+   "top": "guest",
+   "bottom_from": 1131.3,
+   "top_dx": 0.06,
+   "split_top_face_y": 0.32,
+   "split_top_face_frac": 0.42
   },
   {
    "from": 1049.042,
@@ -125,14 +150,14 @@
   },
   {
    "from": 1067.958,
-   "to": 1076.75,
+   "to": 1070.667,
    "mode": "cut",
    "clip": "work/debtdoctor/stock/m34431.mp4",
    "ss": 2.4,
    "cx": 0.42
   },
   {
-   "from": 1076.75,
+   "from": 1075.833,
    "to": 1082.1,
    "mode": "split",
    "top": "guest",
@@ -150,7 +175,18 @@
   "to": 69.636
  },
  "split_bot_face_y": 0.38,
- "qc_min_face": 180,
  "split_bot_face_frac": 0.27,
- "cap_gap": 0.35
+ "cap_gap": 0.35,
+ "word_times": [
+  [
+   1053.34,
+   "and",
+   1053.24
+  ],
+  [
+   1066.21,
+   "He",
+   1065.94
+  ]
+ ]
 }
