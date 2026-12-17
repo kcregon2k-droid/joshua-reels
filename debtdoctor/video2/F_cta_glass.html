@@ -73,7 +73,7 @@
   <div class="orb o1" id="o1"></div><div class="orb o2" id="o2"></div><div class="orb o3" id="o3"></div>
   <div class="grid"></div>
   <div class="card" id="card">
-    <div class="lens"></div><div class="sheen" id="sheen"></div>
+    <div class="lens"></div>
     <img class="logo" id="logo" src="LOGO_URL">
     <div class="chip kick" id="kick"><i></i>The Debt Doctor&nbsp;<b>Podcast</b></div>
     <div class="head">
@@ -93,7 +93,7 @@
       <div class="who"><div class="n">Bill Bymel</div><div class="r">Host · New episodes every week</div></div></div>
     <div class="btn" id="btn"><div class="t">Follow for the next deal</div>
       <div class="a"><svg viewBox="0 0 24 24"><path d="M5 12h12M12 6l6 6-6 6" stroke="#FBBC47" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-      <div class="shine" id="shine"></div></div>
+      </div>
     <div class="plat" id="plat"><span class="chip">YouTube</span><span class="chip">Apple Podcasts</span><span class="chip">Spotify</span></div>
   </div>
   <canvas class="grain" id="grain" width="540" height="960"></canvas>
@@ -109,7 +109,6 @@ A($('o2'), [{transform: 'translate(0,0) scale(1.05)'}, {transform: 'translate(-1
 A($('o3'), [{transform: 'translate(0,0)'}, {transform: 'translate(120px,-80px)'}], {duration: 4900, easing: 'ease-in-out'});
 // glass panel settles in: rises, scales up, frosts in
 A($('card'), [{opacity: 0, transform: 'translateY(70px) scale(.94)'}, {opacity: 1, transform: 'none'}], {duration: 700, delay: 60, easing: E});
-A($('sheen'), [{left: '-60%'}, {left: '140%'}], {duration: 1300, delay: 700, easing: 'cubic-bezier(.45,0,.2,1)'});
 A($('logo'), [{opacity: 0, transform: 'translateY(-14px) scale(.95)', filter: 'blur(8px) drop-shadow(0 6px 18px rgba(0,0,0,.35))'}, {opacity: 1, transform: 'none', filter: 'blur(0) drop-shadow(0 6px 18px rgba(0,0,0,.35))'}], {duration: 520, delay: 300, easing: E});
 A($('kick'), [{opacity: 0, transform: 'translateX(-24px)'}, {opacity: 1, transform: 'none'}], {duration: 560, delay: 520, easing: E});
 [['l1', 600], ['l1b', 680], ['l2', 760], ['l3', 840]].forEach(([id, d]) =>
@@ -122,7 +121,6 @@ for (let i = 0; i <= 40; i++) { const p = path.getPointAtLength(L * i / 40); dot
 A(dot, dotKF, {duration: 900, delay: 1150, easing: 'cubic-bezier(.5,0,.3,1)'});
 A($('host'), [{opacity: 0, transform: 'translateY(28px)'}, {opacity: 1, transform: 'none'}], {duration: 560, delay: 1700, easing: E});
 A($('btn'), [{opacity: 0, transform: 'translateY(30px) scale(.94)'}, {opacity: 1, transform: 'none'}], {duration: 620, delay: 2050, easing: E2});
-A($('shine'), [{left: '-40%'}, {left: '130%'}], {duration: 900, delay: 2900, easing: 'cubic-bezier(.4,0,.2,1)'});
 A($('plat'), [{opacity: 0, transform: 'translateY(16px)'}, {opacity: 1, transform: 'none'}], {duration: 520, delay: 2350, easing: E});
 const g = $('grain'), gx = g.getContext('2d');
 window.setT = t => {

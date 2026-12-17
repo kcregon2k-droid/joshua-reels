@@ -85,3 +85,15 @@ Round 4c: merged director engine a3940e6 (0fb53fd + the [F] zoom patch + zoom >=
 from the repo engine: decoded output md5-identical to the delivered proxy (ece2616). Frames 1087 = 969 + 118, A/V 1 ms, QC as above.
 Round 4d: merged unified engine 2d99185 (A's zoom implementation); "zoom_anchor": "face" on the three zoomed full shots.
 Render md5-identical (decoded) to the delivered proxy. Frames 1087 = 969 + 118, A/V 1 ms, QC unchanged, last word whole.
+
+Round 5 (user review): Bill says "people start to think something's wrong" (his mic, ~9 dB under the guest; the louder
+"something's wrong" after is the guest's echo) -> host override + gain 1134.0-1135.76, white reaction caption in his panel
+(split_bot_face_y 0.33 on the hook split for chin clearance). Lowercase because/but/and; "whether" (user's ear, word_fix on
+'like,'); tokens "take the market" / "it's here". 0:20 and 0:26 split<->full now soft (no prism), end_trans soft_end (no rainbow).
+0:32 B-roll m4547 (men around a meeting table passing deal papers; Free). CTA: light sweeps removed.
+SFX paced: whoosh.wav ("Whoosh 2 - Fast, Airy", -12) at 4.25 / 15.38 / 25.88 / 35.75; cam_click.wav (Old SLR click, -14) at 9.92 / 30.79.
+Music: user track "beauty-and-the-beats-tatami" (raw/debtdoctor/music/beauty_and_the_beats.mp3, not in git) -> music_bed.py
+--body-from 36 --outro-from 122 (84.7 BPM, bar-aligned splice into the real outro at 35.5 s) -> gain -18, duck ratio 6;
+measured ~20 dB under the speaking level in pauses, ducked further under speech.
+QC: frames 1087 = 969 + 118; A/V 1 ms; 0 warnings; sync -3..+8 ms (100%); coverage 100%; 0 unexpected; 0 flash; -14.2 LUFS /
+TP -2.3; reference clearance PASS (cap 100, pill 98, logo 16).

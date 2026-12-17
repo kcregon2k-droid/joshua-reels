@@ -32,7 +32,7 @@ for k, (a, b, txt) in enumerate(SEGS):
 # 'cap rate' is one caption token (otherwise the 3-word grouping leaves a 0.18 s 'is the' flash)
 # and "no, I think" likewise (the 15-character caption limit would otherwise leave 'I think' on screen < 0.2 s)
 for i in range(len(out) - 1):
-    for seq in (('cap', 'rate.'), ('no,', 'I', 'think')):
+    for seq in (('cap', 'rate.'), ('no,', 'I', 'think'), ('take', 'the', 'market,'), ("it's", 'here.')):
         if i + len(seq) <= len(out) and tuple(w['w'] for w in out[i:i + len(seq)]) == seq:
             out[i]['w'], out[i]['e'] = ' '.join(x.strip(',') for x in seq[:-1]) + ' ' + seq[-1], out[i + len(seq) - 1]['e']
             for w in out[i + 1:i + len(seq)]: w['w'] = None
