@@ -1,0 +1,90 @@
+{
+ "bg": "navy",
+ "people": [
+  {
+   "cut": "work/debtdoctor/thumbs/cut_466.30.png",
+   "face": [
+    1359,
+    356,
+    341,
+    341
+   ],
+   "to": [
+    905,
+    190
+   ],
+   "face_h": 235,
+   "keep": [
+    960,
+    1920
+   ],
+   "fade_l": 90,
+   "fade_b": 260,
+   "grade": {
+    "sharpen": [
+     1.0,
+     30
+    ],
+    "contrast": 1.04
+   },
+   "rim": [
+    170,
+    200,
+    255,
+    0.18
+   ],
+   "erode": 3
+  },
+  {
+   "cut": "work/debtdoctor/thumbs/cut_528.00.png",
+   "face": [
+    844,
+    363,
+    262,
+    262
+   ],
+   "to": [
+    380,
+    195
+   ],
+   "face_h": 228,
+   "fade_b": 260,
+   "grade": {
+    "sharpen": [
+     1.6,
+     60
+    ],
+    "contrast": 1.06,
+    "sat": 0.92,
+    "bright": 1.02
+   },
+   "rim": [
+    170,
+    200,
+    255,
+    0.12
+   ],
+   "erode": 5
+  }
+ ],
+ "floor": [
+  300,
+  520,
+  0.9
+ ],
+ "head": {
+  "lines": [
+   "FLIP COSTS",
+   "UP TO 40%"
+  ],
+  "x": 640,
+  "y": 420,
+  "size": [
+   112,
+   124
+  ],
+  "align": "center",
+  "gap": 12
+ },
+ "logo": null
+}

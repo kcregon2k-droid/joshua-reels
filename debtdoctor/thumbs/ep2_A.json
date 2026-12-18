@@ -1,0 +1,60 @@
+{
+ "bg": "studio",
+ "people": [
+  {
+   "cut": "work/debtdoctor/thumbs/cut_466.30.png",
+   "face": [
+    1359,
+    356,
+    341,
+    341
+   ],
+   "to": [
+    935,
+    300
+   ],
+   "face_h": 380,
+   "keep": [
+    960,
+    1920
+   ],
+   "fade_l": 170,
+   "fade_b": 150,
+   "grade": {
+    "sharpen": [
+     1.0,
+     30
+    ],
+    "contrast": 1.05,
+    "sat": 1.02
+   },
+   "rim": [
+    255,
+    226,
+    190,
+    0.35
+   ],
+   "erode": 3
+  }
+ ],
+ "side": [
+  300,
+  700,
+  0.0
+ ],
+ "head": {
+  "lines": [
+   "HOME PRICES",
+   "WILL FALL"
+  ],
+  "x": 60,
+  "y": 215,
+  "size": [
+   100,
+   150
+  ],
+  "align": "left",
+  "gap": 16
+ },
+ "logo": null
+}
