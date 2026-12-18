@@ -1,90 +1,129 @@
 {
- "bg": "navy",
+ "bg": {
+  "kind": "curtain",
+  "hi": [
+   38,
+   104,
+   196
+  ],
+  "lo": [
+   3,
+   8,
+   22
+  ],
+  "spot_x": 960
+ },
  "people": [
   {
-   "cut": "work/debtdoctor/thumbs/cut_466.30.png",
-   "face": [
-    1359,
-    356,
-    341,
-    341
-   ],
+   "prefix": "work/debtdoctor/thumbs/bill282",
+   "face_h": 430,
    "to": [
-    905,
-    190
+    330,
+    420
    ],
-   "face_h": 235,
-   "keep": [
-    960,
-    1920
-   ],
-   "fade_l": 90,
-   "fade_b": 260,
+   "choke": 3,
+   "shadow_dx": 14,
    "grade": {
-    "sharpen": [
-     1.0,
-     30
-    ],
-    "contrast": 1.04
+    "clarity": 38,
+    "sharp": 60,
+    "contrast": 1.08,
+    "sat": 1.0,
+    "red": 0.96,
+    "cool_shadows": 1.0,
+    "kill_blue": 1.0
    },
-   "rim": [
-    170,
-    200,
+   "glow": [
+    120,
+    190,
     255,
-    0.18
+    0.3,
+    26
    ],
-   "erode": 3
+   "rim": [
+    210,
+    230,
+    255,
+    0.5,
+    8
+   ],
+   "body_mix": 0.15
   },
   {
-   "cut": "work/debtdoctor/thumbs/cut_528.00.png",
-   "face": [
-    844,
-    363,
-    262,
-    262
-   ],
+   "prefix": "work/debtdoctor/thumbs/neil466",
+   "face_h": 440,
    "to": [
-    380,
-    195
+    1590,
+    410
    ],
-   "face_h": 228,
-   "fade_b": 260,
+   "choke": 3,
+   "fade_left": 340,
+   "shadow_dx": -14,
    "grade": {
-    "sharpen": [
-     1.6,
-     60
-    ],
-    "contrast": 1.06,
-    "sat": 0.92,
-    "bright": 1.02
+    "clarity": 32,
+    "sharp": 55,
+    "contrast": 1.07,
+    "sat": 1.06,
+    "cool_shadows": 1.0
    },
-   "rim": [
-    170,
-    200,
+   "glow": [
+    120,
+    190,
     255,
-    0.12
+    0.3,
+    26
    ],
-   "erode": 5
+   "rim": [
+    210,
+    230,
+    255,
+    0.5,
+    8
+   ],
+   "body_mix": 0.15,
+   "neck_smooth": 0.85
   }
  ],
  "floor": [
-  300,
-  520,
-  0.9
+  760,
+  1080,
+  0.55
  ],
  "head": {
-  "lines": [
-   "FLIP COSTS",
-   "UP TO 40%"
-  ],
-  "x": 640,
-  "y": 420,
-  "size": [
-   112,
-   124
-  ],
+  "x": 960,
+  "y": 95,
   "align": "center",
-  "gap": 12
+  "gap": 22,
+  "shadow": [
+   10,
+   12
+  ],
+  "lines": [
+   {
+    "text": "FLIP COSTS",
+    "color": "white",
+    "h": 190,
+    "w": 680
+   },
+   {
+    "text": "UP TO",
+    "color": "gold",
+    "h": 170,
+    "w": 680
+   },
+   {
+    "text": "40%",
+    "color": "gold",
+    "h": 290,
+    "w": 680
+   }
+  ]
  },
- "logo": null
+ "logo": {
+  "x": 960,
+  "y": 870,
+  "h": 165,
+  "center": true,
+  "backdrop": 0.75
+ },
+ "vignette": 0.3
 }

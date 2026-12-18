@@ -1,60 +1,79 @@
 {
- "bg": "studio",
+ "bg": {
+  "kind": "grid",
+  "glow": [
+   560,
+   560
+  ],
+  "grid": 64
+ },
  "people": [
   {
-   "cut": "work/debtdoctor/thumbs/cut_466.30.png",
-   "face": [
-    1359,
-    356,
-    341,
-    341
-   ],
+   "prefix": "work/debtdoctor/thumbs/neil466",
+   "face_h": 500,
    "to": [
-    935,
-    300
+    1440,
+    425
    ],
-   "face_h": 380,
-   "keep": [
-    960,
-    1920
-   ],
-   "fade_l": 170,
-   "fade_b": 150,
+   "choke": 3,
+   "fade_left": 260,
    "grade": {
-    "sharpen": [
-     1.0,
-     30
-    ],
-    "contrast": 1.05,
-    "sat": 1.02
+    "clarity": 32,
+    "sharp": 55,
+    "contrast": 1.07,
+    "sat": 1.06,
+    "cool_shadows": 1.0
    },
-   "rim": [
-    255,
-    226,
+   "glow": [
+    120,
     190,
-    0.35
+    255,
+    0.35,
+    26
    ],
-   "erode": 3
+   "rim": [
+    210,
+    230,
+    255,
+    0.55,
+    8
+   ],
+   "body_mix": 0.15,
+   "neck_smooth": 0.85
   }
  ],
- "side": [
-  300,
-  700,
-  0.0
- ],
  "head": {
-  "lines": [
-   "HOME PRICES",
-   "WILL FALL"
-  ],
-  "x": 60,
-  "y": 215,
-  "size": [
-   100,
-   150
-  ],
+  "x": 80,
+  "y": 250,
   "align": "left",
-  "gap": 16
+  "gap": 26,
+  "shadow": [
+   10,
+   12
+  ],
+  "lines": [
+   {
+    "text": "HOME PRICES",
+    "box": true,
+    "h": 132,
+    "w": 900,
+    "pad": [
+     36,
+     30
+    ]
+   },
+   {
+    "text": "WILL FALL",
+    "color": "gold",
+    "h": 270,
+    "w": 1000
+   }
+  ]
  },
- "logo": null
+ "logo": {
+  "x": 84,
+  "y": 905,
+  "h": 118
+ },
+ "vignette": 0.34
 }

@@ -166,3 +166,15 @@ text (case, stray words, overlap with the other speaker), frames (logo on face, 
   (`git merge-base --is-ancestor <engine> origin/<child-branch>`); a proxy rendered on an old engine must be redone.
 - Relay every client rule a child learns to the other children and record it here.
 - Verify children's claims (licence page, a frame grab of new B-roll, a local rebuild + QC) before telling the user.
+
+## 8. YouTube thumbnails (episode, 1920x1080)
+Code and steps: `debtdoctor/thumbs/README.md` (enhance -> cutout -> yt_thumb.py).
+Standard the user set on 18 Dec (references: the "Spotlight with Sandalina" two-shot and a "3% RATE for life?" finance thumbnail).
+Match that edit level:
+- Faces big and tight, cropped by the frame (face box ~40-46 % of the height), eyes to the lens, closed-lip half-smile.
+- Upscale and restore faces but keep real skin texture, with no plastic or posterised patches. Check full-res close-ups for webcam blocks (neck).
+- Headline ≤ 5 words, huge (fills ~60 % of the height), Anton, white then client gold, hard offset shadow; a red glow box is allowed.
+  It is placed beside or between the faces, never on them (≥ 20 px from the padded face box).
+- Textured, lit background (navy curtain with a spotlight, or a glowing navy grid). Rim light and glow separate people from it.
+- Debt Doctor logo small (solo layout) or bottom centre (two-shot). Nothing in the bottom-right corner (YouTube's duration badge).
+- Always show 2 options at full size next to 168x94.
