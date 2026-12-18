@@ -177,4 +177,4 @@ Match that edit level:
   It is placed beside or between the faces, never on them (≥ 20 px from the padded face box).
 - Textured, lit background (navy curtain with a spotlight, or a glowing navy grid). Rim light and glow separate people from it.
 - Debt Doctor logo small (solo layout) or bottom centre (two-shot). Nothing in the bottom-right corner (YouTube's duration badge).
-- Always show 2 options at full size next to 168x94.
+- Always show 2 options at full size next to 168x94. Deliver at 1920x1080 with the 4K-look finish (`thumbs/finish_still.sh`), PNG + JPG, in `Edited/N. Episode N YouTube Thumbnails`.

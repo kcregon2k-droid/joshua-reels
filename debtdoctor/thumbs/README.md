@@ -17,3 +17,7 @@ Episode 2 (Neil Timmons, Little Guy Loans), source `raw/debtdoctor/v2_raw.mp4`:
 - `enhance.py 282.05 0 1920 .../bill282` (full view, closed lips, eyes to the lens)
 - `ep2_A.json`: Neil solo on the glowing navy grid; "HOME PRICES" in a red box, then "WILL FALL" (his 6-12 month prediction, 29:58).
 - `ep2_B.json`: Bill and Neil on a navy spotlit curtain; "FLIP COSTS / UP TO / 40%" (Neil, 28:54: costs up 20-40 %), logo bottom centre.
+
+Delivery: `finish_still.sh work/debtdoctor/thumbs/ep2_X.png deliver/debtdoctor/DebtDoctor_ep2_YT_thumbnail_X`
+(the client's 4K-look finish), then upload PNG + JPG to Drive `Bill Bymel · Debt Doctor Podcast/Edited/3. Episode 2 YouTube Thumbnails`.
+Episode 2: both options were approved and delivered on 18 Dec.
