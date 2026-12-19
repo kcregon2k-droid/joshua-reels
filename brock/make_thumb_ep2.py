@@ -13,8 +13,13 @@ S, W, H = g.S, g.W, g.H
 def figure(base, path, crop, k, head_top, x_left, erase=()):
     """Paste a video-still cutout at scale k (output px per cutout px at 1x) with its hair top at head_top."""
     cut = Image.open(path).convert('RGBA')
-    for box in erase:                                   # remove chair / matte debris
-        cut.paste((0, 0, 0, 0), box)
+    if erase:                                           # remove chair / matte debris along the real arm edge
+        a0 = cut.getchannel('A')
+        m = Image.new('L', cut.size, 0)
+        for poly in erase:
+            ImageDraw.Draw(m).polygon(poly, fill=255)
+        m = m.filter(ImageFilter.GaussianBlur(1.5))
+        cut.putalpha(ImageChops.subtract(a0, m))
     cut = cut.crop(crop)
     top = cut.getchannel('A').point(lambda v: 255 if v > 128 else 0).getbbox()[1]
     k = k * S
@@ -62,7 +67,7 @@ def e1():
     top = H * 0.13                                     # both heads start at the same height, same size
     figure(base, 'ep2/blake_1260.png', (200, 150, 1400, 1320), 0.56, top, -W * 0.078)
     figure(base, 'ep2/brock_757.png', (400, 180, 1250, 1340), 0.605, top, W * 0.605,
-           erase=[(0, 880, 470, 1340)])
+           erase=[[(0, 840), (502, 890), (478, 985), (457, 1015), (452, 1110), (467, 1195), (497, 1234), (497, 1340), (0, 1340)]])
     bottom_fade(base)
     cx = int(W * 0.515)
     g.chrome(base, 'FOUNDER STORY  ·  EPISODE 2', rule=False, cx=cx)
