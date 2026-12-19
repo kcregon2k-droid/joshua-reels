@@ -212,7 +212,8 @@ def e2():
     # left-edge falloff first, so the card wall stays visible behind the people but type sits on clean black
     figure(base, 'ep2/brock_740.png', (300, 180, 1400, 1340), 0.70, top, W * 0.515, glow=rim,
            erase=[[(0, 860), (520, 900), (500, 1000), (462, 1040), (430, 1150), (440, 1230), (520, 1300), (520, 1340), (0, 1340)]])
-    figure(base, 'ep2/blake_740.png', (330, 150, 1560, 1320), 0.648, top, W * 0.245, glow=rim)
+    figure(base, 'ep2/blake_648.png', (330, 150, 1560, 1320), 0.648, top, W * 0.280, glow=rim,
+           erase=[[(1300, 1236), (1680, 1236), (1680, 1340), (1300, 1340)]])
     # floor fade to black so both bodies sink into the frame
     f = Image.linear_gradient('L').resize((W, int(H * 0.20)))
     fm = Image.new('L', (W, H), 0)
