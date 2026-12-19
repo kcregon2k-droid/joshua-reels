@@ -10,6 +10,21 @@ import make_thumb_gold as g
 S, W, H = g.S, g.W, g.H
 
 
+def deredden(rgb):
+    """Pull flushed skin back to a natural tone: red hues lose saturation and lean slightly toward orange."""
+    import numpy as np
+    hsv = np.asarray(rgb.convert('HSV')).astype(np.float32)
+    h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+    d = np.where(h > 128, (255 - h) * 0.45, h)       # distance from red; pinks/magentas count as close
+    wgt = np.clip(1 - (d - 8) / 22, 0, 1) * np.clip((s - 40) / 60, 0, 1)   # strong on saturated reds/pinks
+    hue = np.where(h > 128, h - 255, h)
+    hue = hue + wgt * (17 - hue) * 0.85                # lean toward warm orange (hue ~16)
+    hsv[..., 0] = np.mod(hue, 255)
+    hsv[..., 1] = np.where(wgt > 0, np.minimum(s, s * (1 - 0.30 * wgt) * 0 + (105 + 0.25 * (s - 105)) * wgt + s * (1 - wgt)), s)
+    hsv[..., 2] = np.clip(v * (1 + 0.05 * wgt), 0, 255)
+    return Image.fromarray(hsv.astype('uint8'), 'HSV').convert('RGB')
+
+
 def figure(base, path, crop, k, head_top, x_left, erase=()):
     """Paste a video-still cutout at scale k (output px per cutout px at 1x) with its hair top at head_top."""
     cut = Image.open(path).convert('RGBA')
@@ -25,19 +40,28 @@ def figure(base, path, crop, k, head_top, x_left, erase=()):
     k = k * S
     cut = cut.resize((int(cut.width * k), int(cut.height * k)), Image.LANCZOS)
     a = cut.getchannel('A')
-    rgb = ImageEnhance.Contrast(cut.convert('RGB')).enhance(1.12)
-    rgb = ImageEnhance.Color(rgb).enhance(1.10)
+    rgb = deredden(cut.convert('RGB'))
+    rgb = ImageEnhance.Contrast(rgb).enhance(1.08)
     rgb = rgb.filter(ImageFilter.UnsharpMask(radius=1.6 * S, percent=95, threshold=2))
     rgb = rgb.filter(ImageFilter.UnsharpMask(radius=0.9 * S, percent=80, threshold=3))
-    rgb = Image.blend(rgb, ImageChops.multiply(rgb, Image.new('RGB', rgb.size, (255, 242, 215))), 0.3)
+    rgb = Image.blend(rgb, ImageChops.multiply(rgb, Image.new('RGB', rgb.size, (255, 246, 228))), 0.12)
     pos = (int(x_left), int(head_top - top * k))
     sh = Image.new('L', (W, H), 0)
     sh.paste(a, (pos[0], pos[1] + 10 * S))
     base.paste(Image.new('RGB', (W, H), (2, 1, 0)), (0, 0),
                sh.filter(ImageFilter.GaussianBlur(40 * S)).point(lambda p: int(p * 0.7)))
-    edge = ImageChops.subtract(a, a.filter(ImageFilter.MinFilter(9 * S | 1)))
-    rgb.paste(Image.new('RGB', rgb.size, (255, 200, 90)), (0, 0),
-              edge.filter(ImageFilter.GaussianBlur(3 * S)).point(lambda p: int(p * 0.45)))
+    # glossy white halo: wide soft bloom + a brighter tight core hugging the outline
+    full = Image.new('L', (W, H), 0)
+    full.paste(a, pos)
+    white = Image.new('RGB', (W, H), (255, 255, 255))
+    base.paste(Image.new('RGB', (W, H), (255, 244, 200)), (0, 0),
+               full.filter(ImageFilter.MaxFilter(15 * S | 1)).filter(ImageFilter.GaussianBlur(26 * S)).point(lambda p: int(p * 0.42)))
+    base.paste(white, (0, 0),
+               full.filter(ImageFilter.MaxFilter(7 * S | 1)).filter(ImageFilter.GaussianBlur(5 * S)).point(lambda p: int(p * 0.80)))
+    # thin light catch just inside the edge
+    edge = ImageChops.subtract(a, a.filter(ImageFilter.MinFilter(5 * S | 1)))
+    rgb.paste(Image.new('RGB', rgb.size, (255, 255, 255)), (0, 0),
+              edge.filter(ImageFilter.GaussianBlur(1.5 * S)).point(lambda p: int(p * 0.30)))
     base.paste(rgb, pos, a)
 
 
@@ -64,11 +88,11 @@ def e1():
     glow = Image.new('L', (W, H), 0)
     ImageDraw.Draw(glow).ellipse((-W * 0.15, -H * 0.1, W * 0.45, H * 0.9), fill=150)
     base.paste(Image.new('RGB', (W, H), g.BG_HI), (0, 0), glow.filter(ImageFilter.GaussianBlur(150 * S)))
+    bottom_fade(base)
     top = H * 0.022                                     # both heads start at the same height, same size
     figure(base, 'ep2/blake_1260.png', (200, 150, 1400, 1320), 0.72, top, -W * 0.150)
     figure(base, 'ep2/brock_757.png', (400, 180, 1250, 1340), 0.778, top, W * 0.522,
            erase=[[(0, 840), (502, 890), (478, 985), (457, 1015), (452, 1110), (467, 1195), (497, 1234), (497, 1340), (0, 1340)]])
-    bottom_fade(base)
     cx = int(W * 0.515)
     g.chrome(base, 'FOUNDER STORY  ·  EP 2', rule=False, cx=cx, sc=0.72)
     centre_stack(base, [
