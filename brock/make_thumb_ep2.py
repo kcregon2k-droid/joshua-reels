@@ -25,7 +25,7 @@ def deredden(rgb):
     return Image.fromarray(hsv.astype('uint8'), 'HSV').convert('RGB')
 
 
-def figure(base, path, crop, k, head_top, x_left, erase=()):
+def figure(base, path, crop, k, head_top, x_left, erase=(), glow=None):
     """Paste a video-still cutout at scale k (output px per cutout px at 1x) with its hair top at head_top."""
     cut = Image.open(path).convert('RGBA')
     if erase:                                           # remove chair / matte debris along the real arm edge
@@ -50,6 +50,12 @@ def figure(base, path, crop, k, head_top, x_left, erase=()):
     sh.paste(a, (pos[0], pos[1] + 10 * S))
     base.paste(Image.new('RGB', (W, H), (2, 1, 0)), (0, 0),
                sh.filter(ImageFilter.GaussianBlur(40 * S)).point(lambda p: int(p * 0.7)))
+    if glow:   # soft coloured bloom behind the outline
+        full = Image.new('L', (W, H), 0)
+        full.paste(a, pos)
+        col = Image.new('RGB', (W, H), glow)
+        base.paste(col, (0, 0), full.filter(ImageFilter.MaxFilter(13 * S | 1)).filter(ImageFilter.GaussianBlur(24 * S)).point(lambda p: int(p * 0.40)))
+        base.paste(col, (0, 0), full.filter(ImageFilter.MaxFilter(5 * S | 1)).filter(ImageFilter.GaussianBlur(7 * S)).point(lambda p: int(p * 0.30)))
     base.paste(rgb, pos, a)
 
 
@@ -87,9 +93,9 @@ def e1():
     base.paste(Image.new('RGB', (W, H), g.BG_HI), (0, 0), glow.filter(ImageFilter.GaussianBlur(150 * S)))
     bottom_fade(base)
     top = H * 0.022                                     # both heads start at the same height, same size
-    figure(base, 'ep2/blake_1260.png', (200, 150, 1400, 1320), 0.72, top, -W * 0.150)
+    figure(base, 'ep2/blake_1260.png', (200, 150, 1400, 1320), 0.72, top, -W * 0.150, glow=(40, 130, 255))
     figure(base, 'ep2/brock_757.png', (400, 180, 1250, 1340), 0.778, top, W * 0.522,
-           erase=[[(0, 840), (502, 890), (478, 985), (457, 1015), (452, 1110), (467, 1195), (497, 1234), (497, 1340), (0, 1340)]])
+           glow=(255, 48, 40), erase=[[(0, 840), (502, 890), (478, 985), (457, 1015), (452, 1110), (467, 1195), (497, 1234), (497, 1340), (0, 1340)]])
     cx = int(W * 0.515)
     g.chrome(base, 'FOUNDER STORY  ·  EP 2', rule=False, cx=cx, sc=0.72)
     centre_stack(base, [
