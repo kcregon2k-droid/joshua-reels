@@ -151,7 +151,7 @@ def e1():
         ('box', '$250K', g.head(150, big=True), dict(padx=30, pady=22, tone='red', glow=1.0)),
         ('txt', 'In Debt', g.head(92), dict(fill=g.GOLD_TXT)),
     ], cx, 158 * S, 26)
-    arrow(base, (478, 146), (486, 52), (392, 44), (384, 132))
+    arrow(base, (462, 148), (442, 128), (418, 120), (394, 128), width=6, head=20, dash=9, gap=7)
     return base
 
 
