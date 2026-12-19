@@ -207,15 +207,15 @@ def boxed(base, x, y, s, f, box=GOLD, fill=None, padx=30, pady=24, radius=16, to
     return bx
 
 
-def chrome(base, label, rule=True, cx=None):
+def chrome(base, label, rule=True, cx=None, sc=1.0):
     """Top tag: dark glass pill, yellow keyline, yellow dot + 'HOUSE HACKING' | 'SOLO EPISODE'."""
     left, right = [p.strip() for p in label.split('·')]
-    f1, f2 = arch(27, 900, 122), arch(27, 600, 122)
+    f1, f2 = arch(27 * sc, 900, 122), arch(27 * sc, 600, 122)
     tr = 0.06
     w1, h1, b1 = measure(left, f1, tr)
     w2, h2, b2 = measure(right, f2, tr)
-    x0, y0, ph = 66 * S, 34 * S, 60 * S
-    dot, gap, pad = 14 * S, 16 * S, 24 * S
+    x0, y0, ph = 66 * S, 34 * S, int(60 * S * sc)
+    dot, gap, pad = int(14 * S * sc), int(16 * S * sc), int(24 * S * sc)
     pw = pad + dot + gap + w1 + gap + 2 * S + gap + w2 + pad
     if cx is not None:
         x0 = int(cx - pw / 2)
@@ -231,7 +231,7 @@ def chrome(base, label, rule=True, cx=None):
     x += dot + gap
     draw_text(d, x - b1[0], cy - h1 // 2 - b1[1], left, f1, WHITE, tr)
     x += w1 + gap
-    d.line([(x, cy - 13 * S), (x, cy + 13 * S)], fill=(150, 116, 20), width=2 * S)
+    d.line([(x, cy - int(13 * S * sc)), (x, cy + int(13 * S * sc))], fill=(150, 116, 20), width=2 * S)
     x += 2 * S + gap
     draw_text(d, x - b2[0], cy - h2 // 2 - b2[1], right, f2, GOLD_TXT, tr)
     if rule:

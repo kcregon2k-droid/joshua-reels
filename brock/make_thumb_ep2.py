@@ -70,7 +70,7 @@ def e1():
            erase=[[(0, 840), (502, 890), (478, 985), (457, 1015), (452, 1110), (467, 1195), (497, 1234), (497, 1340), (0, 1340)]])
     bottom_fade(base)
     cx = int(W * 0.515)
-    g.chrome(base, 'FOUNDER STORY  ·  EPISODE 2', rule=False, cx=cx)
+    g.chrome(base, 'FOUNDER STORY  ·  EP 2', rule=False, cx=cx, sc=0.72)
     centre_stack(base, [
         ('txt', '22-Year-Old CEO', g.head(60), {}),
         ('box', '$250K', g.head(150, big=True), dict(padx=30, pady=22, tone='red')),
