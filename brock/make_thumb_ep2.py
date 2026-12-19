@@ -85,7 +85,7 @@ def e1():
     g.chrome(base, 'FOUNDER STORY  ·  EP 2', rule=False, cx=cx, sc=0.72)
     centre_stack(base, [
         ('txt', '22-Year-Old CEO', g.head(60), {}),
-        ('box', '$250K', g.head(150, big=True), dict(padx=30, pady=22, tone='red', glow=0.6)),
+        ('box', '$250K', g.head(150, big=True), dict(padx=30, pady=22, tone='red', glow=1.0)),
         ('txt', 'In Debt', g.head(92), dict(fill=g.GOLD_TXT)),
     ], cx, 158 * S, 26)
     return base

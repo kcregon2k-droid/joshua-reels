@@ -180,9 +180,12 @@ def boxed(base, x, y, s, f, box=GOLD, fill=None, padx=30, pady=24, radius=16, to
     base.paste(Image.new('RGB', (W, H), T['glow']), (0, 0), m.filter(ImageFilter.GaussianBlur(34 * S)))
     if glow:   # extra luminous halo in the plate's own colour
         m = Image.new('L', (W, H), 0)
-        ImageDraw.Draw(m).rounded_rectangle((bx[0] - 10 * S, bx[1] - 10 * S, bx[2] + 10 * S, bx[3] + 10 * S), r, fill=int(255 * glow))
+        ImageDraw.Draw(m).rounded_rectangle((bx[0] - 10 * S, bx[1] - 10 * S, bx[2] + 10 * S, bx[3] + 10 * S), r, fill=min(255, int(255 * glow)))
         hot = tuple(min(255, int(c * 1.5) + 40) for c in T['glow'])
         base.paste(Image.new('RGB', (W, H), hot), (0, 0), m.filter(ImageFilter.GaussianBlur(30 * S)))
+        if glow > 0.8:   # brighter tight core for a strong glow
+            base.paste(Image.new('RGB', (W, H), (255, 70, 50)), (0, 0),
+                       m.filter(ImageFilter.GaussianBlur(12 * S)).point(lambda v: int(v * 0.75)))
     # soft far shadow + tight contact shadow
     for off, blur, al in ((22, 26, 150), (6, 5, 170)):
         m = Image.new('L', (W, H), 0)
