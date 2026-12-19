@@ -42,26 +42,14 @@ def figure(base, path, crop, k, head_top, x_left, erase=()):
     a = cut.getchannel('A')
     rgb = deredden(cut.convert('RGB'))
     rgb = ImageEnhance.Contrast(rgb).enhance(1.08)
-    rgb = rgb.filter(ImageFilter.UnsharpMask(radius=1.6 * S, percent=95, threshold=2))
-    rgb = rgb.filter(ImageFilter.UnsharpMask(radius=0.9 * S, percent=80, threshold=3))
+    rgb = rgb.filter(ImageFilter.UnsharpMask(radius=1.6 * S, percent=125, threshold=2))
+    rgb = rgb.filter(ImageFilter.UnsharpMask(radius=0.8 * S, percent=110, threshold=3))
     rgb = Image.blend(rgb, ImageChops.multiply(rgb, Image.new('RGB', rgb.size, (255, 246, 228))), 0.12)
     pos = (int(x_left), int(head_top - top * k))
     sh = Image.new('L', (W, H), 0)
     sh.paste(a, (pos[0], pos[1] + 10 * S))
     base.paste(Image.new('RGB', (W, H), (2, 1, 0)), (0, 0),
                sh.filter(ImageFilter.GaussianBlur(40 * S)).point(lambda p: int(p * 0.7)))
-    # glossy white halo: wide soft bloom + a brighter tight core hugging the outline
-    full = Image.new('L', (W, H), 0)
-    full.paste(a, pos)
-    white = Image.new('RGB', (W, H), (255, 255, 255))
-    base.paste(Image.new('RGB', (W, H), (255, 244, 200)), (0, 0),
-               full.filter(ImageFilter.MaxFilter(15 * S | 1)).filter(ImageFilter.GaussianBlur(26 * S)).point(lambda p: int(p * 0.42)))
-    base.paste(white, (0, 0),
-               full.filter(ImageFilter.MaxFilter(7 * S | 1)).filter(ImageFilter.GaussianBlur(5 * S)).point(lambda p: int(p * 0.80)))
-    # thin light catch just inside the edge
-    edge = ImageChops.subtract(a, a.filter(ImageFilter.MinFilter(5 * S | 1)))
-    rgb.paste(Image.new('RGB', rgb.size, (255, 255, 255)), (0, 0),
-              edge.filter(ImageFilter.GaussianBlur(1.5 * S)).point(lambda p: int(p * 0.30)))
     base.paste(rgb, pos, a)
 
 
