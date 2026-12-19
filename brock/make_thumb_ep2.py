@@ -64,9 +64,9 @@ def e1():
     glow = Image.new('L', (W, H), 0)
     ImageDraw.Draw(glow).ellipse((-W * 0.15, -H * 0.1, W * 0.45, H * 0.9), fill=150)
     base.paste(Image.new('RGB', (W, H), g.BG_HI), (0, 0), glow.filter(ImageFilter.GaussianBlur(150 * S)))
-    top = H * 0.10                                     # both heads start at the same height, same size
-    figure(base, 'ep2/blake_1260.png', (200, 150, 1400, 1320), 0.66, top, -W * 0.112)
-    figure(base, 'ep2/brock_757.png', (400, 180, 1250, 1340), 0.713, top, W * 0.56,
+    top = H * 0.022                                     # both heads start at the same height, same size
+    figure(base, 'ep2/blake_1260.png', (200, 150, 1400, 1320), 0.72, top, -W * 0.150)
+    figure(base, 'ep2/brock_757.png', (400, 180, 1250, 1340), 0.778, top, W * 0.522,
            erase=[[(0, 840), (502, 890), (478, 985), (457, 1015), (452, 1110), (467, 1195), (497, 1234), (497, 1340), (0, 1340)]])
     bottom_fade(base)
     cx = int(W * 0.515)
