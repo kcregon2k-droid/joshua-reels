@@ -157,10 +157,34 @@ def e1():
     return base
 
 
+def e2():
+    """He Pitched / 140x / For 20 Investors  (transcript 10:46 'done one hundred and forty pitches and have 20 investors')."""
+    base = g.background()
+    glow = Image.new('L', (W, H), 0)
+    ImageDraw.Draw(glow).ellipse((-W * 0.15, -H * 0.1, W * 0.45, H * 0.9), fill=150)
+    base.paste(Image.new('RGB', (W, H), g.BG_HI), (0, 0), glow.filter(ImageFilter.GaussianBlur(150 * S)))
+    bottom_fade(base)
+    top = H * 0.022
+    figure(base, 'ep2/blake_740.png', (300, 150, 1560, 1320), 0.72, top, -W * 0.13)
+    figure(base, 'ep2/brock_740.png', (300, 180, 1400, 1340), 0.778, top, W * 0.446,
+           erase=[[(0, 860), (520, 900), (500, 1000), (462, 1040), (430, 1150), (440, 1230), (520, 1300), (520, 1340), (0, 1340)]])
+    cx = int(W * 0.515)
+    g.chrome(base, 'FOUNDER STORY  ·  EP 2', rule=False, cx=cx, sc=0.72)
+    f1 = g.head(60)
+    centre_stack(base, [
+        ('txt', 'He Pitched', f1, {}),
+        ('box', '140×', g.head(150, big=True), dict(padx=34, pady=22, tone='red', glow=1.0)),
+        ('txt', 'For 20 Investors', g.head(48), dict(fill=g.GOLD_TXT)),
+    ], cx, 158 * S, 26)
+    x0 = cx / S - g.measure('He Pitched', f1)[0] / S / 2
+    arrow(base, (x0 + 22, 172), (x0 - 4, 140), (x0 - 40, 124), (x0 - 74, 128), width=6, head=20, dash=9, gap=7, fade=0.7)
+    return base
+
+
 if __name__ == '__main__':
     k = sys.argv[1] if len(sys.argv) > 1 else 'E1'
     mode = sys.argv[2] if len(sys.argv) > 2 else 'proxy'
-    img = {'E1': e1}[k]()
+    img = {'E1': e1, 'E2': e2}[k]()
     size = (640, 360) if mode == 'proxy' else (1280, 720)
     out = img.resize(size, Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=0.7, percent=55, threshold=3))
     tag = f'ep2_{k}_360p_proxy' if mode == 'proxy' else f'ep2_{k}_HD'
