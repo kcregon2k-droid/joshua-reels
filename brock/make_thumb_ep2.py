@@ -157,27 +157,81 @@ def e1():
     return base
 
 
+def black_bg():
+    """Black studio with a wall of 140 pitch cards: 120 dim "no" cards, 20 lit red "yes" cards (the 20 investors)."""
+    import random
+    base = Image.new('RGB', (W, H), (5, 5, 7))
+    def pool(box, color, alpha, blur):
+        m = Image.new('L', (W, H), 0)
+        ImageDraw.Draw(m).ellipse(box, fill=alpha)
+        base.paste(Image.new('RGB', (W, H), color), (0, 0), m.filter(ImageFilter.GaussianBlur(blur * S)))
+    pool((W * 0.15, -H * 0.5, W * 0.95, H * 0.9), (26, 26, 32), 255, 200)        # soft charcoal lift
+    cols, rows = 14, 10
+    rnd = random.Random(140)
+    yes = set(rnd.sample(range(cols * rows), 20))
+    cw, ch = W / cols, H / rows
+    wall = Image.new('RGB', (W, H), (0, 0, 0))
+    wm = Image.new('L', (W, H), 0)
+    dw, dm = ImageDraw.Draw(wall), ImageDraw.Draw(wm)
+    for i in range(cols * rows):
+        cx_, cy_ = (i % cols + 0.5) * cw, (i // cols + 0.5) * ch
+        bx = (cx_ - cw * 0.40, cy_ - ch * 0.38, cx_ + cw * 0.40, cy_ + ch * 0.38)
+        r = 7 * S
+        u = min(cw, ch) * 0.17
+        if i in yes:
+            dw.rounded_rectangle(bx, r, fill=(214, 30, 28))
+            dm.rounded_rectangle(bx, r, fill=235)
+            dw.line([(cx_ - u * 1.1, cy_), (cx_ - u * 0.25, cy_ + u * 0.85), (cx_ + u * 1.2, cy_ - u * 0.8)],
+                    fill=(255, 255, 255), width=4 * S, joint='curve')
+        else:
+            dw.rounded_rectangle(bx, r, fill=(30, 30, 36), outline=(92, 92, 104), width=int(1.5 * S))
+            dm.rounded_rectangle(bx, r, fill=150)
+            dw.line([(cx_ - u, cy_ - u), (cx_ + u, cy_ + u)], fill=(110, 110, 122), width=3 * S)
+            dw.line([(cx_ - u, cy_ + u), (cx_ + u, cy_ - u)], fill=(110, 110, 122), width=3 * S)
+    # glow from the lit cards
+    lit = Image.new('L', (W, H), 0)
+    dl = ImageDraw.Draw(lit)
+    for i in yes:
+        cx_, cy_ = (i % cols + 0.5) * cw, (i // cols + 0.5) * ch
+        dl.ellipse((cx_ - cw * 0.7, cy_ - ch * 0.7, cx_ + cw * 0.7, cy_ + ch * 0.7), fill=120)
+    base.paste(Image.new('RGB', (W, H), (220, 30, 26)), (0, 0), lit.filter(ImageFilter.GaussianBlur(26 * S)))
+    base.paste(wall.filter(ImageFilter.GaussianBlur(0.8 * S)), (0, 0), wm)
+    # vignette to black
+    v = Image.radial_gradient('L').resize((int(W * 1.25), int(H * 1.9)))
+    v = v.crop((int(W * 0.125), int(H * 0.45), int(W * 1.125), int(H * 1.45))).point(lambda p: int(max(0, p - 90) * 1.5))
+    base.paste(Image.new('RGB', (W, H), (2, 2, 3)), (0, 0), v)
+    n = Image.effect_noise((W // 2, H // 2), 18).resize((W, H)).point(lambda p: int((p - 128) * 0.4 + 128))
+    return ImageChops.overlay(base, Image.merge('RGB', (n, n, n)))
+
+
 def e2():
-    """He Pitched / 140x / For 20 Investors  (transcript 10:46 'done one hundred and forty pitches and have 20 investors')."""
-    base = g.background()
-    glow = Image.new('L', (W, H), 0)
-    ImageDraw.Draw(glow).ellipse((-W * 0.15, -H * 0.1, W * 0.45, H * 0.9), fill=150)
-    base.paste(Image.new('RGB', (W, H), g.BG_HI), (0, 0), glow.filter(ImageFilter.GaussianBlur(150 * S)))
-    bottom_fade(base)
-    top = H * 0.022
-    figure(base, 'ep2/blake_740.png', (300, 150, 1560, 1320), 0.72, top, -W * 0.13)
-    figure(base, 'ep2/brock_740.png', (300, 180, 1400, 1340), 0.778, top, W * 0.446,
+    """Black theme. 140 / Pitches / 20 Investors (transcript 10:46). Text left, both people together on the right."""
+    base = black_bg()
+    top = H * 0.07
+    rim = (255, 64, 54)
+    # left-edge falloff first, so the card wall stays visible behind the people but type sits on clean black
+    figure(base, 'ep2/brock_740.png', (300, 180, 1400, 1340), 0.70, top, W * 0.515, glow=rim,
            erase=[[(0, 860), (520, 900), (500, 1000), (462, 1040), (430, 1150), (440, 1230), (520, 1300), (520, 1340), (0, 1340)]])
-    cx = int(W * 0.515)
-    g.chrome(base, 'FOUNDER STORY  ·  EP 2', rule=False, cx=cx, sc=0.72)
-    f1 = g.head(60)
-    centre_stack(base, [
-        ('txt', 'He Pitched', f1, {}),
-        ('box', '140×', g.head(150, big=True), dict(padx=34, pady=22, tone='red', glow=1.0)),
-        ('txt', 'For 20 Investors', g.head(48), dict(fill=g.GOLD_TXT)),
-    ], cx, 158 * S, 26)
-    x0 = cx / S - g.measure('He Pitched', f1)[0] / S / 2
-    arrow(base, (x0 + 22, 172), (x0 - 4, 140), (x0 - 40, 124), (x0 - 74, 128), width=6, head=20, dash=9, gap=7, fade=0.7)
+    figure(base, 'ep2/blake_740.png', (330, 150, 1560, 1320), 0.648, top, W * 0.245, glow=rim)
+    # floor fade to black so both bodies sink into the frame
+    f = Image.linear_gradient('L').resize((W, int(H * 0.20)))
+    fm = Image.new('L', (W, H), 0)
+    fm.paste(f, (0, H - f.height))
+    base.paste(Image.new('RGB', (W, H), (4, 4, 6)), (0, 0), fm.point(lambda p: int(p * 0.85)))
+    # left-edge falloff keeps the type on clean black
+    lf = Image.linear_gradient('L').rotate(-90).resize((W, H)).point(lambda v: min(215, max(0, int((v - 135) * 2.4))))
+    base.paste(Image.new('RGB', (W, H), (5, 5, 7)), (0, 0), lf)
+
+    x0 = 60 * S
+    gold, gold_txt = g.GOLD, g.GOLD_TXT
+    g.GOLD, g.GOLD_TXT = (236, 40, 36), (255, 255, 255)       # tag in the black/red palette
+    g.chrome(base, 'FOUNDER STORY  ·  EP 2', rule=False, sc=0.72)
+    g.GOLD, g.GOLD_TXT = gold, gold_txt
+    b1 = g.txt(base, x0 - 6 * S, 118 * S, '140', g.head(250), (255, 255, 255))
+    b2 = g.txt(base, x0, b1[3] + 22 * S, 'PITCHES', g.head(92), (255, 255, 255))
+    g.boxed(base, x0, b2[3] + 30 * S, '20 Investors', g.head(60), padx=26, pady=18, tone='red', glow=0.9)
+    # red underline accent under the big number
+    d = ImageDraw.Draw(base)
     return base
 
 
