@@ -84,6 +84,33 @@ def centre_stack(base, items, cx, y, gap):
             g.txt(base, x, yy, s, f, **kw)
 
 
+def arrow(base, p0, p1, p2, width=9, color=(255, 255, 255), head=30):
+    """Curved arrow (quadratic bezier, 1x-720p coords) with a soft drop shadow; the head sits at p2."""
+    import math
+    pts = []
+    for i in range(41):
+        u = i / 40
+        pts.append(tuple(((1 - u) ** 2 * a + 2 * (1 - u) * u * b + u * u * c) * S for a, b, c in zip(p0, p1, p2)))
+    dx, dy = pts[-1][0] - pts[-4][0], pts[-1][1] - pts[-4][1]
+    n = math.hypot(dx, dy)
+    ux, uy = dx / n, dy / n
+    tip = (pts[-1][0] + ux * head * S * 0.55, pts[-1][1] + uy * head * S * 0.55)
+    bx, by = pts[-1][0] - ux * head * S * 0.45, pts[-1][1] - uy * head * S * 0.45
+    hw = head * S * 0.62
+    tri = [tip, (bx - uy * hw, by + ux * hw), (bx + uy * hw, by - ux * hw)]
+
+    def draw(d, fill, off=(0, 0)):
+        q = [(x + off[0], y + off[1]) for x, y in pts]
+        d.line(q, fill=fill, width=width * S, joint='curve')
+        r = width * S / 2
+        d.ellipse((q[0][0] - r, q[0][1] - r, q[0][0] + r, q[0][1] + r), fill=fill)
+        d.polygon([(x + off[0], y + off[1]) for x, y in tri], fill=fill)
+    m = Image.new('L', (W, H), 0)
+    draw(ImageDraw.Draw(m), 210, (3 * S, 6 * S))
+    base.paste(Image.new('RGB', (W, H), (0, 0, 0)), (0, 0), m.filter(ImageFilter.GaussianBlur(7 * S)))
+    draw(ImageDraw.Draw(base), color)
+
+
 def e1():
     """22-Year-Old CEO / $250K / In Debt  (transcript 11:52 'I'm 22 now', 12:37 'a quarter million dollars in debt')."""
     base = g.background()
@@ -93,9 +120,9 @@ def e1():
     base.paste(Image.new('RGB', (W, H), g.BG_HI), (0, 0), glow.filter(ImageFilter.GaussianBlur(150 * S)))
     bottom_fade(base)
     top = H * 0.022                                     # both heads start at the same height, same size
-    figure(base, 'ep2/blake_1260.png', (200, 150, 1400, 1320), 0.72, top, -W * 0.150, glow=(40, 130, 255))
+    figure(base, 'ep2/blake_1260.png', (200, 150, 1400, 1320), 0.72, top, -W * 0.150)
     figure(base, 'ep2/brock_757.png', (400, 180, 1250, 1340), 0.778, top, W * 0.522,
-           glow=(255, 48, 40), erase=[[(0, 840), (502, 890), (478, 985), (457, 1015), (452, 1110), (467, 1195), (497, 1234), (497, 1340), (0, 1340)]])
+           erase=[[(0, 840), (502, 890), (478, 985), (457, 1015), (452, 1110), (467, 1195), (497, 1234), (497, 1340), (0, 1340)]])
     cx = int(W * 0.515)
     g.chrome(base, 'FOUNDER STORY  ·  EP 2', rule=False, cx=cx, sc=0.72)
     centre_stack(base, [
@@ -103,6 +130,7 @@ def e1():
         ('box', '$250K', g.head(150, big=True), dict(padx=30, pady=22, tone='red', glow=1.0)),
         ('txt', 'In Debt', g.head(92), dict(fill=g.GOLD_TXT)),
     ], cx, 158 * S, 26)
+    arrow(base, (456, 150), (410, 92), (378, 138))
     return base
 
 
