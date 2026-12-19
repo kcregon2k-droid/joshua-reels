@@ -10,19 +10,22 @@ import make_thumb_gold as g
 S, W, H = g.S, g.W, g.H
 
 
-def figure(base, path, crop, height, x_left, flip=False):
-    """Paste a video-still cutout: crop (in cutout px), scale to height, bottom-anchored, gold-graded."""
-    cut = Image.open(path).convert('RGBA').crop(crop)
-    if flip:
-        cut = cut.transpose(Image.FLIP_LEFT_RIGHT)
-    sc = height / cut.height
-    cut = cut.resize((int(cut.width * sc), int(height)), Image.LANCZOS)
-    a = cut.getchannel('A').filter(ImageFilter.GaussianBlur(0.8 * S))
+def figure(base, path, crop, k, head_top, x_left, erase=()):
+    """Paste a video-still cutout at scale k (output px per cutout px at 1x) with its hair top at head_top."""
+    cut = Image.open(path).convert('RGBA')
+    for box in erase:                                   # remove chair / matte debris
+        cut.paste((0, 0, 0, 0), box)
+    cut = cut.crop(crop)
+    top = cut.getchannel('A').point(lambda v: 255 if v > 128 else 0).getbbox()[1]
+    k = k * S
+    cut = cut.resize((int(cut.width * k), int(cut.height * k)), Image.LANCZOS)
+    a = cut.getchannel('A')
     rgb = ImageEnhance.Contrast(cut.convert('RGB')).enhance(1.12)
     rgb = ImageEnhance.Color(rgb).enhance(1.10)
-    rgb = rgb.filter(ImageFilter.UnsharpMask(radius=2.0 * S, percent=90, threshold=3))
+    rgb = rgb.filter(ImageFilter.UnsharpMask(radius=1.6 * S, percent=95, threshold=2))
+    rgb = rgb.filter(ImageFilter.UnsharpMask(radius=0.9 * S, percent=80, threshold=3))
     rgb = Image.blend(rgb, ImageChops.multiply(rgb, Image.new('RGB', rgb.size, (255, 242, 215))), 0.3)
-    pos = (int(x_left), int(H - height))
+    pos = (int(x_left), int(head_top - top * k))
     sh = Image.new('L', (W, H), 0)
     sh.paste(a, (pos[0], pos[1] + 10 * S))
     base.paste(Image.new('RGB', (W, H), (2, 1, 0)), (0, 0),
@@ -56,8 +59,10 @@ def e1():
     glow = Image.new('L', (W, H), 0)
     ImageDraw.Draw(glow).ellipse((-W * 0.15, -H * 0.1, W * 0.45, H * 0.9), fill=150)
     base.paste(Image.new('RGB', (W, H), g.BG_HI), (0, 0), glow.filter(ImageFilter.GaussianBlur(150 * S)))
-    figure(base, 'ep2/blake_757.png', (150, 110, 1250, 1320), H * 0.93, -W * 0.065)
-    figure(base, 'ep2/brock_757.png', (400, 180, 1320, 1060), H * 0.80, W * 0.565)
+    top = H * 0.13                                     # both heads start at the same height, same size
+    figure(base, 'ep2/blake_1260.png', (200, 150, 1400, 1320), 0.56, top, -W * 0.078)
+    figure(base, 'ep2/brock_757.png', (400, 180, 1250, 1340), 0.605, top, W * 0.605,
+           erase=[(0, 880, 470, 1340)])
     bottom_fade(base)
     cx = int(W * 0.515)
     g.chrome(base, 'FOUNDER STORY  ·  EPISODE 2', rule=False, cx=cx)
