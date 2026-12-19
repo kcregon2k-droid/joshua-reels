@@ -207,7 +207,7 @@ def boxed(base, x, y, s, f, box=GOLD, fill=None, padx=30, pady=24, radius=16, to
     return bx
 
 
-def chrome(base, label, rule=True):
+def chrome(base, label, rule=True, cx=None):
     """Top tag: dark glass pill, yellow keyline, yellow dot + 'HOUSE HACKING' | 'SOLO EPISODE'."""
     left, right = [p.strip() for p in label.split('·')]
     f1, f2 = arch(27, 900, 122), arch(27, 600, 122)
@@ -217,6 +217,8 @@ def chrome(base, label, rule=True):
     x0, y0, ph = 66 * S, 34 * S, 60 * S
     dot, gap, pad = 14 * S, 16 * S, 24 * S
     pw = pad + dot + gap + w1 + gap + 2 * S + gap + w2 + pad
+    if cx is not None:
+        x0 = int(cx - pw / 2)
     box = (x0, y0, x0 + pw, y0 + ph)
     m = Image.new('L', (W, H), 0)
     ImageDraw.Draw(m).rounded_rectangle((box[0], box[1] + 8 * S, box[2], box[3] + 8 * S), 10 * S, fill=170)

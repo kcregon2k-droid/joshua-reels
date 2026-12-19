@@ -1,0 +1,82 @@
+"""Brock Morris Podcast ep.2 (Blake Togerson, Reacher Technologies) - interview thumbnail.
+Same approved style as ep.1 (make_thumb_gold): yellow scene, Urbanist, tag, glossy red plate.
+Guest left, Brock right (stills from the raw video), text centred.
+usage: python3 make_thumb_ep2.py [E1] [proxy|hd]
+"""
+import sys
+from PIL import Image, ImageDraw, ImageFilter, ImageEnhance, ImageChops
+import make_thumb_gold as g
+
+S, W, H = g.S, g.W, g.H
+
+
+def figure(base, path, crop, height, x_left, flip=False):
+    """Paste a video-still cutout: crop (in cutout px), scale to height, bottom-anchored, gold-graded."""
+    cut = Image.open(path).convert('RGBA').crop(crop)
+    if flip:
+        cut = cut.transpose(Image.FLIP_LEFT_RIGHT)
+    sc = height / cut.height
+    cut = cut.resize((int(cut.width * sc), int(height)), Image.LANCZOS)
+    a = cut.getchannel('A').filter(ImageFilter.GaussianBlur(0.8 * S))
+    rgb = ImageEnhance.Contrast(cut.convert('RGB')).enhance(1.12)
+    rgb = ImageEnhance.Color(rgb).enhance(1.10)
+    rgb = rgb.filter(ImageFilter.UnsharpMask(radius=2.0 * S, percent=90, threshold=3))
+    rgb = Image.blend(rgb, ImageChops.multiply(rgb, Image.new('RGB', rgb.size, (255, 242, 215))), 0.3)
+    pos = (int(x_left), int(H - height))
+    sh = Image.new('L', (W, H), 0)
+    sh.paste(a, (pos[0], pos[1] + 10 * S))
+    base.paste(Image.new('RGB', (W, H), (2, 1, 0)), (0, 0),
+               sh.filter(ImageFilter.GaussianBlur(40 * S)).point(lambda p: int(p * 0.7)))
+    edge = ImageChops.subtract(a, a.filter(ImageFilter.MinFilter(9 * S | 1)))
+    rgb.paste(Image.new('RGB', rgb.size, (255, 200, 90)), (0, 0),
+              edge.filter(ImageFilter.GaussianBlur(3 * S)).point(lambda p: int(p * 0.45)))
+    base.paste(rgb, pos, a)
+
+
+def bottom_fade(base):
+    f = Image.linear_gradient('L').resize((W, int(H * 0.26)))
+    fm = Image.new('L', (W, H), 0)
+    fm.paste(f, (0, H - f.height))
+    base.paste(Image.new('RGB', (W, H), g.BG_DEEP), (0, 0), fm.point(lambda p: int(p * 0.75)))
+
+
+def centre_stack(base, items, cx, y, gap):
+    for kind, s, f, kw in items:
+        w = g.measure(s, f)[0]
+        if kind == 'box':
+            w += 2 * kw.get('padx', 30) * S
+        bb = (g.boxed if kind == 'box' else g.txt)(base, int(cx - w / 2), y, s, f, **kw)
+        y = bb[3] + gap * S
+
+
+def e1():
+    """22-Year-Old CEO / $250K / In Debt  (transcript 11:52 'I'm 22 now', 12:37 'a quarter million dollars in debt')."""
+    base = g.background()
+    # even glow across the frame for a two-person layout
+    glow = Image.new('L', (W, H), 0)
+    ImageDraw.Draw(glow).ellipse((-W * 0.15, -H * 0.1, W * 0.45, H * 0.9), fill=150)
+    base.paste(Image.new('RGB', (W, H), g.BG_HI), (0, 0), glow.filter(ImageFilter.GaussianBlur(150 * S)))
+    figure(base, 'ep2/blake_757.png', (150, 110, 1250, 1320), H * 0.93, -W * 0.065)
+    figure(base, 'ep2/brock_757.png', (400, 180, 1320, 1060), H * 0.80, W * 0.565)
+    bottom_fade(base)
+    cx = int(W * 0.515)
+    g.chrome(base, 'FOUNDER STORY  ·  EPISODE 2', rule=False, cx=cx)
+    centre_stack(base, [
+        ('txt', '22-Year-Old CEO', g.head(60), {}),
+        ('box', '$250K', g.head(150, big=True), dict(padx=30, pady=22, tone='red')),
+        ('txt', 'In Debt', g.head(92), dict(fill=g.GOLD_TXT)),
+    ], cx, 158 * S, 26)
+    return base
+
+
+if __name__ == '__main__':
+    k = sys.argv[1] if len(sys.argv) > 1 else 'E1'
+    mode = sys.argv[2] if len(sys.argv) > 2 else 'proxy'
+    img = {'E1': e1}[k]()
+    size = (640, 360) if mode == 'proxy' else (1280, 720)
+    out = img.resize(size, Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=0.7, percent=55, threshold=3))
+    tag = f'ep2_{k}_360p_proxy' if mode == 'proxy' else f'ep2_{k}_HD'
+    out.save(f'out/thumb_{tag}.jpg', quality=92 if mode == 'proxy' else 97, subsampling=0)
+    if mode != 'proxy':
+        out.save(f'out/thumb_{tag}.png')
+    print('saved', tag, out.size)
