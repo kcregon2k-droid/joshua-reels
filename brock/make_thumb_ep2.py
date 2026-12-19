@@ -84,30 +84,51 @@ def centre_stack(base, items, cx, y, gap):
             g.txt(base, x, yy, s, f, **kw)
 
 
-def arrow(base, p0, p1, p2, width=9, color=(255, 255, 255), head=30):
-    """Curved arrow (quadratic bezier, 1x-720p coords) with a soft drop shadow; the head sits at p2."""
+def arrow(base, p0, p1, p2, p3, width=7, color=(255, 255, 255), head=26, dash=15, gap=11):
+    """Dotted swoosh arrow: cubic bezier (1x-720p coords) drawn as round-capped dashes, head at p3."""
     import math
     pts = []
-    for i in range(41):
-        u = i / 40
-        pts.append(tuple(((1 - u) ** 2 * a + 2 * (1 - u) * u * b + u * u * c) * S for a, b, c in zip(p0, p1, p2)))
-    dx, dy = pts[-1][0] - pts[-4][0], pts[-1][1] - pts[-4][1]
+    for i in range(241):
+        u = i / 240
+        c = [(1 - u) ** 3, 3 * (1 - u) ** 2 * u, 3 * (1 - u) * u * u, u ** 3]
+        pts.append(tuple(sum(ci * p[j] for ci, p in zip(c, (p0, p1, p2, p3))) * S for j in (0, 1)))
+    acc = [0.0]
+    for q0, q1 in zip(pts, pts[1:]):
+        acc.append(acc[-1] + math.hypot(q1[0] - q0[0], q1[1] - q0[1]))
+    total = acc[-1]
+    dx, dy = pts[-1][0] - pts[-6][0], pts[-1][1] - pts[-6][1]
     n = math.hypot(dx, dy)
     ux, uy = dx / n, dy / n
-    tip = (pts[-1][0] + ux * head * S * 0.55, pts[-1][1] + uy * head * S * 0.55)
-    bx, by = pts[-1][0] - ux * head * S * 0.45, pts[-1][1] - uy * head * S * 0.45
-    hw = head * S * 0.62
-    tri = [tip, (bx - uy * hw, by + ux * hw), (bx + uy * hw, by - ux * hw)]
+    hl, hw = head * S, head * S * 0.60
+    tip = (pts[-1][0] + ux * hl * 0.5, pts[-1][1] + uy * hl * 0.5)
+    bx, by = tip[0] - ux * hl, tip[1] - uy * hl
+    notch = (tip[0] - ux * hl * 0.72, tip[1] - uy * hl * 0.72)      # swept-back head
+    tri = [tip, (bx - uy * hw, by + ux * hw), notch, (bx + uy * hw, by - ux * hw)]
+    period = (dash + gap) * S
+    end = total - hl * 0.55
+    k = max(1, round((end + gap * S) / period))
+    period = (end + gap * S) / k                                   # whole dashes, last one meets the head
+    segs = [[] for _ in range(k)]
+    for q, s_ in zip(pts, acc):
+        if s_ > end:
+            break
+        i, r = divmod(s_, period)
+        if r <= period - gap * S and int(i) < k:
+            segs[int(i)].append(q)
 
     def draw(d, fill, off=(0, 0)):
-        q = [(x + off[0], y + off[1]) for x, y in pts]
-        d.line(q, fill=fill, width=width * S, joint='curve')
         r = width * S / 2
-        d.ellipse((q[0][0] - r, q[0][1] - r, q[0][0] + r, q[0][1] + r), fill=fill)
+        for sg in segs:
+            if len(sg) < 2:
+                continue
+            q = [(x + off[0], y + off[1]) for x, y in sg]
+            d.line(q, fill=fill, width=width * S, joint='curve')
+            for e in (q[0], q[-1]):
+                d.ellipse((e[0] - r, e[1] - r, e[0] + r, e[1] + r), fill=fill)
         d.polygon([(x + off[0], y + off[1]) for x, y in tri], fill=fill)
     m = Image.new('L', (W, H), 0)
-    draw(ImageDraw.Draw(m), 210, (3 * S, 6 * S))
-    base.paste(Image.new('RGB', (W, H), (0, 0, 0)), (0, 0), m.filter(ImageFilter.GaussianBlur(7 * S)))
+    draw(ImageDraw.Draw(m), 220, (3 * S, 6 * S))
+    base.paste(Image.new('RGB', (W, H), (0, 0, 0)), (0, 0), m.filter(ImageFilter.GaussianBlur(6 * S)))
     draw(ImageDraw.Draw(base), color)
 
 
@@ -130,7 +151,7 @@ def e1():
         ('box', '$250K', g.head(150, big=True), dict(padx=30, pady=22, tone='red', glow=1.0)),
         ('txt', 'In Debt', g.head(92), dict(fill=g.GOLD_TXT)),
     ], cx, 158 * S, 26)
-    arrow(base, (456, 150), (410, 92), (378, 138))
+    arrow(base, (478, 146), (486, 52), (392, 44), (384, 132))
     return base
 
 
