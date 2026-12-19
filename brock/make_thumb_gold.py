@@ -167,7 +167,7 @@ TONES = {
 }
 
 
-def boxed(base, x, y, s, f, box=GOLD, fill=None, padx=30, pady=24, radius=16, tone='gold'):
+def boxed(base, x, y, s, f, box=GOLD, fill=None, padx=30, pady=24, radius=16, tone='gold', glow=0.0):
     T = TONES[tone]
     fill = fill or T['ink']
     """Glossy yellow plate: gradient body, glass highlight, bevel edges, glow + crisp shadow."""
@@ -178,6 +178,11 @@ def boxed(base, x, y, s, f, box=GOLD, fill=None, padx=30, pady=24, radius=16, to
     m = Image.new('L', (W, H), 0)
     ImageDraw.Draw(m).rounded_rectangle((bx[0] - 6 * S, bx[1] - 6 * S, bx[2] + 6 * S, bx[3] + 6 * S), r, fill=120 if tone == 'gold' else 80)
     base.paste(Image.new('RGB', (W, H), T['glow']), (0, 0), m.filter(ImageFilter.GaussianBlur(34 * S)))
+    if glow:   # extra luminous halo in the plate's own colour
+        m = Image.new('L', (W, H), 0)
+        ImageDraw.Draw(m).rounded_rectangle((bx[0] - 10 * S, bx[1] - 10 * S, bx[2] + 10 * S, bx[3] + 10 * S), r, fill=int(255 * glow))
+        hot = tuple(min(255, int(c * 1.5) + 40) for c in T['glow'])
+        base.paste(Image.new('RGB', (W, H), hot), (0, 0), m.filter(ImageFilter.GaussianBlur(30 * S)))
     # soft far shadow + tight contact shadow
     for off, blur, al in ((22, 26, 150), (6, 5, 170)):
         m = Image.new('L', (W, H), 0)
