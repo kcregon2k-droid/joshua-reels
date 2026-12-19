@@ -84,7 +84,7 @@ def centre_stack(base, items, cx, y, gap):
             g.txt(base, x, yy, s, f, **kw)
 
 
-def arrow(base, p0, p1, p2, p3, width=7, color=(255, 255, 255), head=26, dash=15, gap=11):
+def arrow(base, p0, p1, p2, p3, width=7, color=(255, 255, 255), head=26, dash=15, gap=11, fade=0.0):
     """Dotted swoosh arrow: cubic bezier (1x-720p coords) drawn as round-capped dashes, head at p3."""
     import math
     pts = []
@@ -99,10 +99,10 @@ def arrow(base, p0, p1, p2, p3, width=7, color=(255, 255, 255), head=26, dash=15
     dx, dy = pts[-1][0] - pts[-6][0], pts[-1][1] - pts[-6][1]
     n = math.hypot(dx, dy)
     ux, uy = dx / n, dy / n
-    hl, hw = head * S, head * S * 0.60
+    hl, hw = head * S * 1.35, head * S * 0.40                      # long, narrow, pointy head
     tip = (pts[-1][0] + ux * hl * 0.5, pts[-1][1] + uy * hl * 0.5)
     bx, by = tip[0] - ux * hl, tip[1] - uy * hl
-    notch = (tip[0] - ux * hl * 0.72, tip[1] - uy * hl * 0.72)      # swept-back head
+    notch = (tip[0] - ux * hl * 0.80, tip[1] - uy * hl * 0.80)      # swept-back head
     tri = [tip, (bx - uy * hw, by + ux * hw), notch, (bx + uy * hw, by - ux * hw)]
     period = (dash + gap) * S
     end = total - hl * 0.55
@@ -116,20 +116,22 @@ def arrow(base, p0, p1, p2, p3, width=7, color=(255, 255, 255), head=26, dash=15
         if r <= period - gap * S and int(i) < k:
             segs[int(i)].append(q)
 
-    def draw(d, fill, off=(0, 0)):
-        r = width * S / 2
-        for sg in segs:
-            if len(sg) < 2:
-                continue
-            q = [(x + off[0], y + off[1]) for x, y in sg]
-            d.line(q, fill=fill, width=width * S, joint='curve')
-            for e in (q[0], q[-1]):
-                d.ellipse((e[0] - r, e[1] - r, e[0] + r, e[1] + r), fill=fill)
-        d.polygon([(x + off[0], y + off[1]) for x, y in tri], fill=fill)
+    r = width * S / 2
     m = Image.new('L', (W, H), 0)
-    draw(ImageDraw.Draw(m), 220, (3 * S, 6 * S))
-    base.paste(Image.new('RGB', (W, H), (0, 0, 0)), (0, 0), m.filter(ImageFilter.GaussianBlur(6 * S)))
-    draw(ImageDraw.Draw(base), color)
+    d = ImageDraw.Draw(m)
+    for i, sg in enumerate(segs):                                   # fades in from the tail
+        if len(sg) < 2:
+            continue
+        al = int(255 * min(1.0, ((i + 0.5) / k) / fade)) if fade else 255
+        d.line(sg, fill=al, width=width * S, joint='curve')
+        for e in (sg[0], sg[-1]):
+            d.ellipse((e[0] - r, e[1] - r, e[0] + r, e[1] + r), fill=al)
+    d.polygon(tri, fill=255)
+    sh = Image.new('L', (W, H), 0)
+    sh.paste(m, (3 * S, 6 * S))
+    base.paste(Image.new('RGB', (W, H), (0, 0, 0)), (0, 0),
+               sh.filter(ImageFilter.GaussianBlur(6 * S)).point(lambda v: int(v * 0.85)))
+    base.paste(Image.new('RGB', (W, H), color), (0, 0), m)
 
 
 def e1():
@@ -151,7 +153,7 @@ def e1():
         ('box', '$250K', g.head(150, big=True), dict(padx=30, pady=22, tone='red', glow=1.0)),
         ('txt', 'In Debt', g.head(92), dict(fill=g.GOLD_TXT)),
     ], cx, 158 * S, 26)
-    arrow(base, (462, 148), (442, 128), (418, 120), (394, 128), width=6, head=20, dash=9, gap=7)
+    arrow(base, (474, 172), (452, 138), (424, 120), (396, 124), width=6, head=20, dash=9, gap=7, fade=0.7)
     return base
 
 
