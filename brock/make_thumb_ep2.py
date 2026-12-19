@@ -61,12 +61,21 @@ def bottom_fade(base):
 
 
 def centre_stack(base, items, cx, y, gap):
+    """Centred stack. Plates (and their glow) are drawn first so every text line sits in front of the glow."""
+    placed = []
     for kind, s, f, kw in items:
-        w = g.measure(s, f)[0]
+        w, h, _ = g.measure(s, f)
         if kind == 'box':
             w += 2 * kw.get('padx', 30) * S
-        bb = (g.boxed if kind == 'box' else g.txt)(base, int(cx - w / 2), y, s, f, **kw)
-        y = bb[3] + gap * S
+            h += 2 * kw.get('pady', 24) * S
+        placed.append((kind, s, f, kw, int(cx - w / 2), y))
+        y += h + gap * S
+    for kind, s, f, kw, x, yy in placed:
+        if kind == 'box':
+            g.boxed(base, x, yy, s, f, **kw)
+    for kind, s, f, kw, x, yy in placed:
+        if kind != 'box':
+            g.txt(base, x, yy, s, f, **kw)
 
 
 def e1():
