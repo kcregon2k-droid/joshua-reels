@@ -3,6 +3,7 @@ Same approved style as ep.1 (make_thumb_gold): yellow scene, Urbanist, tag, glos
 Guest left, Brock right (stills from the raw video), text centred.
 usage: python3 make_thumb_ep2.py [E1] [proxy|hd]
 """
+import os
 import sys
 from PIL import Image, ImageDraw, ImageFilter, ImageEnhance, ImageChops
 import make_thumb_gold as g
@@ -35,6 +36,15 @@ def figure(base, path, crop, k, head_top, x_left, erase=(), glow=None):
             ImageDraw.Draw(m).polygon(poly, fill=255)
         m = m.filter(ImageFilter.GaussianBlur(1.5))
         cut.putalpha(ImageChops.subtract(a0, m))
+    hi = path.replace('.png', '_x4_esr.png')              # AI-upscaled still (Real-ESRGAN x4) when available
+    sharp = (1.6, 125, 0.8, 110)
+    if os.path.exists(hi):
+        rgb4 = Image.open(hi).convert('RGB')
+        a4 = cut.getchannel('A').resize(rgb4.size, Image.LANCZOS).point(lambda v: max(0, min(255, int((v - 128) * 1.5 + 128))))
+        cut = Image.merge('RGBA', (*rgb4.split(), a4))
+        crop = tuple(c * 2 for c in crop)
+        k = k / 2
+        sharp = (1.2, 55, 0.6, 45)
     cut = cut.crop(crop)
     top = cut.getchannel('A').point(lambda v: 255 if v > 128 else 0).getbbox()[1]
     k = k * S
@@ -42,8 +52,8 @@ def figure(base, path, crop, k, head_top, x_left, erase=(), glow=None):
     a = cut.getchannel('A')
     rgb = deredden(cut.convert('RGB'))
     rgb = ImageEnhance.Contrast(rgb).enhance(1.08)
-    rgb = rgb.filter(ImageFilter.UnsharpMask(radius=1.6 * S, percent=125, threshold=2))
-    rgb = rgb.filter(ImageFilter.UnsharpMask(radius=0.8 * S, percent=110, threshold=3))
+    rgb = rgb.filter(ImageFilter.UnsharpMask(radius=sharp[0] * S, percent=sharp[1], threshold=2))
+    rgb = rgb.filter(ImageFilter.UnsharpMask(radius=sharp[2] * S, percent=sharp[3], threshold=3))
     rgb = Image.blend(rgb, ImageChops.multiply(rgb, Image.new('RGB', rgb.size, (255, 246, 228))), 0.12)
     pos = (int(x_left), int(head_top - top * k))
     sh = Image.new('L', (W, H), 0)
@@ -240,6 +250,10 @@ if __name__ == '__main__':
     k = sys.argv[1] if len(sys.argv) > 1 else 'E1'
     mode = sys.argv[2] if len(sys.argv) > 2 else 'proxy'
     img = {'E1': e1, 'E2': e2}[k]()
+    if mode == 'hd':                                     # 1280x720 for YouTube + a 2560x1440 master
+        big = img.filter(ImageFilter.UnsharpMask(radius=1.0, percent=35, threshold=2))
+        big.save(f'out/thumb_ep2_{k}_1440p.jpg', quality=93, subsampling=0)
+        print('saved', f'ep2_{k}_1440p', big.size)
     size = (640, 360) if mode == 'proxy' else (1280, 720)
     out = img.resize(size, Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=0.7, percent=55, threshold=3))
     tag = f'ep2_{k}_360p_proxy' if mode == 'proxy' else f'ep2_{k}_HD'
