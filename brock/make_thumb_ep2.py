@@ -403,10 +403,35 @@ def e4(face='d'):
     return base
 
 
+def e4p():
+    """Podcast-only version of the second design: Blake from the interview (white tee) big on the left,
+    the interview wide shot upper right, condensed caps bottom right."""
+    base = Image.new('RGB', (W, H), (2, 2, 3))
+    m = Image.new('L', (W, H), 0)
+    ImageDraw.Draw(m).ellipse((W * 0.52, -H * 0.12, W * 1.02, H * 0.62), fill=120)
+    base.paste(Image.new('RGB', (W, H), (30, 30, 34)), (0, 0), m.filter(ImageFilter.GaussianBlur(90 * S)))
+    m2 = Image.new('L', (W, H), 0)                      # soft light behind his head so dark hair separates from black
+    ImageDraw.Draw(m2).ellipse((-W * 0.08, -H * 0.25, W * 0.42, H * 0.70), fill=170)
+    base.paste(Image.new('RGB', (W, H), (52, 52, 60)), (0, 0), m2.filter(ImageFilter.GaussianBlur(80 * S)))
+    paste_cut(base, 'ep2/wide_757.png', (40, 100, 1900, 1020), 470, 770, 78, fade_bottom=0.30)
+    figure(base, 'ep2/blake_648.png', (330, 150, 1560, 1320), 1.15, H * 0.03, -W * 0.222, red=True)
+    fa, fb2 = anton(118), anton(96)
+    xr = W - 44 * S
+    w1 = g.measure('140 PITCHES', fa, 0.0)[0]
+    b1 = g.txt(base, xr - w1, 446 * S, '140 PITCHES', fa, (255, 255, 255), track=0.0)
+    w2 = g.measure('20 INVESTORS', fb2)[0] + 2 * 20 * S
+    flat_box(base, xr - w2, b1[3] + 22 * S, '20 INVESTORS', fb2, (255, 214, 10), (12, 12, 12), padx=20, pady=16)
+    gold, gold_txt = g.GOLD, g.GOLD_TXT
+    g.GOLD, g.GOLD_TXT = (255, 214, 10), (255, 214, 10)
+    g.chrome(base, 'EPISODE #21  ·  WITH BLAKE TOGERSON', rule=False, sc=0.55, x=xr - w1, y=396 * S)
+    g.GOLD, g.GOLD_TXT = gold, gold_txt
+    return base
+
+
 if __name__ == '__main__':
     k = sys.argv[1] if len(sys.argv) > 1 else 'E1'
     mode = sys.argv[2] if len(sys.argv) > 2 else 'proxy'
-    img = {'E1': e1, 'E2': e2, 'E1B': e1b, 'E2B': e2b, 'E3': e3, 'E4': e4, 'E4A': lambda: e4('a'), 'E4B': lambda: e4('b')}[k]()
+    img = {'E1': e1, 'E2': e2, 'E1B': e1b, 'E2B': e2b, 'E3': e3, 'E4': e4, 'E4A': lambda: e4('a'), 'E4B': lambda: e4('b'), 'E4P': e4p}[k]()
     if mode == 'hd':                                     # 1280x720 for YouTube + a 2560x1440 master
         big = img.filter(ImageFilter.UnsharpMask(radius=1.0, percent=35, threshold=2))
         name = '4K' if S == 3 else '1440p'
