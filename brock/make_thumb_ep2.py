@@ -26,7 +26,7 @@ def deredden(rgb):
     return Image.fromarray(hsv.astype('uint8'), 'HSV').convert('RGB')
 
 
-def figure(base, path, crop, k, head_top, x_left, erase=(), glow=None, photo=False):
+def figure(base, path, crop, k, head_top, x_left, erase=(), glow=None, photo=False, red=False):
     """Paste a video-still cutout at scale k (output px per cutout px at 1x) with its hair top at head_top."""
     cut = Image.open(path).convert('RGBA')
     if erase:                                           # remove chair / matte debris along the real arm edge
@@ -52,7 +52,12 @@ def figure(base, path, crop, k, head_top, x_left, erase=(), glow=None, photo=Fal
     k = k * S
     cut = cut.resize((int(cut.width * k), int(cut.height * k)), Image.LANCZOS)
     a = cut.getchannel('A')
-    rgb = deredden(cut.convert('RGB'))
+    if red:   # shared warm, slightly reddish grade (same settings for every figure that uses it)
+        rgb = ImageEnhance.Color(cut.convert('RGB')).enhance(1.10)
+        rgb = ImageChops.multiply(rgb, Image.new('RGB', rgb.size, (255, 243, 236)))
+        rgb = ImageEnhance.Brightness(rgb).enhance(1.04)
+    else:
+        rgb = deredden(cut.convert('RGB'))
     rgb = ImageEnhance.Contrast(rgb).enhance(1.08)
     rgb = rgb.filter(ImageFilter.UnsharpMask(radius=sharp[0] * S, percent=sharp[1], threshold=2))
     rgb = rgb.filter(ImageFilter.UnsharpMask(radius=sharp[2] * S, percent=sharp[3], threshold=3))
@@ -359,8 +364,8 @@ def e3():
     fm.paste(f, (0, H - f.height))
     base.paste(Image.new('RGB', (W, H), (3, 3, 4)), (0, 0), fm.point(lambda p: int(p * 0.9)))
     top = H * 0.03
-    figure(base, 'cutouts/7603.png', (0, 0, 1600, 2133), 0.64, top, -W * 0.300, photo=True)
-    figure(base, 'ep2/blake_user_cut_m.png', (0, 0, 976, 1120), 1.35, top, W * 0.392, photo=True)
+    figure(base, 'cutouts/7603.png', (0, 0, 1600, 2133), 0.64, top, -W * 0.300, photo=True, red=True)
+    figure(base, 'ep2/blake_user_cut_m.png', (0, 0, 976, 1120), 1.35, top, W * 0.392, photo=True, red=True)
     cx = W // 2
     f1 = g.head(60)
     w1 = g.measure('22-YEAR-OLD CEO', f1)[0]
