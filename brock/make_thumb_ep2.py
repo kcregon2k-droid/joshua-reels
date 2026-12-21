@@ -26,7 +26,7 @@ def deredden(rgb):
     return Image.fromarray(hsv.astype('uint8'), 'HSV').convert('RGB')
 
 
-def figure(base, path, crop, k, head_top, x_left, erase=(), glow=None):
+def figure(base, path, crop, k, head_top, x_left, erase=(), glow=None, photo=False):
     """Paste a video-still cutout at scale k (output px per cutout px at 1x) with its hair top at head_top."""
     cut = Image.open(path).convert('RGBA')
     if erase:                                           # remove chair / matte debris along the real arm edge
@@ -37,7 +37,7 @@ def figure(base, path, crop, k, head_top, x_left, erase=(), glow=None):
         m = m.filter(ImageFilter.GaussianBlur(1.5))
         cut.putalpha(ImageChops.subtract(a0, m))
     hi = path.replace('.png', '_x4_esr.png')              # AI-upscaled still (Real-ESRGAN x4) when available
-    sharp = (1.6, 125, 0.8, 110)
+    sharp = (1.0, 60, 0.5, 40) if photo else (1.6, 125, 0.8, 110)
     if os.path.exists(hi):
         rgb4 = Image.open(hi).convert('RGB')
         a4 = cut.getchannel('A').resize(rgb4.size, Image.LANCZOS).filter(ImageFilter.MinFilter(9))
@@ -168,6 +168,30 @@ def e1():
     return base
 
 
+def e1b():
+    """22-Year-Old CEO / $250K / In Debt  (transcript 11:52 'I'm 22 now', 12:37 'a quarter million dollars in debt')."""
+    base = g.background()
+    # even glow across the frame for a two-person layout
+    glow = Image.new('L', (W, H), 0)
+    ImageDraw.Draw(glow).ellipse((-W * 0.15, -H * 0.1, W * 0.45, H * 0.9), fill=150)
+    base.paste(Image.new('RGB', (W, H), g.BG_HI), (0, 0), glow.filter(ImageFilter.GaussianBlur(150 * S)))
+    bottom_fade(base)
+    top = H * 0.022                                     # both heads start at the same height, same size
+    figure(base, 'ep2/blake_1260.png', (200, 150, 1400, 1320), 0.72, top, -W * 0.150)
+    figure(base, 'cutouts/7597_full.png', (0, 0, 2316, 3088), 0.335, top, W * 0.565, photo=True)
+    _unused = dict(
+           erase=[[(0, 840), (502, 890), (478, 985), (457, 1015), (452, 1110), (467, 1195), (497, 1234), (497, 1340), (0, 1340)]])
+    cx = int(W * 0.515)
+    g.chrome(base, 'EPISODE #21  ·  WITH BLAKE TOGERSON', rule=False, cx=cx, sc=0.72)
+    centre_stack(base, [
+        ('txt', '22-Year-Old CEO', g.head(60), {}),
+        ('box', '$250K', g.head(150, big=True), dict(padx=30, pady=22, tone='red', glow=1.0)),
+        ('txt', 'In Debt', g.head(92), dict(fill=g.GOLD_TXT)),
+    ], cx, 158 * S, 26)
+    arrow(base, (474, 172), (452, 138), (424, 120), (396, 124), width=6, head=20, dash=9, gap=7, fade=0.7)
+    return base
+
+
 def black_bg():
     """Black studio with a wall of 140 pitch cards: 120 dim "no" cards, 20 lit red "yes" cards (the 20 investors)."""
     import random
@@ -251,7 +275,7 @@ def e2():
 if __name__ == '__main__':
     k = sys.argv[1] if len(sys.argv) > 1 else 'E1'
     mode = sys.argv[2] if len(sys.argv) > 2 else 'proxy'
-    img = {'E1': e1, 'E2': e2}[k]()
+    img = {'E1': e1, 'E2': e2, 'E1B': e1b}[k]()
     if mode == 'hd':                                     # 1280x720 for YouTube + a 2560x1440 master
         big = img.filter(ImageFilter.UnsharpMask(radius=1.0, percent=35, threshold=2))
         big.save(f'out/thumb_ep2_{k}_1440p.jpg', quality=93, subsampling=0)
