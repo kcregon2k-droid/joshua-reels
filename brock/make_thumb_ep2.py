@@ -360,7 +360,7 @@ def e3():
     base.paste(Image.new('RGB', (W, H), (3, 3, 4)), (0, 0), fm.point(lambda p: int(p * 0.9)))
     top = H * 0.03
     figure(base, 'cutouts/7603.png', (0, 0, 1600, 2133), 0.64, top, -W * 0.300, photo=True)
-    figure(base, 'ep2/blake_user_cut.png', (0, 0, 976, 1120), 1.35, top, W * 0.392, photo=True)
+    figure(base, 'ep2/blake_user_cut_m.png', (0, 0, 976, 1120), 1.35, top, W * 0.392, photo=True)
     cx = W // 2
     f1 = g.head(60)
     w1 = g.measure('22-YEAR-OLD CEO', f1)[0]
