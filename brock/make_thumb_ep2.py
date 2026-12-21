@@ -359,8 +359,8 @@ def e3():
     fm.paste(f, (0, H - f.height))
     base.paste(Image.new('RGB', (W, H), (3, 3, 4)), (0, 0), fm.point(lambda p: int(p * 0.9)))
     top = H * 0.03
-    figure(base, 'ep2/blake_1260.png', (200, 150, 1400, 1320), 1.02, top, -W * 0.318)
-    figure(base, 'cutouts/7597_full.png', (0, 0, 2316, 3088), 0.50, top, W * 0.335, photo=True)
+    figure(base, 'cutouts/7603.png', (0, 0, 1600, 2133), 0.64, top, -W * 0.300, photo=True)
+    figure(base, 'ep2/blake_b.png', (0, 0, 1300, 1490), 1.12, top, W * 0.345, photo=True)
     cx = W // 2
     f1 = g.head(60)
     w1 = g.measure('22-YEAR-OLD CEO', f1)[0]
