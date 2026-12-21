@@ -40,7 +40,8 @@ def figure(base, path, crop, k, head_top, x_left, erase=(), glow=None):
     sharp = (1.6, 125, 0.8, 110)
     if os.path.exists(hi):
         rgb4 = Image.open(hi).convert('RGB')
-        a4 = cut.getchannel('A').resize(rgb4.size, Image.LANCZOS).point(lambda v: max(0, min(255, int((v - 128) * 1.5 + 128))))
+        a4 = cut.getchannel('A').resize(rgb4.size, Image.LANCZOS).filter(ImageFilter.MinFilter(9))
+        a4 = a4.filter(ImageFilter.GaussianBlur(1.6)).point(lambda v: max(0, min(255, int((v - 128) * 1.6 + 128))))
         cut = Image.merge('RGBA', (*rgb4.split(), a4))
         crop = tuple(c * 2 for c in crop)
         k = k / 2
@@ -157,7 +158,7 @@ def e1():
     figure(base, 'ep2/brock_757.png', (400, 180, 1250, 1340), 0.778, top, W * 0.522,
            erase=[[(0, 840), (502, 890), (478, 985), (457, 1015), (452, 1110), (467, 1195), (497, 1234), (497, 1340), (0, 1340)]])
     cx = int(W * 0.515)
-    g.chrome(base, 'FOUNDER STORY  ·  EP 2', rule=False, cx=cx, sc=0.72)
+    g.chrome(base, 'EPISODE #21  ·  WITH BLAKE TOGERSON', rule=False, cx=cx, sc=0.72)
     centre_stack(base, [
         ('txt', '22-Year-Old CEO', g.head(60), {}),
         ('box', '$250K', g.head(150, big=True), dict(padx=30, pady=22, tone='red', glow=1.0)),
@@ -176,6 +177,7 @@ def black_bg():
         ImageDraw.Draw(m).ellipse(box, fill=alpha)
         base.paste(Image.new('RGB', (W, H), color), (0, 0), m.filter(ImageFilter.GaussianBlur(blur * S)))
     pool((W * 0.15, -H * 0.5, W * 0.95, H * 0.9), (26, 26, 32), 255, 200)        # soft charcoal lift
+    pool((W * 0.36, H * 0.02, W * 1.04, H * 1.05), (120, 16, 16), 170, 120)     # red backlight behind the people
     cols, rows = 14, 10
     rnd = random.Random(140)
     yes = set(rnd.sample(range(cols * rows), 20))
@@ -220,9 +222,9 @@ def e2():
     top = H * 0.07
     rim = (255, 64, 54)
     # left-edge falloff first, so the card wall stays visible behind the people but type sits on clean black
-    figure(base, 'ep2/brock_740.png', (300, 180, 1400, 1340), 0.70, top, W * 0.515, glow=rim,
+    figure(base, 'ep2/brock_740.png', (300, 180, 1400, 1340), 0.70, top, W * 0.515,
            erase=[[(0, 860), (520, 900), (500, 1000), (462, 1040), (430, 1150), (440, 1230), (520, 1300), (520, 1340), (0, 1340)]])
-    figure(base, 'ep2/blake_648.png', (330, 150, 1560, 1320), 0.648, top, W * 0.280, glow=rim,
+    figure(base, 'ep2/blake_648.png', (330, 150, 1560, 1320), 0.648, top, W * 0.280,
            erase=[[(1300, 1236), (1680, 1236), (1680, 1340), (1300, 1340)]])
     # floor fade to black so both bodies sink into the frame
     f = Image.linear_gradient('L').resize((W, int(H * 0.20)))
@@ -236,7 +238,7 @@ def e2():
     x0 = 60 * S
     gold, gold_txt = g.GOLD, g.GOLD_TXT
     g.GOLD, g.GOLD_TXT = (236, 40, 36), (255, 255, 255)       # tag in the black/red palette
-    g.chrome(base, 'FOUNDER STORY  ·  EP 2', rule=False, sc=0.72)
+    g.chrome(base, 'EPISODE #21  ·  WITH BLAKE TOGERSON', rule=False, sc=0.62)
     g.GOLD, g.GOLD_TXT = gold, gold_txt
     b1 = g.txt(base, x0 - 6 * S, 118 * S, '140', g.head(250), (255, 255, 255))
     b2 = g.txt(base, x0, b1[3] + 22 * S, 'PITCHES', g.head(92), (255, 255, 255))
