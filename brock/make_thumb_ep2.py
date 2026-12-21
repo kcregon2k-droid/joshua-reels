@@ -369,13 +369,13 @@ def e3():
     fm.paste(f, (0, H - f.height))
     base.paste(Image.new('RGB', (W, H), (3, 3, 4)), (0, 0), fm.point(lambda p: int(p * 0.9)))
     top = H * 0.03
-    figure(base, 'cutouts/7603.png', (0, 0, 1600, 2133), 0.64, top, -W * 0.300, photo=True, red=True)
+    figure(base, 'cutouts/7603.png', (0, 0, 1600, 2133), 0.64, top, -W * 0.328, photo=True, red=True)
     figure(base, 'ep2/blake_user_cut_m.png', (0, 0, 976, 1120), 1.52, top, W * 0.338, photo=True, red=True)
     cx = W // 2
     f1 = g.head(60)
     w1 = g.measure('22-YEAR-OLD CEO', f1)[0]
-    b1 = g.txt(base, int(cx - w1 / 2), 74 * S, '22-YEAR-OLD CEO', f1, (255, 255, 255))
-    flat_box(base, 0, b1[3] + 20 * S, '$250K IN DEBT', g.head(70), (255, 214, 10), (12, 12, 12), padx=22, pady=14, cx=cx)
+    b1 = g.txt(base, int(cx - w1 / 2), 94 * S, '22-YEAR-OLD CEO', f1, (255, 255, 255))
+    flat_box(base, 0, b1[3] + 20 * S, '$250K IN DEBT', g.head(64), (255, 214, 10), (12, 12, 12), padx=20, pady=13, cx=cx)
     g.chrome(base, 'EPISODE #21  ·  WITH BLAKE TOGERSON', rule=False, cx=cx, sc=0.55, y=618 * S)
     return base
 
