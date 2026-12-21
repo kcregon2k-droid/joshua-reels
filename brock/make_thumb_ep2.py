@@ -177,8 +177,8 @@ def e1b():
     base.paste(Image.new('RGB', (W, H), g.BG_HI), (0, 0), glow.filter(ImageFilter.GaussianBlur(150 * S)))
     bottom_fade(base)
     top = H * 0.022                                     # both heads start at the same height, same size
-    figure(base, 'ep2/blake_1260.png', (200, 150, 1400, 1320), 0.72, top, -W * 0.150)
-    figure(base, 'cutouts/7597_full.png', (0, 0, 2316, 3088), 0.335, top, W * 0.565, photo=True)
+    figure(base, 'ep2/blake_event.png', (0, 0, 1000, 1064), 0.80, top, -W * 0.080, photo=True)
+    figure(base, 'cutouts/7597_full.png', (0, 0, 2316, 3088), 0.33, top, W * 0.559, photo=True)
     _unused = dict(
            erase=[[(0, 840), (502, 890), (478, 985), (457, 1015), (452, 1110), (467, 1195), (497, 1234), (497, 1340), (0, 1340)]])
     cx = int(W * 0.515)
@@ -188,7 +188,7 @@ def e1b():
         ('box', '$250K', g.head(150, big=True), dict(padx=30, pady=22, tone='red', glow=1.0)),
         ('txt', 'In Debt', g.head(92), dict(fill=g.GOLD_TXT)),
     ], cx, 158 * S, 26)
-    arrow(base, (474, 172), (452, 138), (424, 120), (396, 124), width=6, head=20, dash=9, gap=7, fade=0.7)
+    arrow(base, (474, 172), (450, 136), (416, 116), (380, 122), width=6, head=20, dash=9, gap=7, fade=0.7)
     return base
 
 
@@ -272,10 +272,40 @@ def e2():
     return base
 
 
+def e2b():
+    """Black theme. 140 / Pitches / 20 Investors (transcript 10:46). Text left, both people together on the right."""
+    base = black_bg()
+    top = H * 0.07
+    rim = (255, 64, 54)
+    # left-edge falloff first, so the card wall stays visible behind the people but type sits on clean black
+    figure(base, 'cutouts/7609_full.png', (0, 0, 2316, 3088), 0.28, top, W * 0.586, photo=True)
+    figure(base, 'ep2/blake_event.png', (0, 0, 1000, 1064), 0.74, top, W * 0.340, photo=True)
+    # floor fade to black so both bodies sink into the frame
+    f = Image.linear_gradient('L').resize((W, int(H * 0.20)))
+    fm = Image.new('L', (W, H), 0)
+    fm.paste(f, (0, H - f.height))
+    base.paste(Image.new('RGB', (W, H), (4, 4, 6)), (0, 0), fm.point(lambda p: int(p * 0.85)))
+    # left-edge falloff keeps the type on clean black
+    lf = Image.linear_gradient('L').rotate(-90).resize((W, H)).point(lambda v: min(215, max(0, int((v - 135) * 2.4))))
+    base.paste(Image.new('RGB', (W, H), (5, 5, 7)), (0, 0), lf)
+
+    x0 = 60 * S
+    gold, gold_txt = g.GOLD, g.GOLD_TXT
+    g.GOLD, g.GOLD_TXT = (236, 40, 36), (255, 255, 255)       # tag in the black/red palette
+    g.chrome(base, 'EPISODE #21  ·  WITH BLAKE TOGERSON', rule=False, sc=0.62)
+    g.GOLD, g.GOLD_TXT = gold, gold_txt
+    b1 = g.txt(base, x0 - 6 * S, 118 * S, '140', g.head(250), (255, 255, 255))
+    b2 = g.txt(base, x0, b1[3] + 22 * S, 'PITCHES', g.head(92), (255, 255, 255))
+    g.boxed(base, x0, b2[3] + 30 * S, '20 Investors', g.head(60), padx=26, pady=18, tone='red', glow=0.9)
+    # red underline accent under the big number
+    d = ImageDraw.Draw(base)
+    return base
+
+
 if __name__ == '__main__':
     k = sys.argv[1] if len(sys.argv) > 1 else 'E1'
     mode = sys.argv[2] if len(sys.argv) > 2 else 'proxy'
-    img = {'E1': e1, 'E2': e2, 'E1B': e1b}[k]()
+    img = {'E1': e1, 'E2': e2, 'E1B': e1b, 'E2B': e2b}[k]()
     if mode == 'hd':                                     # 1280x720 for YouTube + a 2560x1440 master
         big = img.filter(ImageFilter.UnsharpMask(radius=1.0, percent=35, threshold=2))
         big.save(f'out/thumb_ep2_{k}_1440p.jpg', quality=93, subsampling=0)
