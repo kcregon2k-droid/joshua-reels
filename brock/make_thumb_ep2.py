@@ -362,7 +362,7 @@ def paste_cut(base, path, crop, width, x, y, fade_bottom=0.0, fade_right=0.0, di
 def e3():
     """Reference style 1: two big faces at the edges, the real interview shot in the middle, caps headline on top."""
     base = stage_bg()
-    paste_cut(base, 'ep2/wide_757.png', (40, 100, 1900, 1020), 640, 320, 326, fade_bottom=0.30)
+    paste_cut(base, 'ep2/wide_757.png', (40, 100, 1900, 1020), 640, 320, 326, fade_bottom=0.20)
     # floor fade under the chairs
     f = Image.linear_gradient('L').resize((W, int(H * 0.16)))
     fm = Image.new('L', (W, H), 0)
@@ -374,9 +374,9 @@ def e3():
     cx = W // 2
     f1 = g.head(60)
     w1 = g.measure('22-YEAR-OLD CEO', f1)[0]
-    b1 = g.txt(base, int(cx - w1 / 2), 66 * S, '22-YEAR-OLD CEO', f1, (255, 255, 255))
+    b1 = g.txt(base, int(cx - w1 / 2), 46 * S, '22-YEAR-OLD CEO', f1, (255, 255, 255))
     flat_box(base, 0, b1[3] + 20 * S, '$250K IN DEBT', g.head(70), (255, 214, 10), (12, 12, 12), padx=22, pady=14, cx=cx)
-    g.chrome(base, 'EPISODE #21  ·  WITH BLAKE TOGERSON', rule=False, cx=cx, sc=0.55, y=H - 54 * S)
+    g.chrome(base, 'EPISODE #21  ·  WITH BLAKE TOGERSON', rule=False, cx=cx, sc=0.55, y=618 * S)
     return base
 
 
