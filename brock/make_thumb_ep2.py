@@ -40,11 +40,12 @@ def figure(base, path, crop, k, head_top, x_left, erase=(), glow=None, photo=Fal
     sharp = (1.0, 60, 0.5, 40) if photo else (1.6, 125, 0.8, 110)
     if os.path.exists(hi):
         rgb4 = Image.open(hi).convert('RGB')
+        fz = rgb4.width / cut.width                       # upscale factor of the enhanced still vs the cutout
+        crop = tuple(int(c * fz) for c in crop)
+        k = k / fz
         a4 = cut.getchannel('A').resize(rgb4.size, Image.LANCZOS).filter(ImageFilter.MinFilter(9))
         a4 = a4.filter(ImageFilter.GaussianBlur(1.6)).point(lambda v: max(0, min(255, int((v - 128) * 1.6 + 128))))
         cut = Image.merge('RGBA', (*rgb4.split(), a4))
-        crop = tuple(c * 2 for c in crop)
-        k = k / 2
         sharp = (1.2, 55, 0.6, 45)
     cut = cut.crop(crop)
     top = cut.getchannel('A').point(lambda v: 255 if v > 128 else 0).getbbox()[1]
@@ -177,10 +178,8 @@ def e1b():
     base.paste(Image.new('RGB', (W, H), g.BG_HI), (0, 0), glow.filter(ImageFilter.GaussianBlur(150 * S)))
     bottom_fade(base)
     top = H * 0.022                                     # both heads start at the same height, same size
-    figure(base, 'ep2/blake_event.png', (0, 0, 1000, 1064), 0.80, top, -W * 0.080, photo=True)
-    figure(base, 'cutouts/7597_full.png', (0, 0, 2316, 3088), 0.33, top, W * 0.559, photo=True)
-    _unused = dict(
-           erase=[[(0, 840), (502, 890), (478, 985), (457, 1015), (452, 1110), (467, 1195), (497, 1234), (497, 1340), (0, 1340)]])
+    figure(base, 'cutouts/7597_full.png', (0, 0, 2316, 3088), 0.33, top, -W * 0.096, photo=True)
+    figure(base, 'ep2/blake_b.png', (0, 0, 1300, 1490), 0.74, top, W * 0.501, photo=True)
     cx = int(W * 0.515)
     g.chrome(base, 'EPISODE #21  ·  WITH BLAKE TOGERSON', rule=False, cx=cx, sc=0.72)
     centre_stack(base, [
@@ -188,7 +187,7 @@ def e1b():
         ('box', '$250K', g.head(150, big=True), dict(padx=30, pady=22, tone='red', glow=1.0)),
         ('txt', 'In Debt', g.head(92), dict(fill=g.GOLD_TXT)),
     ], cx, 158 * S, 26)
-    arrow(base, (474, 172), (450, 136), (416, 116), (380, 122), width=6, head=20, dash=9, gap=7, fade=0.7)
+    arrow(base, (844, 172), (868, 136), (902, 116), (938, 122), width=6, head=20, dash=9, gap=7, fade=0.7)
     return base
 
 
@@ -279,7 +278,7 @@ def e2b():
     rim = (255, 64, 54)
     # left-edge falloff first, so the card wall stays visible behind the people but type sits on clean black
     figure(base, 'cutouts/7609_full.png', (0, 0, 2316, 3088), 0.28, top, W * 0.586, photo=True)
-    figure(base, 'ep2/blake_event.png', (0, 0, 1000, 1064), 0.74, top, W * 0.340, photo=True)
+    figure(base, 'ep2/blake_b.png', (0, 0, 1300, 1490), 0.684, top, W * 0.253, photo=True)
     # floor fade to black so both bodies sink into the frame
     f = Image.linear_gradient('L').resize((W, int(H * 0.20)))
     fm = Image.new('L', (W, H), 0)
@@ -302,14 +301,109 @@ def e2b():
     return base
 
 
+def flat_box(base, x, y, s, f, box, fill, padx=22, pady=14, cx=None):
+    """Flat colour label (reference style): solid box, text inside. Returns the box."""
+    w, h, b = g.measure(s, f)
+    bw, bh = w + 2 * padx * S, h + 2 * pady * S
+    if cx is not None:
+        x = int(cx - bw / 2)
+    m = Image.new('L', (W, H), 0)
+    ImageDraw.Draw(m).rectangle((x + 6 * S, y + 10 * S, x + bw + 6 * S, y + bh + 10 * S), fill=170)
+    base.paste(Image.new('RGB', (W, H), (0, 0, 0)), (0, 0), m.filter(ImageFilter.GaussianBlur(12 * S)))
+    ImageDraw.Draw(base).rectangle((x, y, x + bw, y + bh), fill=box)
+    g.draw_text(ImageDraw.Draw(base), x + padx * S - b[0], y + pady * S - b[1], s, f, fill)
+    return (x, y, x + bw, y + bh)
+
+
+def anton(px):
+    from PIL import ImageFont
+    return ImageFont.truetype('fonts/Anton-Regular.ttf', int(px * S))
+
+
+def stage_bg():
+    """Pure black with a soft grey spotlight in the middle."""
+    base = Image.new('RGB', (W, H), (3, 3, 4))
+    m = Image.new('L', (W, H), 0)
+    ImageDraw.Draw(m).ellipse((W * 0.22, H * 0.10, W * 0.78, H * 1.05), fill=150)
+    base.paste(Image.new('RGB', (W, H), (58, 58, 64)), (0, 0), m.filter(ImageFilter.GaussianBlur(110 * S)))
+    return base
+
+
+def paste_cut(base, path, crop, width, x, y, fade_bottom=0.0, fade_right=0.0, dim=1.0):
+    """Paste an RGBA cutout scaled to width (1x px) at x,y (1x px), optional fades to transparent."""
+    cut = Image.open(path).convert('RGBA').crop(crop)
+    sc = width * S / cut.width
+    cut = cut.resize((int(cut.width * sc), int(cut.height * sc)), Image.LANCZOS)
+    a = cut.getchannel('A')
+    if fade_bottom:
+        f = Image.linear_gradient('L').resize(cut.size).point(lambda v: 255 - max(0, min(255, int((v - 255 * (1 - fade_bottom)) / fade_bottom))))
+        a = ImageChops.multiply(a, f)
+    if fade_right:
+        f = Image.linear_gradient('L').rotate(90).resize(cut.size).point(lambda v: max(0, min(255, int((v - 255 * (1 - fade_right)) / fade_right))))
+        a = ImageChops.multiply(a, ImageChops.invert(f))
+    rgb = deredden(cut.convert('RGB'))
+    rgb = ImageEnhance.Contrast(rgb).enhance(1.08)
+    if dim != 1.0:
+        rgb = ImageEnhance.Brightness(rgb).enhance(dim)
+    rgb = rgb.filter(ImageFilter.UnsharpMask(radius=1.0 * S, percent=60, threshold=2))
+    base.paste(rgb, (int(x * S), int(y * S)), a)
+
+
+def e3():
+    """Reference style 1: two big faces at the edges, the real interview shot in the middle, caps headline on top."""
+    base = stage_bg()
+    paste_cut(base, 'ep2/wide_757.png', (40, 100, 1900, 1020), 640, 320, 318)
+    # floor fade under the chairs
+    f = Image.linear_gradient('L').resize((W, int(H * 0.16)))
+    fm = Image.new('L', (W, H), 0)
+    fm.paste(f, (0, H - f.height))
+    base.paste(Image.new('RGB', (W, H), (3, 3, 4)), (0, 0), fm.point(lambda p: int(p * 0.9)))
+    top = H * 0.03
+    figure(base, 'cutouts/7597_full.png', (0, 0, 2316, 3088), 0.50, top, -W * 0.300, photo=True)
+    figure(base, 'ep2/blake_b.png', (0, 0, 1300, 1490), 1.12, top, W * 0.345, photo=True)
+    cx = W // 2
+    f1 = g.head(60)
+    w1 = g.measure('22-YEAR-OLD CEO', f1)[0]
+    b1 = g.txt(base, int(cx - w1 / 2), 46 * S, '22-YEAR-OLD CEO', f1, (255, 255, 255))
+    flat_box(base, 0, b1[3] + 20 * S, '$250K IN DEBT', g.head(70), (229, 20, 27), (255, 255, 255), padx=22, pady=14, cx=cx)
+    gold, gold_txt = g.GOLD, g.GOLD_TXT
+    g.GOLD, g.GOLD_TXT = (229, 20, 27), (255, 255, 255)
+    g.chrome(base, 'EPISODE #21  ·  WITH BLAKE TOGERSON', rule=False, cx=cx, sc=0.55, y=H - 62 * S)
+    g.GOLD, g.GOLD_TXT = gold, gold_txt
+    return base
+
+
+def e4():
+    """Reference style 2: big face right, concept image upper left (Blake pitching), condensed caps bottom left."""
+    base = Image.new('RGB', (W, H), (2, 2, 3))
+    m = Image.new('L', (W, H), 0)
+    ImageDraw.Draw(m).ellipse((W * 0.04, -H * 0.10, W * 0.46, H * 0.66), fill=140)
+    base.paste(Image.new('RGB', (W, H), (46, 46, 54)), (0, 0), m.filter(ImageFilter.GaussianBlur(90 * S)))
+    paste_cut(base, 'ep2/blake_c.png', (150, 60, 900, 1060), 372, 92, 18, fade_bottom=0.30, fade_right=0.30, dim=0.92)
+    figure(base, 'ep2/blake_b.png', (0, 0, 1300, 1490), 1.16, H * 0.03, W * 0.255, photo=True)
+    x0 = 44 * S
+    fa = anton(118)
+    b1 = g.txt(base, x0, 446 * S, '140 PITCHES', fa, (255, 255, 255), track=0.0)
+    gold, gold_txt = g.GOLD, g.GOLD_TXT
+    g.GOLD, g.GOLD_TXT = (255, 214, 10), (255, 214, 10)
+    g.chrome(base, 'EPISODE #21  ·  WITH BLAKE TOGERSON', rule=False, sc=0.55, x=x0, y=396 * S)
+    g.GOLD, g.GOLD_TXT = gold, gold_txt
+    flat_box(base, x0, b1[3] + 22 * S, '20 INVESTORS', anton(96), (255, 214, 10), (12, 12, 12), padx=20, pady=16)
+    return base
+
+
 if __name__ == '__main__':
     k = sys.argv[1] if len(sys.argv) > 1 else 'E1'
     mode = sys.argv[2] if len(sys.argv) > 2 else 'proxy'
-    img = {'E1': e1, 'E2': e2, 'E1B': e1b, 'E2B': e2b}[k]()
+    img = {'E1': e1, 'E2': e2, 'E1B': e1b, 'E2B': e2b, 'E3': e3, 'E4': e4}[k]()
     if mode == 'hd':                                     # 1280x720 for YouTube + a 2560x1440 master
         big = img.filter(ImageFilter.UnsharpMask(radius=1.0, percent=35, threshold=2))
-        big.save(f'out/thumb_ep2_{k}_1440p.jpg', quality=93, subsampling=0)
-        print('saved', f'ep2_{k}_1440p', big.size)
+        name = '4K' if S == 3 else '1440p'
+        for q in (93, 90, 87, 84, 80):                  # stay under YouTube's 2 MB thumbnail limit
+            big.save(f'out/thumb_ep2_{k}_{name}.jpg', quality=q, subsampling=0, optimize=True)
+            if os.path.getsize(f'out/thumb_ep2_{k}_{name}.jpg') < 1_950_000:
+                break
+        print('saved', f'ep2_{k}_{name}', big.size, 'q', q)
     size = (640, 360) if mode == 'proxy' else (1280, 720)
     out = img.resize(size, Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=0.7, percent=55, threshold=3))
     tag = f'ep2_{k}_360p_proxy' if mode == 'proxy' else f'ep2_{k}_HD'

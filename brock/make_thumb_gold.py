@@ -3,10 +3,11 @@ Fonts: Bricolage Grotesque (headline, display optical size), Archivo Expanded (l
 Expressive mid-motion photos: 7596 shock, 7600 lean-in, 7603 raised brows.
 usage: python3 make_thumb_gold.py [G1|G2|G3]
 """
+import os
 import sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance, ImageChops
 
-S = 2
+S = int(os.environ.get('THUMB_S', 2))   # 2 -> 2560x1440 master, 3 -> 3840x2160
 W, H = 1280 * S, 720 * S
 F_BRIC = 'fonts/Bricolage.ttf'
 F_ARCH = 'fonts/Archivo.ttf'
@@ -215,7 +216,7 @@ def boxed(base, x, y, s, f, box=GOLD, fill=None, padx=30, pady=24, radius=16, to
     return bx
 
 
-def chrome(base, label, rule=True, cx=None, sc=1.0):
+def chrome(base, label, rule=True, cx=None, sc=1.0, x=None, y=None):
     """Top tag: dark glass pill, yellow keyline, yellow dot + 'HOUSE HACKING' | 'SOLO EPISODE'."""
     left, right = [p.strip() for p in label.split('·')]
     f1, f2 = arch(27 * sc, 900, 122), arch(27 * sc, 600, 122)
@@ -225,6 +226,10 @@ def chrome(base, label, rule=True, cx=None, sc=1.0):
     x0, y0, ph = 66 * S, 34 * S, int(60 * S * sc)
     dot, gap, pad = int(14 * S * sc), int(16 * S * sc), int(24 * S * sc)
     pw = pad + dot + gap + w1 + gap + 2 * S + gap + w2 + pad
+    if x is not None:
+        x0 = int(x)
+    if y is not None:
+        y0 = int(y)
     if cx is not None:
         x0 = int(cx - pw / 2)
     box = (x0, y0, x0 + pw, y0 + ph)
