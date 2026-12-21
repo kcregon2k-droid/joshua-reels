@@ -387,7 +387,7 @@ def e4():
     ImageDraw.Draw(m).ellipse((W * 0.04, -H * 0.10, W * 0.46, H * 0.66), fill=140)
     base.paste(Image.new('RGB', (W, H), (46, 46, 54)), (0, 0), m.filter(ImageFilter.GaussianBlur(90 * S)))
     paste_cut(base, 'ep2/blake_c.png', (150, 60, 900, 1060), 372, 92, 18, fade_bottom=0.30, fade_right=0.30, dim=0.92)
-    figure(base, 'ep2/blake_b.png', (0, 0, 1300, 1490), 1.16, H * 0.03, W * 0.255, photo=True)
+    figure(base, 'ep2/blake_d.png', (0, 0, 800, 730), 1.70, H * 0.03, W * 0.312, photo=True, red=True)
     x0 = 44 * S
     fa = anton(118)
     b1 = g.txt(base, x0, 446 * S, '140 PITCHES', fa, (255, 255, 255), track=0.0)
