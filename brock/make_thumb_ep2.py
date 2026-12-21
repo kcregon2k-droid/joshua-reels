@@ -362,7 +362,7 @@ def paste_cut(base, path, crop, width, x, y, fade_bottom=0.0, fade_right=0.0, di
 def e3():
     """Reference style 1: two big faces at the edges, the real interview shot in the middle, caps headline on top."""
     base = stage_bg()
-    paste_cut(base, 'ep2/wide_757.png', (40, 100, 1900, 1020), 640, 320, 326, fade_bottom=0.20)
+    paste_cut(base, 'ep2/wide_757.png', (40, 100, 1900, 1020), 640, 320, 344, fade_bottom=0.20)
     # floor fade under the chairs
     f = Image.linear_gradient('L').resize((W, int(H * 0.16)))
     fm = Image.new('L', (W, H), 0)
@@ -374,9 +374,9 @@ def e3():
     cx = W // 2
     f1 = g.head(60)
     w1 = g.measure('22-YEAR-OLD CEO', f1)[0]
-    b1 = g.txt(base, int(cx - w1 / 2), 94 * S, '22-YEAR-OLD CEO', f1, (255, 255, 255))
+    b1 = g.txt(base, int(cx - w1 / 2), 78 * S, '22-YEAR-OLD CEO', f1, (255, 255, 255))
     # two-line yellow block: both lines fitted to the same width so it fills the gap above the interview shot
-    target = 252 * S
+    target = 296 * S
     def fit(s):
         px = 60
         while g.measure(s, g.head(px + 2))[0] <= target:
@@ -394,7 +394,7 @@ def e3():
     d.rectangle((bx, by, bx + bw, by + bh), fill=(255, 214, 10))
     g.draw_text(d, int(cx - wa / 2) - ba[0], by + pady - ba[1], '$250K', fa_, (12, 12, 12))
     g.draw_text(d, int(cx - wb / 2) - bb_[0], by + pady + ha + gap - bb_[1], 'IN DEBT', fb_, (12, 12, 12))
-    g.chrome(base, 'EPISODE #21  ·  WITH BLAKE TOGERSON', rule=False, cx=cx, sc=0.55, y=618 * S)
+    g.chrome(base, 'EPISODE #21  ·  WITH BLAKE TOGERSON', rule=False, cx=cx, sc=0.55, y=634 * S)
     return base
 
 
