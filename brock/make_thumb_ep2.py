@@ -375,7 +375,25 @@ def e3():
     f1 = g.head(60)
     w1 = g.measure('22-YEAR-OLD CEO', f1)[0]
     b1 = g.txt(base, int(cx - w1 / 2), 94 * S, '22-YEAR-OLD CEO', f1, (255, 255, 255))
-    flat_box(base, 0, b1[3] + 20 * S, '$250K IN DEBT', g.head(64), (255, 214, 10), (12, 12, 12), padx=20, pady=13, cx=cx)
+    # two-line yellow block: both lines fitted to the same width so it fills the gap above the interview shot
+    target = 252 * S
+    def fit(s):
+        px = 60
+        while g.measure(s, g.head(px + 2))[0] <= target:
+            px += 2
+        return g.head(px)
+    fa_, fb_ = fit('$250K'), fit('IN DEBT')
+    (wa, ha, ba), (wb, hb, bb_) = g.measure('$250K', fa_), g.measure('IN DEBT', fb_)
+    padx, pady, gap = 22 * S, 16 * S, 14 * S
+    bw, bh = max(wa, wb) + 2 * padx, ha + hb + gap + 2 * pady
+    bx, by = int(cx - bw / 2), b1[3] + 18 * S
+    m = Image.new('L', (W, H), 0)
+    ImageDraw.Draw(m).rectangle((bx + 6 * S, by + 10 * S, bx + bw + 6 * S, by + bh + 10 * S), fill=170)
+    base.paste(Image.new('RGB', (W, H), (0, 0, 0)), (0, 0), m.filter(ImageFilter.GaussianBlur(12 * S)))
+    d = ImageDraw.Draw(base)
+    d.rectangle((bx, by, bx + bw, by + bh), fill=(255, 214, 10))
+    g.draw_text(d, int(cx - wa / 2) - ba[0], by + pady - ba[1], '$250K', fa_, (12, 12, 12))
+    g.draw_text(d, int(cx - wb / 2) - bb_[0], by + pady + ha + gap - bb_[1], 'IN DEBT', fb_, (12, 12, 12))
     g.chrome(base, 'EPISODE #21  ·  WITH BLAKE TOGERSON', rule=False, cx=cx, sc=0.55, y=618 * S)
     return base
 
