@@ -369,14 +369,14 @@ def e3():
     fm.paste(f, (0, H - f.height))
     base.paste(Image.new('RGB', (W, H), (3, 3, 4)), (0, 0), fm.point(lambda p: int(p * 0.9)))
     top = H * 0.03
-    figure(base, 'cutouts/7603.png', (0, 0, 1600, 2133), 0.64, top, -W * 0.345, photo=True, red=True)
-    figure(base, 'ep2/blake_user_cut_m.png', (0, 0, 976, 1120), 1.52, top, W * 0.350, photo=True, red=True)
+    figure(base, 'cutouts/7603.png', (0, 0, 1600, 2133), 0.64, top, -W * 0.375, photo=True, red=True)
+    figure(base, 'ep2/blake_user_cut_m.png', (0, 0, 976, 1120), 1.52, top, W * 0.372, photo=True, red=True)
     cx = W // 2
     tx = cx + 6 * S                                   # headline sits a touch right of centre to clear Brock's ear
-    f1 = g.head(63)
+    f1 = g.head(67)
     w1 = g.measure('22-YEAR-OLD CEO', f1)[0]
-    b1 = g.txt(base, int(tx - w1 / 2), 92 * S, '22-YEAR-OLD CEO', f1, (255, 255, 255))
-    flat_box(base, 0, b1[3] + 20 * S, '$250K IN DEBT', g.head(70), (255, 214, 10), (12, 12, 12), padx=20, pady=14, cx=tx)
+    b1 = g.txt(base, int(tx - w1 / 2), 86 * S, '22-YEAR-OLD CEO', f1, (255, 255, 255))
+    flat_box(base, 0, b1[3] + 20 * S, '$250K IN DEBT', g.head(83), (255, 214, 10), (12, 12, 12), padx=22, pady=16, cx=tx)
     g.chrome(base, 'EPISODE #21  ·  WITH BLAKE TOGERSON', rule=False, cx=cx, sc=0.55, y=634 * S)
     return base
 
