@@ -329,8 +329,13 @@ def stage_bg():
     """Pure black with a soft grey spotlight in the middle."""
     base = Image.new('RGB', (W, H), (3, 3, 4))
     m = Image.new('L', (W, H), 0)
-    ImageDraw.Draw(m).ellipse((W * 0.22, H * 0.10, W * 0.78, H * 1.05), fill=150)
-    base.paste(Image.new('RGB', (W, H), (58, 58, 64)), (0, 0), m.filter(ImageFilter.GaussianBlur(110 * S)))
+    ImageDraw.Draw(m).ellipse((W * 0.26, H * 0.12, W * 0.74, H * 0.80), fill=120)
+    base.paste(Image.new('RGB', (W, H), (30, 30, 34)), (0, 0), m.filter(ImageFilter.GaussianBlur(110 * S)))
+    # pure black toward the floor so a faded cutout melts into it
+    f = Image.linear_gradient('L').resize((W, int(H * 0.40)))
+    fm = Image.new('L', (W, H), 0)
+    fm.paste(f, (0, H - f.height))
+    base.paste(Image.new('RGB', (W, H), (3, 3, 4)), (0, 0), fm)
     return base
 
 
@@ -357,7 +362,7 @@ def paste_cut(base, path, crop, width, x, y, fade_bottom=0.0, fade_right=0.0, di
 def e3():
     """Reference style 1: two big faces at the edges, the real interview shot in the middle, caps headline on top."""
     base = stage_bg()
-    paste_cut(base, 'ep2/wide_757.png', (40, 100, 1900, 1020), 640, 320, 300, fade_bottom=0.42)
+    paste_cut(base, 'ep2/wide_757.png', (40, 100, 1900, 1020), 640, 320, 326, fade_bottom=0.30)
     # floor fade under the chairs
     f = Image.linear_gradient('L').resize((W, int(H * 0.16)))
     fm = Image.new('L', (W, H), 0)
@@ -370,11 +375,8 @@ def e3():
     f1 = g.head(60)
     w1 = g.measure('22-YEAR-OLD CEO', f1)[0]
     b1 = g.txt(base, int(cx - w1 / 2), 46 * S, '22-YEAR-OLD CEO', f1, (255, 255, 255))
-    flat_box(base, 0, b1[3] + 20 * S, '$250K IN DEBT', g.head(70), (229, 20, 27), (255, 255, 255), padx=22, pady=14, cx=cx)
-    gold, gold_txt = g.GOLD, g.GOLD_TXT
-    g.GOLD, g.GOLD_TXT = (229, 20, 27), (255, 255, 255)
-    g.chrome(base, 'EPISODE #21  ·  WITH BLAKE TOGERSON', rule=False, cx=cx, sc=0.55, y=H - 62 * S)
-    g.GOLD, g.GOLD_TXT = gold, gold_txt
+    flat_box(base, 0, b1[3] + 20 * S, '$250K IN DEBT', g.head(70), (255, 214, 10), (12, 12, 12), padx=22, pady=14, cx=cx)
+    g.chrome(base, 'EPISODE #21  ·  WITH BLAKE TOGERSON', rule=False, cx=cx, sc=0.55, y=H - 54 * S)
     return base
 
 
