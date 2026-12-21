@@ -357,7 +357,7 @@ def paste_cut(base, path, crop, width, x, y, fade_bottom=0.0, fade_right=0.0, di
 def e3():
     """Reference style 1: two big faces at the edges, the real interview shot in the middle, caps headline on top."""
     base = stage_bg()
-    paste_cut(base, 'ep2/wide_757.png', (40, 100, 1900, 1020), 640, 320, 318)
+    paste_cut(base, 'ep2/wide_757.png', (40, 100, 1900, 1020), 640, 320, 300, fade_bottom=0.42)
     # floor fade under the chairs
     f = Image.linear_gradient('L').resize((W, int(H * 0.16)))
     fm = Image.new('L', (W, H), 0)
@@ -365,7 +365,7 @@ def e3():
     base.paste(Image.new('RGB', (W, H), (3, 3, 4)), (0, 0), fm.point(lambda p: int(p * 0.9)))
     top = H * 0.03
     figure(base, 'cutouts/7603.png', (0, 0, 1600, 2133), 0.64, top, -W * 0.300, photo=True, red=True)
-    figure(base, 'ep2/blake_user_cut_m.png', (0, 0, 976, 1120), 1.35, top, W * 0.392, photo=True, red=True)
+    figure(base, 'ep2/blake_user_cut_m.png', (0, 0, 976, 1120), 1.52, top, W * 0.338, photo=True, red=True)
     cx = W // 2
     f1 = g.head(60)
     w1 = g.measure('22-YEAR-OLD CEO', f1)[0]
