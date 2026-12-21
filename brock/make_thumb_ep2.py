@@ -374,9 +374,9 @@ def e3():
     cx = W // 2
     f1 = g.head(60)
     w1 = g.measure('22-YEAR-OLD CEO', f1)[0]
-    b1 = g.txt(base, int(cx - w1 / 2), 46 * S, '22-YEAR-OLD CEO', f1, (255, 255, 255))
+    b1 = g.txt(base, int(cx - w1 / 2), 74 * S, '22-YEAR-OLD CEO', f1, (255, 255, 255))
     flat_box(base, 0, b1[3] + 20 * S, '$250K IN DEBT', g.head(70), (255, 214, 10), (12, 12, 12), padx=22, pady=14, cx=cx)
-    g.chrome(base, 'EPISODE #21  ·  WITH BLAKE TOGERSON', rule=False, cx=cx, sc=0.55, y=644 * S)
+    g.chrome(base, 'EPISODE #21  ·  WITH BLAKE TOGERSON', rule=False, cx=cx, sc=0.55, y=618 * S)
     return base
 
 
