@@ -380,14 +380,18 @@ def e3():
     return base
 
 
-def e4():
+def e4(face='d'):
     """Reference style 2: big face right, concept image upper left (Blake pitching), condensed caps bottom left."""
     base = Image.new('RGB', (W, H), (2, 2, 3))
     m = Image.new('L', (W, H), 0)
     ImageDraw.Draw(m).ellipse((W * 0.04, -H * 0.10, W * 0.46, H * 0.66), fill=140)
     base.paste(Image.new('RGB', (W, H), (46, 46, 54)), (0, 0), m.filter(ImageFilter.GaussianBlur(90 * S)))
     paste_cut(base, 'ep2/blake_c.png', (150, 60, 900, 1060), 372, 92, 18, fade_bottom=0.30, fade_right=0.30, dim=0.92)
-    figure(base, 'ep2/blake_d.png', (0, 0, 800, 730), 1.70, H * 0.03, W * 0.312, photo=True, red=True)
+    faces = {'d': ('ep2/blake_d.png', (0, 0, 800, 730), 1.70, 0.312),             # facing camera, closed mouth
+             'a': ('ep2/blake_event.png', (0, 0, 1000, 1064), 1.37, 0.362),       # smiling
+             'b': ('ep2/blake_user_cut_m.png', (0, 0, 976, 1120), 1.53, 0.258)}   # arms crossed, looking aside
+    p, crop, k, xl = faces[face]
+    figure(base, p, crop, k, H * 0.03, W * xl, photo=True, red=True)
     x0 = 44 * S
     fa = anton(118)
     b1 = g.txt(base, x0, 446 * S, '140 PITCHES', fa, (255, 255, 255), track=0.0)
@@ -402,7 +406,7 @@ def e4():
 if __name__ == '__main__':
     k = sys.argv[1] if len(sys.argv) > 1 else 'E1'
     mode = sys.argv[2] if len(sys.argv) > 2 else 'proxy'
-    img = {'E1': e1, 'E2': e2, 'E1B': e1b, 'E2B': e2b, 'E3': e3, 'E4': e4}[k]()
+    img = {'E1': e1, 'E2': e2, 'E1B': e1b, 'E2B': e2b, 'E3': e3, 'E4': e4, 'E4A': lambda: e4('a'), 'E4B': lambda: e4('b')}[k]()
     if mode == 'hd':                                     # 1280x720 for YouTube + a 2560x1440 master
         big = img.filter(ImageFilter.UnsharpMask(radius=1.0, percent=35, threshold=2))
         name = '4K' if S == 3 else '1440p'
