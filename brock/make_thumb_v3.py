@@ -145,6 +145,55 @@ def tag(img, cx=None, x=None, y=0, sc=0.6, key=(255, 214, 10), fill=(12, 10, 4))
     g.GOLD, g.GOLD_TXT = o
 
 
+FADE = [(486, 277), (499, 318), (511, 354), (521, 356), (528, 331), (541, 314), (557, 311), (567, 310),
+        (571, 262), (568, 232), (540, 236), (517, 250), (492, 266)]              # Blake's faded side, cutout px
+
+
+def fade_hair(F, Al, k, x, y, n=9000, amt=0.42, seed=11):
+    """Grow short clipped hairs over the soft side of the haircut: along the growth direction, shorter toward the sideburn."""
+    rnd = np.random.default_rng(seed)
+    p = np.array(FADE, np.float32) * k * S + (x, y)
+    m = np.zeros((H, W), np.uint8)
+    cv2.fillPoly(m, [p.astype(np.int32)], 255)
+    x0, y0 = np.maximum(p.min(0).astype(int) - 40, 0)
+    x1, y1 = np.minimum(p.max(0).astype(int) + 40, (W, H))
+    q = 4                                                                        # supersample
+    D = np.zeros(((y1 - y0) * q, (x1 - x0) * q), np.float32)
+    ys, xs = np.nonzero(m[y0:y1, x0:x1])
+    top, bot = p[:, 1].min() - y0, p[:, 1].max() - y0
+    fx0, fx1 = p[:, 0].min() - x0, p[:, 0].max() - x0
+    for i in rnd.integers(0, len(xs), n):
+        px, py = xs[i] + rnd.random(), ys[i] + rnd.random()
+        t = (py - top) / (bot - top)                                             # 0 top of the fade, 1 sideburn
+        u = (px - fx0) / (fx1 - fx0)
+        L = (10 - 6 * t) * S / 2 * rnd.uniform(0.6, 1.5) * 1.35
+        ang = np.radians(82 - 34 * u + rnd.normal(0, 9))                        # down at the temple, sweeping back behind the ear
+        bend = rnd.normal(0, 0.06)
+        pts = [(px, py)]
+        for s_ in range(4):
+            a = ang + bend * s_
+            pts.append((pts[-1][0] + np.cos(a) * L / 4, pts[-1][1] + np.sin(a) * L / 4))
+        light = rnd.random() < 0.40
+        v = rnd.uniform(0.25, 1.0) * (1 if light else -1)
+        cv2.polylines(D, [np.round(np.array(pts) * q * 16).astype(np.int32)], False, float(v), 3 if light else 4, cv2.LINE_AA, 4)
+    D = cv2.resize(D, (x1 - x0, y1 - y0), interpolation=cv2.INTER_AREA)
+    D = D - blur(D, 7 * S)
+    w = blur(m.astype(np.float32) / 255, 6 * S)[y0:y1, x0:x1] * Al[y0:y1, x0:x1]
+    R = F[y0:y1, x0:x1]
+    g_ = R.mean(-1, keepdims=True)
+    w = w * np.clip((0.46 - blur(g_[..., 0], 2.5 * S)) / 0.16, 0, 1)             # hair only: stays off the ear and the forehead
+    tt = np.clip((np.arange(y1 - y0, dtype=np.float32) - top) / (bot - top), 0, 1)[:, None]
+    fd = (0.20 * np.clip((tt - 0.35) / 0.65, 0, 1) * w)[..., None]               # skin shows through toward the sideburn
+    R = R * (1 - fd) + np.array([0.60, 0.38, 0.29], np.float32) * fd
+    warm = g_ * np.array([1.22, 0.96, 0.78], np.float32)                         # drop the purple stage tint in the fade
+    R = R + (warm - R) * (0.70 * w * np.clip(1.5 - g_[..., 0] * 2.2, 0, 1))[..., None]
+    lift = 0.075 * np.clip(D, 0, 1)[..., None] * np.array([1.0, 0.74, 0.54], np.float32)
+    R = R * np.exp(np.clip(D, -1, 1) * amt * w)[..., None] + lift * w[..., None]
+    F = F.copy()
+    F[y0:y1, x0:x1] = R
+    return F
+
+
 def A():
     base = np.asarray(e.stage_bg()).astype(np.float32) / 255      # clean black studio, no haze or glow (client taste)
     # the interview, lit from above by the sign
@@ -159,6 +208,7 @@ def A():
     F = relight(F, Al, [(1, -0.25, gold, 10, 0.12), (-1, -0.5, cool, 7, 0.18)], shade=0.20)
     base = over(base, F, Al, 0.75, 34, 14)
     F, Al = hero('ep2/blake_user_cut_m.png', (0, 0, 976, 1120), 1.52, H * 0.03, W * 0.338, hi=0.75, crisp=0.45, bright=0.90, roll=0.62)
+    F = fade_hair(F, Al, 1.52, W * 0.338, H * 0.03 - 152 * 1.52 * S)
     F = relight(F, Al, [(-1, -0.25, gold, 10, 0.25), (1, -0.5, cool, 7, 0.18)], shade=0.20, shade_dir=(-1, 0))
     base = over(base, F, Al, 0.75, 34, -14)
     T, Ta = layer('debt_type')
