@@ -59,7 +59,7 @@ def hero(path, crop, k, top, xl, erase=(), hi=0.0, crisp=0.45, local=0.26, roll=
     rgb = np.asarray(im).astype(np.float32) / 255 * bright
     if grade == 'x':                                      # video stills: purple cast in skin shadows -> neutral
         R_, G_, B_ = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-        p = np.clip((R_ - B_) / (R_ + 1e-3) / 0.10, 0, 1) * np.clip((B_ - 0.88 * G_) / (0.10 * G_ + 0.01), 0, 1)
+        p = np.clip((0.88 * R_ - G_) / (0.10 * R_ + 1e-3), 0, 1) * np.clip((B_ - 0.88 * G_) / (0.10 * G_ + 0.01), 0, 1)
         p = blur(p, 1.5 * S)
         rgb = np.dstack([R_ * (1 - 0.05 * p), G_ * (1 + 0.05 * p), B_ + (np.minimum(B_, 0.84 * G_) - B_) * p])
     if roll:                                              # soft shoulder: tames hot foreheads / noses, keeps mids
