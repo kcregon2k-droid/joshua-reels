@@ -22,7 +22,7 @@ def layer(name):
     return im[..., 2::-1], im[..., 3:4]
 
 
-def hero(path, crop, k, top, xl, erase=(), hi=0.0, crisp=0.45, roll=0.0, grade='red', amin=0, bright=1.0, sat=1.0, minf=0):
+def hero(path, crop, k, top, xl, erase=(), hi=0.0, crisp=0.45, local=0.26, roll=0.0, grade='red', amin=0, bright=1.0, sat=1.0, minf=0):
     """Full-frame float RGB + alpha for one cutout. hi = share of the AI-upscaled still in the mix."""
     cut = Image.open(path).convert('RGBA')
     if erase:
@@ -66,7 +66,7 @@ def hero(path, crop, k, top, xl, erase=(), hi=0.0, crisp=0.45, roll=0.0, grade='
         rgb = rgb * (1 + skin * (Ls / (Lm + 1e-4) - 1))[..., None]
     # local contrast on luminance only (no colour halos)
     Y = rgb @ np.array([0.299, 0.587, 0.114], np.float32)
-    Y2 = Y + 0.26 * (Y - blur(Y, 14 * S)) + 0.30 * (Y - blur(Y, 3 * S)) + crisp * (Y - blur(Y, 1.1 * S))
+    Y2 = Y + local * (Y - blur(Y, 14 * S)) + 0.30 * (Y - blur(Y, 3 * S)) + crisp * (Y - blur(Y, 1.1 * S))
     rgb = rgb * np.clip((Y2 + 0.02) / (Y + 0.02), 0.6, 1.5)[..., None]
     F, A = np.zeros((H, W, 3), np.float32), np.zeros((H, W), np.float32)
     x, y = int(xl), int(top - t0 * k * S)
@@ -207,7 +207,7 @@ def A():
     F, Al = hero('cutouts/7603_full.png', (0, 0, 2316, 3088), 0.64 * 1600 / 2316, H * 0.03, -W * 0.300, bright=0.92, crisp=0.75, roll=0.62, sat=1.12, minf=2)
     F = relight(F, Al, [(1, -0.25, gold, 10, 0.12), (-1, -0.5, cool, 7, 0.18)], shade=0.20)
     base = over(base, F, Al, 0.75, 34, 14)
-    F, Al = hero('ep2/blake_user_cut_m.png', (0, 0, 976, 1120), 1.52, H * 0.03, W * 0.338, hi=0.75, crisp=0.45, bright=0.90, roll=0.62)
+    F, Al = hero('ep2/blake_organic.png', (0, 0, 976 * 3, 1120 * 3), 1.52 / 3, H * 0.03, W * 0.338, crisp=0.60, local=0.12, bright=0.92, roll=0.60)
     F = fade_hair(F, Al, 1.52, W * 0.338, H * 0.03 - 152 * 1.52 * S)
     F = relight(F, Al, [(-1, -0.25, gold, 10, 0.25), (1, -0.5, cool, 7, 0.18)], shade=0.20, shade_dir=(-1, 0))
     base = over(base, F, Al, 0.75, 34, -14)
