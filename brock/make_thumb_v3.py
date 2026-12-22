@@ -22,7 +22,7 @@ def layer(name):
     return im[..., 2::-1], im[..., 3:4]
 
 
-def hero(path, crop, k, top, xl, erase=(), hi=0.0, crisp=0.45, grade='red', amin=0, bright=1.0, sat=1.0, minf=0):
+def hero(path, crop, k, top, xl, erase=(), hi=0.0, crisp=0.45, roll=0.0, grade='red', amin=0, bright=1.0, sat=1.0, minf=0):
     """Full-frame float RGB + alpha for one cutout. hi = share of the AI-upscaled still in the mix."""
     cut = Image.open(path).convert('RGBA')
     if erase:
@@ -57,9 +57,16 @@ def hero(path, crop, k, top, xl, erase=(), hi=0.0, crisp=0.45, grade='red', amin
         im = ImageChops.multiply(e.deredden(im), Image.new('RGB', im.size, (255, 243, 226)))
     im = ImageEnhance.Color(im).enhance(sat)
     rgb = np.asarray(im).astype(np.float32) / 255 * bright
+    if roll:                                              # soft shoulder: tames hot foreheads / noses, keeps mids
+        Lm = rgb @ np.array([0.299, 0.587, 0.114], np.float32)
+        Ls = np.where(Lm > roll, roll + (1 - roll) * 0.62 * np.tanh((Lm - roll) / (0.62 * (1 - roll))), Lm)
+        mx = rgb.max(-1)                                  # skin only: white shirts keep their white
+        skin = np.clip(((mx - rgb.min(-1)) / (mx + 1e-3) - 0.10) / 0.14, 0, 1) * (rgb[..., 0] >= rgb[..., 2])
+        skin = blur(skin.astype(np.float32), 2 * S)
+        rgb = rgb * (1 + skin * (Ls / (Lm + 1e-4) - 1))[..., None]
     # local contrast on luminance only (no colour halos)
     Y = rgb @ np.array([0.299, 0.587, 0.114], np.float32)
-    Y2 = Y + 0.22 * (Y - blur(Y, 14 * S)) + crisp * (Y - blur(Y, 1.1 * S))
+    Y2 = Y + 0.26 * (Y - blur(Y, 14 * S)) + 0.30 * (Y - blur(Y, 3 * S)) + crisp * (Y - blur(Y, 1.1 * S))
     rgb = rgb * np.clip((Y2 + 0.02) / (Y + 0.02), 0.6, 1.5)[..., None]
     F, A = np.zeros((H, W, 3), np.float32), np.zeros((H, W), np.float32)
     x, y = int(xl), int(top - t0 * k * S)
@@ -110,7 +117,7 @@ def screen(a, b):
     return 1 - (1 - np.clip(a, 0, 1)) * (1 - np.clip(b, 0, 1))
 
 
-def finish(x, bloom=0.35, thr=0.72, grain=0.011, seed=3, clean=None):
+def finish(x, bloom=0.35, thr=0.72, grain=0.006, seed=3, clean=None):
     x = np.clip(x, 0, 1.4)
     hot = np.clip(x - thr, 0, 1)
     b = 0.5 * blur(hot, 6 * S) + 0.35 * blur(hot, 22 * S) + 0.25 * blur(hot, 60 * S)
@@ -152,11 +159,11 @@ def A():
     base = over(base, F, Al, 0.45, 14)
     # two hero faces, both rim-lit by the gold sign in the middle, cool kicker outside
     gold, cool = (1.0, 0.66, 0.16), (0.55, 0.70, 1.0)
-    F, Al = hero('cutouts/7603_full.png', (0, 0, 2316, 3088), 0.64 * 1600 / 2316, H * 0.03, -W * 0.300, bright=1.02)
-    F = relight(F, Al, [(1, -0.25, gold, 13, 1.7), (-1, -0.5, cool, 8, 0.40)], shade=0.20)
+    F, Al = hero('cutouts/7603_full.png', (0, 0, 2316, 3088), 0.64 * 1600 / 2316, H * 0.03, -W * 0.300, bright=0.92, crisp=0.75, roll=0.62, sat=1.12, minf=2)
+    F = relight(F, Al, [(1, -0.25, gold, 11, 0.60), (-1, -0.5, cool, 7, 0.18)], shade=0.20)
     base = over(base, F, Al, 0.75, 34, 14)
-    F, Al = hero('ep2/blake_user_cut_m.png', (0, 0, 976, 1120), 1.52, H * 0.03, W * 0.338, hi=0.75, crisp=0.15, bright=1.02)
-    F = relight(F, Al, [(-1, -0.25, gold, 14, 2.4), (1, -0.5, cool, 8, 0.40)], shade=0.20, shade_dir=(-1, 0))
+    F, Al = hero('ep2/blake_user_cut_m.png', (0, 0, 976, 1120), 1.52, H * 0.03, W * 0.338, hi=0.75, crisp=0.45, bright=0.90, roll=0.62)
+    F = relight(F, Al, [(-1, -0.25, gold, 11, 0.75), (1, -0.5, cool, 7, 0.18)], shade=0.20, shade_dir=(-1, 0))
     base = over(base, F, Al, 0.75, 34, -14)
     T, Ta = layer('debt_type')
     T = np.clip(T * np.interp(np.arange(H) / S, [90, 150, 215, 290], [1.22, 1.16, 1.02, 0.90])[:, None, None], 0, 1)
@@ -181,13 +188,13 @@ def B():
     base = bg * (0.12 + 0.88 * ramp(270, 640, W, 1))[..., None]                 # type side falls to black
     red, cool = (1.0, 0.10, 0.07), (0.70, 0.80, 1.0)
     top = H * 0.07
-    F, Al = hero('ep2/brock_740.png', (300, 180, 1400, 1340), 0.70, top, W * 0.515, hi=0.72, grade='x', minf=4, sat=1.18, bright=1.10,
+    F, Al = hero('ep2/brock_740.png', (300, 180, 1400, 1340), 0.70, top, W * 0.515, hi=0.72, grade='x', minf=4, sat=1.15, crisp=0.9, roll=0.62, bright=0.98,
                  erase=[[(0, 860), (520, 900), (500, 1000), (462, 1040), (430, 1150), (440, 1230), (520, 1300), (520, 1340), (0, 1340)]])
-    F = relight(F, Al, [(1, -0.35, red, 12, 2.3), (-0.5, -1, red, 7, 1.3)], shade=0.18, shade_dir=(-1, -0.3))
+    F = relight(F, Al, [(1, -0.35, red, 10, 0.95), (-0.5, -1, red, 6, 0.6)], shade=0.18, shade_dir=(-1, -0.3))
     base = over(base, F, Al, 0.80, 30)
-    F, Al = hero('ep2/blake_648.png', (330, 150, 1560, 1320), 0.648, top, W * 0.286, hi=0.72, grade='x', minf=4, sat=1.18, bright=1.06,
+    F, Al = hero('ep2/blake_648.png', (330, 150, 1560, 1320), 0.648, top, W * 0.286, hi=0.72, grade='x', minf=4, sat=1.15, crisp=0.9, roll=0.62, bright=0.95,
                  erase=[[(1300, 1236), (1680, 1236), (1680, 1340), (1300, 1340)]])
-    F = relight(F, Al, [(-1, -0.35, red, 12, 2.3), (0.5, -1, red, 7, 1.3)], shade=0.18, shade_dir=(1, -0.3))
+    F = relight(F, Al, [(-1, -0.35, red, 10, 0.95), (0.5, -1, red, 6, 0.6)], shade=0.18, shade_dir=(1, -0.3))
     base = over(base, F, Al, 0.80, 30)
     base = base * (1 - 0.92 * ramp(560, 720, H, 0))[..., None]
     T, Ta = layer('pitch_type')
