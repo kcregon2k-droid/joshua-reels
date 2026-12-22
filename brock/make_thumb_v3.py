@@ -146,33 +146,27 @@ def tag(img, cx=None, x=None, y=0, sc=0.6, key=(255, 214, 10), fill=(12, 10, 4))
 
 
 def A():
-    bg, _ = layer('debt_bg')
-    # keep the haze golden instead of brown: lift, saturate, crush the floor of the blacks
-    m = bg.mean(-1, keepdims=True)
-    bg = np.clip((m + (bg - m) * 1.45) * 1.9 - 0.13, 0, 1)
-    base = bg * (0.35 + 0.65 * np.exp(-((np.arange(W) / S - 640) / 430.0) ** 4))[None, :, None]
+    base = np.asarray(e.stage_bg()).astype(np.float32) / 255      # clean black studio, no haze or glow (client taste)
     # the interview, lit from above by the sign
     k = 0.300 * 1.0
     F, Al = hero('ep2/wide_757.png', (40, 100, 1900, 1020), k, 384 * S, (640 - 930 * k) * S, grade='x', bright=1.16, minf=2, crisp=0.25)
-    F = relight(F, Al, [(0.15, -1, (1.0, 0.72, 0.22), 5, 0.45)])
+    F = relight(F, Al, [(0.15, -1, (1.0, 0.95, 0.88), 5, 0.25)])
     Al = Al * (1 - ramp(585, 650, H, 0))
     base = over(base, F, Al, 0.45, 14)
     # two hero faces, both rim-lit by the gold sign in the middle, cool kicker outside
-    gold, cool = (1.0, 0.66, 0.16), (0.55, 0.70, 1.0)
+    gold, cool = (1.0, 0.93, 0.84), (0.80, 0.88, 1.0)
     F, Al = hero('cutouts/7603_full.png', (0, 0, 2316, 3088), 0.64 * 1600 / 2316, H * 0.03, -W * 0.300, bright=0.92, crisp=0.75, roll=0.62, sat=1.12, minf=2)
-    F = relight(F, Al, [(1, -0.25, gold, 11, 0.60), (-1, -0.5, cool, 7, 0.18)], shade=0.20)
+    F = relight(F, Al, [(1, -0.25, gold, 10, 0.12), (-1, -0.5, cool, 7, 0.18)], shade=0.20)
     base = over(base, F, Al, 0.75, 34, 14)
     F, Al = hero('ep2/blake_user_cut_m.png', (0, 0, 976, 1120), 1.52, H * 0.03, W * 0.338, hi=0.75, crisp=0.45, bright=0.90, roll=0.62)
-    F = relight(F, Al, [(-1, -0.25, gold, 11, 0.75), (1, -0.5, cool, 7, 0.18)], shade=0.20, shade_dir=(-1, 0))
+    F = relight(F, Al, [(-1, -0.25, gold, 10, 0.25), (1, -0.5, cool, 7, 0.18)], shade=0.20, shade_dir=(-1, 0))
     base = over(base, F, Al, 0.75, 34, -14)
     T, Ta = layer('debt_type')
     T = np.clip(T * np.interp(np.arange(H) / S, [90, 150, 215, 290], [1.22, 1.16, 1.02, 0.90])[:, None, None], 0, 1)
     T = T * np.array([1.0, 0.885, 0.62], np.float32)        # lemon -> the brand gold
-    halo = blur(Ta[..., 0], 34 * S)[..., None] * np.array([1.0, 0.55, 0.05], np.float32) * 0.55
-    base = screen(base, halo)
     base = base * (1 - 0.75 * np.roll(blur(Ta[..., 0], 8 * S), 10 * S, 0))[..., None] * (1 - Ta) + T
     base = base * (1 - 0.8 * ramp(610, 720, H, 0))[..., None]
-    img = finish(base, bloom=0.34, thr=0.78, clean=Ta[..., 0])
+    img = finish(base, bloom=0.0, thr=0.9, clean=Ta[..., 0])
     cx = W // 2
     f1 = g.head(58)
     g.txt(img, int(cx - g.measure('22-YEAR-OLD CEO', f1)[0] / 2), 40 * S, '22-YEAR-OLD CEO', f1, (255, 255, 255))
