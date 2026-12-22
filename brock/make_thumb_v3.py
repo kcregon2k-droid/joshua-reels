@@ -252,13 +252,8 @@ if __name__ == '__main__':
     k, mode = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else 'proxy')
     img = {'A': A, 'B': B}[k]()
     img.save(f'ep2/r3d/full_{k}.png')
-    if mode == 'hd':
-        for q in (95, 92, 89, 86, 83, 80):
-            img.save(f'out/thumb_ep2_v3{k}_1440p.jpg', quality=q, subsampling=0, optimize=True)
-            if os.path.getsize(f'out/thumb_ep2_v3{k}_1440p.jpg') < 1_950_000:
-                break
     size = (640, 360) if mode == 'proxy' else (1280, 720)
-    out = img.resize(size, Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=0.7, percent=45, threshold=2))
+    out = img.resize(size, Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=0.7, percent=45 if mode == 'proxy' else 60, threshold=2))
     name = f'out/thumb_ep2_v3{k}_' + ('360p_proxy' if mode == 'proxy' else 'HD') + '.jpg'
     out.save(name, quality=93 if mode == 'proxy' else 97, subsampling=0)
     print(name, out.size)
