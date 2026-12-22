@@ -212,8 +212,6 @@ def A():
     F = relight(F, Al, [(-1, -0.25, gold, 10, 0.25), (1, -0.5, cool, 7, 0.18)], shade=0.20, shade_dir=(-1, 0))
     base = over(base, F, Al, 0.75, 34, -14)
     T, Ta = layer('debt_type')
-    T = np.clip(T * np.interp(np.arange(H) / S, [90, 150, 215, 290], [1.22, 1.16, 1.02, 0.90])[:, None, None], 0, 1)
-    T = T * np.array([1.0, 0.885, 0.62], np.float32)        # lemon -> the brand gold
     base = base * (1 - 0.75 * np.roll(blur(Ta[..., 0], 8 * S), 10 * S, 0))[..., None] * (1 - Ta) + T
     base = base * (1 - 0.8 * ramp(610, 720, H, 0))[..., None]
     img = finish(base, bloom=0.0, thr=0.9, clean=Ta[..., 0])

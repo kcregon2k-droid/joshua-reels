@@ -158,14 +158,14 @@ YEL = (1.0, 0.62, 0.0)
 
 
 def debt_type():
-    face = mat('face', (1.0, 0.60, 0.0), rough=0.20, coat=1.0, emit=(1.0, 0.62, 0.0), es=0.80)
-    side = mat('side', (0.85, 0.36, 0.0), rough=0.18, metal=1.0)
-    text3d('$250K', 386, 98, 512, 0.95, face, side, bevel=0.04, track=1.03, yscale=1.22)
-    area((-6, -9, 7), (0, 0, 1.6), 5, 700)
-    area((0, -15.5, 5.5), (0, 0, 1.9), 16, 900, (1, 0.93, 0.75), sy=3.2)
-    area((7, -8, 3), (0, 0, 1.6), 2.5, 220, sy=6)
-    area((0, 1.5, -2.2), (0, 0.5, 1.6), 7, 260, (1, 0.80, 0.42), sy=2)       # floor bounce on the undersides
-    area((0, 6, 6), (0, 0, 1.6), 8, 500, (1, 0.85, 0.5), sy=2)               # top-back rim
+    """Matte (client: not glossy): satin-paint yellow face, plain darker sides, one soft key light."""
+    face = mat('face', (0.55, 0.36, 0.002), rough=1.0, emit=(1.0, 0.665, 0.003), es=0.95)
+    side = mat('side', (0.42, 0.22, 0.004), rough=1.0)
+    for m in (face, side):
+        m.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value = 0.0
+    text3d('$250K', 386, 98, 512, 0.70, face, side, bevel=0.018, track=1.03, yscale=1.22)
+    area((-5, -10, 7), (0, 0, 1.6), 8, 420)
+    area((0, 1.5, -2.2), (0, 0.5, 1.6), 7, 90, (1, 0.85, 0.55), sy=2)
 
 
 def debt_bg():
