@@ -1,0 +1,215 @@
+"""Ep.2 v3 thumbnails: path-traced 3D layers (scene3d.py) + relit cutouts.
+usage: python3 make_thumb_v3.py <A|B> [proxy|hd]     A = $250K in debt (two faces), B = 140 pitches
+"""
+import os, sys
+import numpy as np
+import cv2
+from PIL import Image, ImageDraw, ImageFilter, ImageEnhance, ImageChops
+import make_thumb_gold as g
+import make_thumb_ep2 as e
+S, W, H = g.S, g.W, g.H
+
+
+def blur(x, s):
+    return cv2.GaussianBlur(x, (0, 0), s) if s > 0 else x
+
+
+def layer(name):
+    im = cv2.imread(f'ep2/r3d/{name}.png', cv2.IMREAD_UNCHANGED).astype(np.float32) / 65535
+    if im.shape[1] != W:
+        im = cv2.resize(im, (W, H), interpolation=cv2.INTER_CUBIC)
+    im = np.clip(im, 0, 1)
+    return im[..., 2::-1], im[..., 3:4]
+
+
+def hero(path, crop, k, top, xl, erase=(), hi=0.0, crisp=0.45, grade='red', amin=0, bright=1.0, sat=1.0, minf=0):
+    """Full-frame float RGB + alpha for one cutout. hi = share of the AI-upscaled still in the mix."""
+    cut = Image.open(path).convert('RGBA')
+    if erase:
+        m = Image.new('L', cut.size, 0)
+        for p in erase:
+            ImageDraw.Draw(m).polygon(p, fill=255)
+        cut.putalpha(ImageChops.subtract(cut.getchannel('A'), m.filter(ImageFilter.GaussianBlur(1.5))))
+    a = cut.getchannel('A')
+    t0 = a.crop(crop).point(lambda v: 255 if v > 128 else 0).getbbox()[1]
+    size = (int((crop[2] - crop[0]) * k * S), int((crop[3] - crop[1]) * k * S))
+    rgb = np.asarray(cut.convert('RGB').crop(crop).resize(size, Image.LANCZOS)).astype(np.float32)
+    f = path.replace('.png', '_x4_esr.png')
+    if hi and os.path.exists(f):
+        im4 = Image.open(f).convert('RGB')
+        z = im4.width / cut.width
+        r4 = np.asarray(im4.crop([int(c * z) for c in crop]).resize(size, Image.LANCZOS)).astype(np.float32)
+        rgb = rgb * (1 - hi) + r4 * hi
+    al = np.asarray(a.crop(crop).resize(size, Image.LANCZOS)).astype(np.float32) / 255
+    if minf:                                              # pull the matte in past the old background's light spill
+        al = cv2.erode(al, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * minf + 1,) * 2))
+        al = np.clip((blur(al, 0.9 * S) - 0.35) / 0.5, 0, 1)
+        # edge colours come from inside the figure, not from the old wall
+        core = cv2.erode(al, np.ones((3 * S + 1,) * 2, np.uint8))[..., None]
+        den = blur(core[..., 0], 5 * S)[..., None] + 1e-4
+        fill = blur(rgb * core, 5 * S) / den
+        rgb = rgb * core + fill * (1 - core)
+    im = Image.fromarray(np.clip(rgb, 0, 255).astype('uint8'))
+    if grade == 'red':
+        im = ImageEnhance.Color(im).enhance(1.08)
+        im = ImageChops.multiply(im, Image.new('RGB', im.size, (255, 244, 236)))
+    else:
+        im = ImageChops.multiply(e.deredden(im), Image.new('RGB', im.size, (255, 243, 226)))
+    im = ImageEnhance.Color(im).enhance(sat)
+    rgb = np.asarray(im).astype(np.float32) / 255 * bright
+    # local contrast on luminance only (no colour halos)
+    Y = rgb @ np.array([0.299, 0.587, 0.114], np.float32)
+    Y2 = Y + 0.22 * (Y - blur(Y, 14 * S)) + crisp * (Y - blur(Y, 1.1 * S))
+    rgb = rgb * np.clip((Y2 + 0.02) / (Y + 0.02), 0.6, 1.5)[..., None]
+    F, A = np.zeros((H, W, 3), np.float32), np.zeros((H, W), np.float32)
+    x, y = int(xl), int(top - t0 * k * S)
+    x0, y0, x1, y1 = max(0, x), max(0, y), min(W, x + size[0]), min(H, y + size[1])
+    F[y0:y1, x0:x1] = rgb[y0 - y:y1 - y, x0 - x:x1 - x]
+    A[y0:y1, x0:x1] = al[y0 - y:y1 - y, x0 - x:x1 - x]
+    return F, A
+
+
+def relight(F, A, lights, shade=0.0, shade_dir=(1, 0)):
+    """Rim/kicker lights from pseudo-normals of the matte. lights: (dx, dy, rgb, width px, gain)."""
+    out = F.copy()
+    pad = 60 * S
+    Ap = cv2.copyMakeBorder(A, pad, pad, pad, pad, cv2.BORDER_REPLICATE)       # frame edge is not an outline
+    Y = F.mean(-1)
+    if shade:
+        b = blur(Ap, 46 * S)
+        gx, gy = cv2.Sobel(b, cv2.CV_32F, 1, 0), cv2.Sobel(b, cv2.CV_32F, 0, 1)
+        t = (-(gx * shade_dir[0] + gy * shade_dir[1]))[pad:-pad, pad:-pad]
+        t = np.clip(t / (np.percentile(np.abs(t[A > .5]), 98) + 1e-6), -1, 1)
+        out *= (1 + shade * t)[..., None]
+    for dx, dy, col, w, gain in lights:
+        n = (dx * dx + dy * dy) ** 0.5
+        r = np.zeros_like(A)
+        for s_, wt in ((w * 0.45, 0.6), (w * 1.4, 0.4)):
+            b = blur(Ap, s_ * S)
+            gx, gy = cv2.Sobel(b, cv2.CV_32F, 1, 0, scale=1 / 8), cv2.Sobel(b, cv2.CV_32F, 0, 1, scale=1 / 8)
+            d = -(gx * dx + gy * dy) / n * s_ * S * 2.5                         # ~1 at an outline facing the light
+            r += wt * np.clip(d, 0, 1)[pad:-pad, pad:-pad] ** 1.5
+        # light rides on the photo's own texture, so it reads as light and not as a stroke
+        tex = np.clip(0.35 + 1.5 * (Y / (blur(Y, 9 * S) + 0.04)) * 0.5, 0.3, 1.7)
+        c = np.array(col, np.float32)
+        li = (r * gain * tex)[..., None] * c
+        out = out * (1 + 1.3 * li) + 0.34 * li
+    return np.clip(out, 0, 1.6)
+
+
+def over(base, F, A, shadow=0.0, sblur=30, sdx=0):
+    if shadow:
+        sh = blur(A, sblur * S)
+        if sdx:
+            sh = np.roll(sh, int(sdx * S), 1)
+        base = base * (1 - shadow * sh[..., None])
+    return base * (1 - A[..., None]) + F * A[..., None]
+
+
+def screen(a, b):
+    return 1 - (1 - np.clip(a, 0, 1)) * (1 - np.clip(b, 0, 1))
+
+
+def finish(x, bloom=0.35, thr=0.72, grain=0.011, seed=3, clean=None):
+    x = np.clip(x, 0, 1.4)
+    hot = np.clip(x - thr, 0, 1)
+    b = 0.5 * blur(hot, 6 * S) + 0.35 * blur(hot, 22 * S) + 0.25 * blur(hot, 60 * S)
+    x = screen(np.clip(x, 0, 1), b * bloom * 2)
+    n = np.random.default_rng(seed).normal(0, 1, (H // S * 2 // 2, W // S * 2 // 2)).astype(np.float32)
+    n = cv2.resize(n, (W, H), interpolation=cv2.INTER_CUBIC)
+    L = x.mean(-1)
+    amt = grain * (0.35 + 1.3 * np.sqrt(np.clip(L * (1 - L), 0, 1)))
+    if clean is not None:                                 # type stays free of grain
+        amt = amt * (1 - 0.9 * clean)
+    x = x + (n * amt)[..., None]
+    return Image.fromarray((np.clip(x, 0, 1) * 255 + 0.5).astype('uint8'))
+
+
+def ramp(a, b, n, axis):
+    v = np.clip((np.arange(n, dtype=np.float32) / S - a) / (b - a), 0, 1)
+    v = v * v * (3 - 2 * v)
+    return v[:, None] if axis == 0 else v[None, :]
+
+
+def tag(img, cx=None, x=None, y=0, sc=0.6, key=(255, 214, 10), fill=(12, 10, 4)):
+    o = g.GOLD, g.GOLD_TXT
+    g.GOLD, g.GOLD_TXT = key, (255, 255, 255)
+    g.chrome(img, 'EPISODE #21  ·  WITH BLAKE TOGERSON', rule=False, cx=cx, x=x, y=y, sc=sc)
+    g.GOLD, g.GOLD_TXT = o
+
+
+def A():
+    bg, _ = layer('debt_bg')
+    # keep the haze golden instead of brown: lift, saturate, crush the floor of the blacks
+    m = bg.mean(-1, keepdims=True)
+    bg = np.clip((m + (bg - m) * 1.45) * 1.9 - 0.13, 0, 1)
+    base = bg * (0.35 + 0.65 * np.exp(-((np.arange(W) / S - 640) / 430.0) ** 4))[None, :, None]
+    # the interview, lit from above by the sign
+    k = 0.300 * 1.0
+    F, Al = hero('ep2/wide_757.png', (40, 100, 1900, 1020), k, 384 * S, (640 - 930 * k) * S, grade='x', bright=1.16, minf=2, crisp=0.25)
+    F = relight(F, Al, [(0.15, -1, (1.0, 0.72, 0.22), 5, 0.45)])
+    Al = Al * (1 - ramp(585, 650, H, 0))
+    base = over(base, F, Al, 0.45, 14)
+    # two hero faces, both rim-lit by the gold sign in the middle, cool kicker outside
+    gold, cool = (1.0, 0.66, 0.16), (0.55, 0.70, 1.0)
+    F, Al = hero('cutouts/7603_full.png', (0, 0, 2316, 3088), 0.64 * 1600 / 2316, H * 0.03, -W * 0.300, bright=1.02)
+    F = relight(F, Al, [(1, -0.25, gold, 13, 1.7), (-1, -0.5, cool, 8, 0.40)], shade=0.20)
+    base = over(base, F, Al, 0.75, 34, 14)
+    F, Al = hero('ep2/blake_user_cut_m.png', (0, 0, 976, 1120), 1.52, H * 0.03, W * 0.338, hi=0.75, crisp=0.15, bright=1.02)
+    F = relight(F, Al, [(-1, -0.25, gold, 14, 2.4), (1, -0.5, cool, 8, 0.40)], shade=0.20, shade_dir=(-1, 0))
+    base = over(base, F, Al, 0.75, 34, -14)
+    T, Ta = layer('debt_type')
+    T = np.clip(T * np.interp(np.arange(H) / S, [90, 150, 215, 290], [1.22, 1.16, 1.02, 0.90])[:, None, None], 0, 1)
+    T = T * np.array([1.0, 0.885, 0.62], np.float32)        # lemon -> the brand gold
+    halo = blur(Ta[..., 0], 34 * S)[..., None] * np.array([1.0, 0.55, 0.05], np.float32) * 0.55
+    base = screen(base, halo)
+    base = base * (1 - 0.75 * np.roll(blur(Ta[..., 0], 8 * S), 10 * S, 0))[..., None] * (1 - Ta) + T
+    base = base * (1 - 0.8 * ramp(610, 720, H, 0))[..., None]
+    img = finish(base, bloom=0.34, thr=0.78, clean=Ta[..., 0])
+    cx = W // 2
+    f1 = g.head(58)
+    g.txt(img, int(cx - g.measure('22-YEAR-OLD CEO', f1)[0] / 2), 40 * S, '22-YEAR-OLD CEO', f1, (255, 255, 255))
+    e.flat_box(img, 0, 298 * S, 'IN DEBT', g.head(62), (255, 214, 10), (12, 12, 12), padx=22, pady=12, cx=cx)
+    tag(img, cx=cx, y=648 * S, sc=0.60)
+    return img
+
+
+def B():
+    bg, _ = layer('wall')
+    m = bg.mean(-1, keepdims=True)
+    bg = np.clip((m + (bg - m) * 1.12) * 1.12 - 0.045, 0, 1)
+    base = bg * (0.12 + 0.88 * ramp(270, 640, W, 1))[..., None]                 # type side falls to black
+    red, cool = (1.0, 0.10, 0.07), (0.70, 0.80, 1.0)
+    top = H * 0.07
+    F, Al = hero('ep2/brock_740.png', (300, 180, 1400, 1340), 0.70, top, W * 0.515, hi=0.72, grade='x', minf=4, sat=1.18, bright=1.10,
+                 erase=[[(0, 860), (520, 900), (500, 1000), (462, 1040), (430, 1150), (440, 1230), (520, 1300), (520, 1340), (0, 1340)]])
+    F = relight(F, Al, [(1, -0.35, red, 12, 2.3), (-0.5, -1, red, 7, 1.3)], shade=0.18, shade_dir=(-1, -0.3))
+    base = over(base, F, Al, 0.80, 30)
+    F, Al = hero('ep2/blake_648.png', (330, 150, 1560, 1320), 0.648, top, W * 0.286, hi=0.72, grade='x', minf=4, sat=1.18, bright=1.06,
+                 erase=[[(1300, 1236), (1680, 1236), (1680, 1340), (1300, 1340)]])
+    F = relight(F, Al, [(-1, -0.35, red, 12, 2.3), (0.5, -1, red, 7, 1.3)], shade=0.18, shade_dir=(1, -0.3))
+    base = over(base, F, Al, 0.80, 30)
+    base = base * (1 - 0.92 * ramp(560, 720, H, 0))[..., None]
+    T, Ta = layer('pitch_type')
+    halo = blur(Ta[..., 0] * (np.arange(H)[:, None] > 440 * S), 26 * S)[..., None] * np.array([1.0, 0.03, 0.03], np.float32) * 0.85
+    base = screen(base, halo)
+    base = base * (1 - 0.8 * np.roll(blur(Ta[..., 0], 9 * S), 10 * S, 0))[..., None] * (1 - Ta) + np.clip(T * 1.10, 0, 1)
+    img = finish(base, bloom=0.32, thr=0.85, clean=Ta[..., 0])
+    tag(img, x=58 * S, y=40 * S, sc=0.62, key=(236, 40, 36))
+    return img
+
+
+if __name__ == '__main__':
+    k, mode = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else 'proxy')
+    img = {'A': A, 'B': B}[k]()
+    img.save(f'ep2/r3d/full_{k}.png')
+    if mode == 'hd':
+        for q in (95, 92, 89, 86, 83, 80):
+            img.save(f'out/thumb_ep2_v3{k}_1440p.jpg', quality=q, subsampling=0, optimize=True)
+            if os.path.getsize(f'out/thumb_ep2_v3{k}_1440p.jpg') < 1_950_000:
+                break
+    size = (640, 360) if mode == 'proxy' else (1280, 720)
+    out = img.resize(size, Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=0.7, percent=45, threshold=2))
+    name = f'out/thumb_ep2_v3{k}_' + ('360p_proxy' if mode == 'proxy' else 'HD') + '.jpg'
+    out.save(name, quality=93 if mode == 'proxy' else 97, subsampling=0)
+    print(name, out.size)
