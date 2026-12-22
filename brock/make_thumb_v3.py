@@ -57,6 +57,11 @@ def hero(path, crop, k, top, xl, erase=(), hi=0.0, crisp=0.45, local=0.26, roll=
         im = ImageChops.multiply(e.deredden(im), Image.new('RGB', im.size, (255, 243, 226)))
     im = ImageEnhance.Color(im).enhance(sat)
     rgb = np.asarray(im).astype(np.float32) / 255 * bright
+    if grade == 'x':                                      # video stills: purple cast in skin shadows -> neutral
+        R_, G_, B_ = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+        p = np.clip((R_ - B_) / (R_ + 1e-3) / 0.10, 0, 1) * np.clip((B_ - 0.88 * G_) / (0.10 * G_ + 0.01), 0, 1)
+        p = blur(p, 1.5 * S)
+        rgb = np.dstack([R_ * (1 - 0.05 * p), G_ * (1 + 0.05 * p), B_ + (np.minimum(B_, 0.84 * G_) - B_) * p])
     if roll:                                              # soft shoulder: tames hot foreheads / noses, keeps mids
         Lm = rgb @ np.array([0.299, 0.587, 0.114], np.float32)
         Ls = np.where(Lm > roll, roll + (1 - roll) * 0.62 * np.tanh((Lm - roll) / (0.62 * (1 - roll))), Lm)
@@ -230,20 +235,18 @@ def B():
     base = bg * (0.12 + 0.88 * ramp(270, 640, W, 1))[..., None]                 # type side falls to black
     red, cool = (1.0, 0.10, 0.07), (0.70, 0.80, 1.0)
     top = H * 0.07
-    F, Al = hero('ep2/brock_740.png', (300, 180, 1400, 1340), 0.70, top, W * 0.515, hi=0.72, grade='x', minf=4, sat=1.15, crisp=0.9, roll=0.62, bright=0.98,
+    F, Al = hero('ep2/brock_740.png', (300, 180, 1400, 1340), 0.70, top, W * 0.515, hi=0.45, grade='x', minf=4, sat=1.08, crisp=0.8, roll=0.68, bright=1.07,
                  erase=[[(0, 860), (520, 900), (500, 1000), (462, 1040), (430, 1150), (440, 1230), (520, 1300), (520, 1340), (0, 1340)]])
-    F = relight(F, Al, [(1, -0.35, red, 10, 0.95), (-0.5, -1, red, 6, 0.6)], shade=0.18, shade_dir=(-1, -0.3))
+    F = relight(F, Al, [(1, -0.35, red, 9, 0.35), (-0.5, -1, red, 6, 0.25)], shade=0.18, shade_dir=(-1, -0.3))
     base = over(base, F, Al, 0.80, 30)
-    F, Al = hero('ep2/blake_648.png', (330, 150, 1560, 1320), 0.648, top, W * 0.286, hi=0.72, grade='x', minf=4, sat=1.15, crisp=0.9, roll=0.62, bright=0.95,
+    F, Al = hero('ep2/blake_648.png', (330, 150, 1560, 1320), 0.648, top, W * 0.286, hi=0.45, grade='x', minf=4, sat=1.08, crisp=0.8, roll=0.68, bright=1.04,
                  erase=[[(1300, 1236), (1680, 1236), (1680, 1340), (1300, 1340)]])
-    F = relight(F, Al, [(-1, -0.35, red, 10, 0.95), (0.5, -1, red, 6, 0.6)], shade=0.18, shade_dir=(1, -0.3))
+    F = relight(F, Al, [(-1, -0.35, red, 9, 0.35), (0.5, -1, red, 6, 0.25)], shade=0.18, shade_dir=(1, -0.3))
     base = over(base, F, Al, 0.80, 30)
     base = base * (1 - 0.92 * ramp(560, 720, H, 0))[..., None]
     T, Ta = layer('pitch_type')
-    halo = blur(Ta[..., 0] * (np.arange(H)[:, None] > 440 * S), 26 * S)[..., None] * np.array([1.0, 0.03, 0.03], np.float32) * 0.85
-    base = screen(base, halo)
-    base = base * (1 - 0.8 * np.roll(blur(Ta[..., 0], 9 * S), 10 * S, 0))[..., None] * (1 - Ta) + np.clip(T * 1.10, 0, 1)
-    img = finish(base, bloom=0.32, thr=0.85, clean=Ta[..., 0])
+    base = base * (1 - 0.8 * np.roll(blur(Ta[..., 0], 9 * S), 10 * S, 0))[..., None] * (1 - Ta) + T
+    img = finish(base, bloom=0.0, thr=0.9, grain=0.010, clean=Ta[..., 0])
     tag(img, x=58 * S, y=40 * S, sc=0.62, key=(236, 40, 36))
     return img
 

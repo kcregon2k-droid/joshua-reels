@@ -256,20 +256,20 @@ def wall():
 
 
 def pitch_type():
-    face = mat('face', (0.95, 0.95, 0.95), rough=0.25, coat=1.0, emit=(1, 1, 1), es=0.62)
-    side = mat('side', (0.80, 0.03, 0.03), rough=0.20, metal=0.9, emit=(1, 0.02, 0.02), es=0.10)
-    b = text3d('140', 58, 100, 384, 1.5, face, side, bevel=0.05, track=0.92)
-    b = text3d('PITCHES', 60, b + 24, 380, 0.8, face, side, bevel=0.025, track=0.96)
-    print('INK_BOTTOM', b)
+    """Matte set, same finish as the approved $250K: flat white faces, plain deep-red sides, flat red plate."""
+    face = mat('face', (0.6, 0.6, 0.6), rough=1.0, emit=(1, 1, 1), es=0.85)
+    side = mat('side', (0.40, 0.012, 0.012), rough=1.0, emit=(1, 0.01, 0.01), es=0.03)
+    rm = mat('rs', (0.45, 0.006, 0.008), rough=1.0, emit=(1, 0.010, 0.010), es=0.50)
+    for m in (face, side, rm):
+        m.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value = 0.0
+    b = text3d('140', 58, 100, 384, 0.85, face, side, bevel=0.018, track=0.95)
+    b = text3d('PITCHES', 60, b + 24, 380, 0.45, face, side, bevel=0.012, track=0.97)
     t = b + 26
-    rm = mat('rs', (0.62, 0.006, 0.008), rough=0.18, coat=1.0, emit=(1, 0.012, 0.01), es=0.42)
-    slab(58, t, 442, t + 92, 0.7, rm, y=0.0, r=0.16)
-    text3d('20 INVESTORS', 91, t + 27, 336, 0.18, face, side, bevel=0.012, y=-0.20, track=0.98)
-    print('SLAB', t, t + 96)
-    area((-7, -9, 6), (-3.8, 0, 0.6), 4, 420)
-    area((2.5, -7, 3), (-3.8, 0, 0.6), 2, 160, (1, 0.35, 0.30), sy=6)
-    area((-3.8, 4, 6), (-3.8, 0, 0.6), 8, 420, (1, 0.12, 0.10), sy=2)
-    area((-3.8, 1.0, -4.5), (-3.8, 0.4, 0), 6, 240, (1, 0.10, 0.08), sy=2)
+    slab(58, t, 442, t + 92, 0.4, rm, y=0.0, r=0.07)
+    text3d('20 INVESTORS', 86, t + 27, 336, 0.05, face, side, bevel=0.004, y=-0.06, track=0.98)
+    print('SLAB', t, t + 92)
+    area((-7, -9, 6), (-3.8, 0, 0.6), 8, 380)
+    area((3.5, -5, 2), (-3.8, 0, 0.6), 4, 120, (1, 0.6, 0.55), sy=6)
 
 
 {'debt_bg': debt_bg, 'debt_type': debt_type, 'wall': wall, 'pitch_type': pitch_type}[MODE]()
