@@ -109,6 +109,77 @@ def relight(F, A, lights, shade=0.0, shade_dir=(1, 0)):
     return np.clip(out, 0, 1.6)
 
 
+def quilt(tile, shape, n, seed):
+    """Random overlapping patches of a texture tile -> seamless field of the same statistics."""
+    rng = np.random.default_rng(seed)
+    t, a = np.zeros(shape, np.float32), np.zeros(shape, np.float32)
+    w = np.outer(np.hanning(n), np.hanning(n)).astype(np.float32) + 1e-4
+    for y in range(0, shape[0] - n, n // 3):
+        for x in range(0, shape[1] - n, n // 3):
+            py, px = rng.integers(0, tile.shape[0] - n), rng.integers(0, tile.shape[1] - n)
+            p = tile[py:py + n, px:px + n]
+            t[y:y + n, x:x + n] += (p if rng.random() < .5 else p[:, ::-1]) * w
+            a[y:y + n, x:x + n] += w * w
+    return t / np.sqrt(a + 1e-3)
+
+
+def micro(F, Al, seed, pore=0.95, cloth=0.030, hair=0.5, crown=None, length=10, n=4000, shine=0.10):
+    """Detail a 1080p video still cannot hold: skin pores (from Brock's own photo), hair separation, shirt weave."""
+    b = np.asarray(Image.open('cutouts/7603_full.png').convert('RGB').crop((1200, 500, 1480, 645))).astype(np.float32) / 255
+    b = cv2.resize(b.mean(-1), None, fx=0.62 * S / 2, fy=0.62 * S / 2, interpolation=cv2.INTER_AREA)
+    tile = np.clip((b - blur(b, 2.0)) / (blur(b, 6) + 0.05), -0.09, 0.06)
+    ys, xs = np.nonzero(Al > 0.02)
+    y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    R, A_ = F[y0:y1, x0:x1].copy(), Al[y0:y1, x0:x1]
+    Y = R.mean(-1)
+    mx, mn = R.max(-1), R.min(-1)
+    sat = (mx - mn) / (mx + 1e-3)
+    skin = np.clip(blur(((sat > 0.24) & (R[..., 0] > R[..., 1] * 1.1) & (Y > 0.20)).astype(np.float32), 2.5 * S), 0, 1)
+    dark = np.clip((0.22 - blur(Y, 2 * S)) / 0.14, 0, 1)
+    top = np.clip((0.40 * H - np.arange(y0, y1)) / (0.05 * H), 0, 1)[:, None]
+    hr = dark * top * (1 - skin)
+    # hair: open the blacks and separate the strands that are there
+    Yl = np.power(np.clip(Y, 0, 1), 0.80)
+    st = Yl - blur(Yl, 3.0 * S)
+    R = R * (1 + hr * (0.55 + 0))[..., None] + (hair * 1.5 * st * hr)[..., None] * np.array([1.0, 0.85, 0.72], np.float32)
+    # two-radius sharpening on luminance
+    L = R.mean(-1)
+    d = 0.65 * (L - blur(L, 0.8 * S)) + 0.34 * (L - blur(L, 2.4 * S))
+    d = np.clip(d, -0.09, 0.06)
+    R *= np.clip((L + d + 0.02) / (L + 0.02), 0.6, 1.6)[..., None]
+    if crown:                                             # hairs growing outward from the crown, catching a little top light
+        rng = np.random.default_rng(seed + 7)
+        q = 3
+        D = np.zeros((Y.shape[0] * q, Y.shape[1] * q), np.float32)
+        hy, hx = np.nonzero(hr > 0.35)
+        cx, cy = crown[0] * S - x0, crown[1] * S - y0
+        for i in rng.integers(0, len(hx), n):
+            px, py = float(hx[i]), float(hy[i])
+            a = np.arctan2(py - cy + 14 * S, px - cx) + rng.normal(0, 0.16)
+            L_, bend = length * S / 2 * rng.uniform(0.6, 1.5), rng.normal(0, 0.05)
+            pts = [(px, py)]
+            for s_ in range(5):
+                a += bend + 0.05 * np.sign(np.cos(a))
+                pts.append((pts[-1][0] + np.cos(a) * L_ / 5, pts[-1][1] + np.sin(a) * L_ / 5))
+            cv2.polylines(D, [np.round(np.array(pts) * q * 16).astype(np.int32)], False, float(rng.uniform(0.15, 1) ** 1.6), 3, cv2.LINE_AA, 4)
+        D = cv2.resize(D, (Y.shape[1], Y.shape[0]), interpolation=cv2.INTER_AREA)
+        clump = blur(rng.normal(0, 1, Y.shape).astype(np.float32), 7 * S)
+        clump = np.clip(0.75 + 0.5 * clump / clump.std(), 0.15, 1.6)
+        R += (shine * D * clump * hr)[..., None] * np.array([1.0, 0.80, 0.64], np.float32)
+    # skin: pores, strongest where the still is smooth so eyes and lips stay clean
+    e_ = blur(np.abs(Y - blur(Y, 2 * S)), 2 * S)
+    R *= (1 + pore * quilt(tile, Y.shape, 34 * S // 2, seed) * skin * np.clip(1.2 - e_ / 0.05, 0.25, 1))[..., None]
+    # shirts: fine knit
+    rng = np.random.default_rng(seed + 1)
+    k = blur(rng.normal(0, 1, Y.shape).astype(np.float32), 0.45 * S)
+    k = k / k.std()
+    cl = (1 - skin) * (1 - top) * (Y > 0.035)
+    R *= (1 + cloth * k * cl * (0.5 + 0.9 * (Y < 0.5)))[..., None]
+    out = F.copy()
+    out[y0:y1, x0:x1] = np.clip(R, 0, 1.3)
+    return out
+
+
 def over(base, F, A, shadow=0.0, sblur=30, sdx=0):
     if shadow:
         sh = blur(A, sblur * S)
@@ -232,15 +303,19 @@ def B():
     bg, _ = layer('wall')
     m = bg.mean(-1, keepdims=True)
     bg = np.clip((m + (bg - m) * 1.12) * 1.12 - 0.045, 0, 1)
+    l_ = bg.mean(-1)
+    bg = np.clip(bg * np.clip((l_ + 0.9 * (l_ - blur(l_, 0.9 * S)) + 0.35 * (l_ - blur(l_, 5 * S)) + 0.02) / (l_ + 0.02), 0.6, 1.7)[..., None], 0, 1)
     base = bg * (0.12 + 0.88 * ramp(270, 640, W, 1))[..., None]                 # type side falls to black
     red, cool = (1.0, 0.10, 0.07), (0.70, 0.80, 1.0)
     top = H * 0.07
-    F, Al = hero('ep2/brock_740.png', (300, 180, 1400, 1340), 0.70, top, W * 0.515, hi=0.45, grade='x', minf=4, sat=1.08, crisp=0.8, roll=0.68, bright=1.07,
+    F, Al = hero('ep2/brock_740.png', (300, 180, 1400, 1340), 0.70, top, W * 0.515, hi=0.80, grade='x', minf=4, sat=1.08, crisp=0.8, roll=0.68, bright=1.07,
                  erase=[[(0, 860), (520, 900), (500, 1000), (462, 1040), (430, 1150), (440, 1230), (520, 1300), (520, 1340), (0, 1340)]])
+    F = micro(F, Al, 21, crown=(1175, 62), length=11, n=5200, shine=0.13)
     F = relight(F, Al, [(1, -0.35, red, 9, 0.35), (-0.5, -1, red, 6, 0.25)], shade=0.18, shade_dir=(-1, -0.3))
     base = over(base, F, Al, 0.80, 30)
-    F, Al = hero('ep2/blake_648.png', (330, 150, 1560, 1320), 0.648, top, W * 0.286, hi=0.45, grade='x', minf=4, sat=1.08, crisp=0.8, roll=0.68, bright=1.04,
+    F, Al = hero('ep2/blake_648.png', (330, 150, 1560, 1320), 0.648, top, W * 0.286, hi=0.80, grade='x', minf=4, sat=1.08, crisp=0.8, roll=0.68, bright=1.04,
                  erase=[[(1300, 1236), (1680, 1236), (1680, 1340), (1300, 1340)]])
+    F = micro(F, Al, 31, crown=(600, 72), length=30, n=3000, shine=0.13)
     F = relight(F, Al, [(-1, -0.35, red, 9, 0.35), (0.5, -1, red, 6, 0.25)], shade=0.18, shade_dir=(1, -0.3))
     base = over(base, F, Al, 0.80, 30)
     base = base * (1 - 0.92 * ramp(560, 720, H, 0))[..., None]
